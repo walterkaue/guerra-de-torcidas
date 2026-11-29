@@ -46,6 +46,33 @@ describe('busca e prévia do site', () => {
     expect(existsSync(RAIZ + 'scripts/previa/gerar.mjs')).toBe(true);
   });
 
+  it('a marca Meio-Campo gera o favicon e os ícones nos tamanhos do manifest', () => {
+    // A marca e o script que refaz os ícones ficam guardados (docs/visual.md, 4.8).
+    const marca = ler('public/marca.svg');
+    expect(marca).toContain('<circle cx="50" cy="50" r="30"');
+    expect(marca.match(/width="16\.7" height="100" fill="#0b3d1f"/g)).toHaveLength(3); // as faixas
+    expect(marca).toContain('<clipPath id="bc28">');
+    expect(existsSync(RAIZ + 'scripts/gerar-icones.mjs')).toBe(true);
+    // O favicon é a marca sem as faixas: a linha do meio, o círculo central e a bola.
+    const favicon = ler('public/favicon.svg');
+    expect(favicon).not.toContain('#0b3d1f');
+    expect(favicon).toContain('<line x1="50" y1="0" x2="50" y2="100"');
+    expect(favicon).toContain('<circle cx="50" cy="50" r="30"');
+    expect(favicon).toContain('clip-path="url(#bc28)"');
+    const tamanhos: Record<string, number> = {
+      'icone-192.png': 192,
+      'icone-512.png': 512,
+      'icone-maskable-512.png': 512,
+      'apple-touch-icon.png': 180,
+    };
+    for (const [nome, lado] of Object.entries(tamanhos)) {
+      const png = readFileSync(RAIZ + 'public/icones/' + nome);
+      expect(png.subarray(1, 4).toString('ascii'), nome).toBe('PNG');
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], nome).toEqual([lado, lado]);
+    }
+    expect(ler('index.html')).toContain('<meta name="theme-color" content="#0b3d1f" />');
+  });
+
   it('robots.txt libera todos e aponta o sitemap; o sitemap tem / e /sobre/ com data', () => {
     const robots = ler('public/robots.txt');
     expect(robots).toMatch(/^User-agent: \*\s*\nAllow: \/\s*$/m);
