@@ -6,7 +6,7 @@ import type { EventoFunil } from '../jogo/funil';
 
 const BASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 
-function token(): string | undefined {
+export function token(): string | undefined {
   try {
     // Onde o supabase-js guarda a sessão (sb-<ref>-auth-token): lido sem baixar o supabase-js.
     const ref = new URL(BASE as string).hostname.split('.')[0];

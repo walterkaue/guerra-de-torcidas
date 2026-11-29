@@ -13,6 +13,7 @@ import type { Jogo } from '../servidor/crava';
 import { opcoesComCaptcha, tokenCaptcha } from '../servidor/captcha';
 import '../estilos/admin.css';
 import { montarApelido } from './adminApelido';
+import { montarErros } from './adminErros';
 import { montarRevisao } from './adminRevisao';
 import { montarSuspeitas } from './adminSuspeitas';
 import {
@@ -97,6 +98,7 @@ export function telaAdmin(root: HTMLElement): () => void {
   let limparRevisao: (() => void) | undefined;
   let limparSuspeitas: (() => void) | undefined;
   let limparApelido: (() => void) | undefined;
+  let limparErros: (() => void) | undefined;
   let rodada: number | null = null;
   /** Formulário dos especiais: fechado (undefined), novo (null) ou editando o jogo de tal id. */
   let editando: string | null | undefined;
@@ -194,6 +196,7 @@ export function telaAdmin(root: HTMLElement): () => void {
         placa('<div data-revisao></div>', { titulo: 'Revisão de perguntas' }) +
         placa('<div data-suspeitas></div>', { titulo: 'Partidas sob suspeita' }) +
         placa('<div data-apelido></div>', { titulo: 'Apagar apelido' }) +
+        placa('<div data-erros></div>', { titulo: 'Erros' }) +
         placa(`<div class="lista-jogos" data-feedbacks>${estado('carregando', 'Carregando…')}</div>`, { titulo: 'Feedback' }) +
         placa(`<div data-cobertura>${estado('carregando', 'Carregando…')}</div>`, { titulo: 'Prova de Boleiro' }),
     );
@@ -211,6 +214,8 @@ export function telaAdmin(root: HTMLElement): () => void {
     limparSuspeitas = montarSuspeitas(root.querySelector<HTMLElement>('[data-suspeitas]')!, sb);
     limparApelido?.();
     limparApelido = montarApelido(root.querySelector<HTMLElement>('[data-apelido]')!, sb);
+    limparErros?.();
+    limparErros = montarErros(root.querySelector<HTMLElement>('[data-erros]')!, sb);
     await carregar();
   }
 
@@ -563,5 +568,6 @@ export function telaAdmin(root: HTMLElement): () => void {
     limparRevisao?.();
     limparSuspeitas?.();
     limparApelido?.();
+    limparErros?.();
   };
 }
