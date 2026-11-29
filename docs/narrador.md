@@ -27,6 +27,7 @@
 - **Cidades:** só posição no ranking. Nada de sotaque, origem, economia, tamanho da cidade ou estereótipo de quem mora lá.
 - Derrota zoa, mas sempre aponta a saída (jogo de volta, "bola pro centro", "os pontos contam igual").
 - "Frango" só para o goleiro da máquina, nunca para quem joga.
+- **"Quiz"** só no título e na descrição de busca da página inicial e da `/sobre/` (o que o torcedor busca: "quiz de futebol"). No jogo e no texto da `/sobre/`, "Prova de Boleiro" e "perguntas".
 
 ### Regras de estilo dos textos
 

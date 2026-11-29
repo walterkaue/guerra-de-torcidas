@@ -1,7 +1,8 @@
-// Zero aposta (docs/jogo.md, seção 7): nenhuma palavra proibida em nenhum texto do jogo.
-// Varre todo o código do navegador (telas, frases, cards), o index.html e as funções do servidor.
+// Zero aposta (docs/jogo.md, seção 3): nenhuma palavra proibida em nenhum texto do jogo.
+// Varre todo o código do navegador (telas, frases, cards), o index.html, a /sobre/ e as funções do servidor.
 // As exceções nomeiam a aposta justamente para negá-la: o aviso fixo do Crava e, só com a palavra
-// "aposta", os Termos (src/dados/termos.md), que são o texto legal e precisam dizê-la.
+// "aposta", os Termos (src/dados/termos.md), que são o texto legal e precisam dizê-la; e a divulgação
+// do site (descrição do index.html e a página /sobre/), só na negação: "sem aposta" e "É aposta? Não.".
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -12,7 +13,7 @@ import { FRASES, type Frase } from './narrador/frases';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 
-/** Seção 7 do jogo.md: aposta, apostar, bet, odd, cotação, banca, bolão valendo, "green", "red". */
+/** Seção 3 do jogo.md: aposta, apostar, bet, odd, cotação, banca, bolão valendo, "green", "red". */
 const PROIBIDAS = ['aposta', 'apostas', 'apostar', 'bet', 'bets', 'odd', 'odds', 'cotacao', 'cotacoes', 'banca', 'bolao valendo', 'green', 'red'];
 /** Narrador, seção 9: no Crava também nada de "valendo", "prêmio" ou "lucro". */
 const PROIBIDAS_NO_CRAVA = ['valendo', 'premio', 'premios', 'lucro'];
@@ -30,6 +31,18 @@ function achar(texto: string, palavras: readonly string[]): string[] {
   return palavras.filter((p) => new RegExp(`(^|[^a-z0-9])${p.replace(' ', '\\s+')}($|[^a-z0-9])`).test(t));
 }
 
+/**
+ * Divulgação do site (docs/jogo.md, seção 3): "aposta" só negada, e só em dois lugares. Sai apenas "sem aposta"
+ * dentro da descrição de busca (<meta name="description">) e a pergunta "É aposta?" respondida com "Não." na /sobre/;
+ * qualquer outro uso (outra tag, "sem apostar", hashtag) continua sendo achado.
+ */
+const DIVULGACAO = ['index.html', 'public/sobre/index.html'];
+function tirarNegacao(html: string): string {
+  return normalizar(html)
+    .replace(/(<meta name="description" content=")([^"]*)"/g, (_, abre: string, texto: string) => `${abre}${texto.replace(/(^|[^a-z0-9])sem aposta(?![a-z0-9])/g, '$1 ')}"`)
+    .replace(/<h3>e aposta\?<\/h3>\s*<p>nao\./g, ' ');
+}
+
 function arquivos(pasta: string): string[] {
   return readdirSync(pasta).flatMap((nome) => {
     const caminho = join(pasta, nome);
@@ -39,7 +52,12 @@ function arquivos(pasta: string): string[] {
 }
 
 describe('palavras proibidas (zero aposta)', () => {
-  const lista = [...arquivos(join(RAIZ, 'src')), ...arquivos(join(RAIZ, 'supabase/functions')), join(RAIZ, 'index.html')];
+  const lista = [
+    ...arquivos(join(RAIZ, 'src')),
+    ...arquivos(join(RAIZ, 'supabase/functions')),
+    join(RAIZ, 'index.html'),
+    join(RAIZ, 'public/sobre/index.html'),
+  ];
 
   it('acha a palavra proibida (o teste funciona)', () => {
     expect(achar('Faz sua aposta aqui', PROIBIDAS)).toEqual(['aposta']);
@@ -50,13 +68,25 @@ describe('palavras proibidas (zero aposta)', () => {
     expect(achar(AVISO_RESENHA, PROIBIDAS)).toEqual([]);
   });
 
+  it('a exceção da divulgação só deixa passar a negação na descrição e o "É aposta? Não."', () => {
+    const descricao = (t: string) => `<meta name="description" content="${t}" />`;
+    expect(achar(tirarNegacao(descricao('Grátis. Sem aposta.')), PROIBIDAS)).toEqual([]);
+    expect(achar(tirarNegacao('<h3>É aposta?</h3>\n  <p>Não. Ninguém paga.</p>'), PROIBIDAS)).toEqual([]);
+    expect(achar(tirarNegacao(descricao('Jogo sem apostar nada')), PROIBIDAS)).toEqual(['apostar']);
+    expect(achar(tirarNegacao(descricao('Sem apostas')), PROIBIDAS)).toEqual(['apostas']);
+    expect(achar(tirarNegacao('<meta property="og:description" content="Sem aposta." />'), PROIBIDAS)).toEqual(['aposta']);
+    expect(achar(tirarNegacao('<p>#semaposta e sem aposta</p>'), PROIBIDAS)).toEqual(['aposta']);
+    expect(achar(tirarNegacao('<h3>É aposta?</h3><p>Sim.</p>'), PROIBIDAS)).toEqual(['aposta']);
+  });
+
   it(`nenhum arquivo do jogo usa as palavras proibidas (${lista.length} arquivos)`, () => {
     // Na Casa do [time], os links de fonte não são texto do jogo (o slug de uma matéria pode ter "red-bull-bragantino");
     // o validador da Casa (scripts/casa/validar.mjs) barra link de aposta.
     const semLinks = (a: string, t: string) => (a.replace(/\\/g, '/').endsWith('dados/casa/dados.gerado.ts') ? t.replace(/https?:\/\/[^"\s]+/g, ' ') : t);
+    const semNegacao = (a: string, t: string) => (DIVULGACAO.includes(relative(RAIZ, a).replace(/\\/g, '/')) ? tirarNegacao(t) : t);
     const proibidas = (a: string) => (a.replace(/\\/g, '/').endsWith('dados/termos.md') ? PROIBIDAS.filter((p) => p !== 'aposta') : PROIBIDAS);
     const achados = lista.flatMap((a) =>
-      achar(semLinks(a, readFileSync(a, 'utf8')), proibidas(a)).map((p) => `${relative(RAIZ, a)}: "${p}"`),
+      achar(semNegacao(a, semLinks(a, readFileSync(a, 'utf8'))), proibidas(a)).map((p) => `${relative(RAIZ, a)}: "${p}"`),
     );
     expect(achados).toEqual([]);
   });

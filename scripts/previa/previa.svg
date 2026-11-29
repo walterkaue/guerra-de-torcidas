@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Prévia do link do site (og:image), rota A "Placar de TV" (docs/visual.md, "Prévia do link").
+       As fontes vêm de public/fontes: o script troca os dois url() pelos arquivos.
+       Refazer a imagem: node scripts/previa/gerar.mjs   (todo texto fica dentro dos 1100 × 530 do meio) -->
+  <defs>
+    <style>
+      @font-face { font-family: 'Anton'; src: url('FONTE_ANTON') format('woff2'); }
+      @font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('FONTE_BARLOW_CONDENSED') format('woff2'); }
+      .titulo { font-family: 'Anton'; font-size: 104px; fill: #f4f1e8; letter-spacing: 2px; }
+      .linha { font-family: 'Barlow Condensed'; font-weight: 700; font-size: 31px; fill: #d9e2dc; letter-spacing: 1.5px; }
+      .x { font-family: 'Anton'; font-size: 230px; fill: #e9c75a; }
+    </style>
+    <pattern id="gramado" width="120" height="70" patternUnits="userSpaceOnUse">
+      <rect width="60" height="70" fill="#0b3d1f" />
+      <rect x="60" width="60" height="70" fill="#0e4625" />
+    </pattern>
+    <filter id="sombra" x="-10%" y="-30%" width="120%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.55" />
+    </filter>
+  </defs>
+
+  <!-- Placa de fundo e as faixas de gramado no alto e no pé. -->
+  <rect width="1200" height="630" fill="#0a130e" />
+  <rect width="1200" height="34" fill="url(#gramado)" />
+  <rect y="596" width="1200" height="34" fill="url(#gramado)" />
+  <rect y="34" width="1200" height="3" fill="#f4f1e8" opacity="0.85" />
+  <rect y="593" width="1200" height="3" fill="#f4f1e8" opacity="0.85" />
+
+  <!-- A barra de placar inclinada (−8°): papel × amarelo. -->
+  <g id="placar" transform="translate(600 232) rotate(-8)" filter="url(#sombra)">
+    <rect x="-420" y="-70" width="340" height="140" rx="10" fill="#f4f1e8" />
+    <rect x="80" y="-70" width="340" height="140" rx="10" fill="#e9c75a" />
+    <rect x="-100" y="-70" width="200" height="140" rx="10" fill="#0a130e" stroke="#16211b" stroke-width="4" />
+    <text class="x" x="0" y="86" text-anchor="middle">×</text>
+  </g>
+
+  <text class="titulo" x="600" y="488" text-anchor="middle">GUERRA DE TORCIDAS</text>
+  <text class="linha" x="600" y="548" text-anchor="middle">PÊNALTIS, FALTAS E PERGUNTAS · GRÁTIS · NO NAVEGADOR · SEM APOSTA</text>
+</svg>

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b3d1f" />
+    <title>Sobre o Guerra de Torcidas: jogo de futebol grátis, sem baixar</title>
+    <meta name="description" content="Como funciona o Guerra de Torcidas: pênaltis, faltas, quiz de futebol e o Time do Dia. Grátis, sem aposta, sem baixar e sem cadastro." />
+    <link rel="canonical" href="https://torcida.kauewalter.com.br/sobre/" />
+    <meta property="og:site_name" content="Guerra de Torcidas" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Guerra de Torcidas: torcida contra torcida" />
+    <meta property="og:description" content="Joga 30 segundos e bota sua torcida na frente do rival." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://torcida.kauewalter.com.br/sobre/" />
+    <meta property="og:image" content="https://torcida.kauewalter.com.br/previa.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Placar de TV inclinado com o título Guerra de Torcidas: pênaltis, faltas e perguntas, grátis no navegador." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icones/apple-touch-icon.png" />
+    <link rel="preload" href="/fontes/anton.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fontes/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Página estática, fora do bundle do jogo (docs/visual.md, "Página /sobre/"). Cores e fontes do jogo (src/style.css). -->
+    <style>
+      @font-face { font-family: 'Anton'; src: url('/fontes/anton.woff2') format('woff2'); font-display: swap; }
+      @font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('/fontes/barlow-condensed-700.woff2') format('woff2'); font-display: swap; }
+      @font-face { font-family: 'Barlow'; font-weight: 400; src: url('/fontes/barlow-400.woff2') format('woff2'); font-display: swap; }
+      @font-face { font-family: 'Barlow'; font-weight: 700; src: url('/fontes/barlow-700.woff2') format('woff2'); font-display: swap; }
+      :root {
+        --gramado: #0b3d1f;
+        --gramado-claro: #0e4625;
+        --cal: #f5f5f0;
+        --papel: #f4f1e8;
+        --amarelo: #e9c75a;
+        --amarelo-escuro: #b8920f;
+        --placa: #0a130e;
+        --placa-alta: #16211b;
+        --suave: #c9d3cc;
+        --fonte-placar: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+        --fonte-rotulo: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+        --fonte-texto: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; overflow-x: hidden; overflow-x: clip; }
+      body {
+        background: repeating-linear-gradient(180deg, var(--gramado) 0 56px, var(--gramado-claro) 56px 112px);
+        color: var(--cal);
+        font-family: var(--fonte-texto);
+        font-size: 17px;
+        line-height: 1.5;
+        -webkit-tap-highlight-color: transparent;
+      }
+      main { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+      a { color: var(--cal); text-underline-offset: 3px; }
+      a:focus-visible, button:focus-visible { outline: 3px solid var(--cal); outline-offset: 3px; }
+      .marca {
+        display: inline-flex; align-items: center; min-height: 44px; position: relative; isolation: isolate; padding: 0 14px;
+        font-family: var(--fonte-rotulo); font-weight: 700; font-size: 15px; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--placa); text-decoration: none;
+      }
+      .marca::before, .faixa::before {
+        content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 4px; transform: skewX(-8deg);
+      }
+      .marca::before { background: var(--papel); inset: 7px 0; }
+      h1 {
+        margin: 18px 0 10px; font-family: var(--fonte-placar); font-weight: 400; font-size: 40px;
+        line-height: 1.08; letter-spacing: 0.01em; text-transform: uppercase;
+      }
+      .abertura { margin: 0 0 20px; font-size: 18px; }
+      .botao {
+        display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 12px 20px;
+        border-radius: 16px; background: var(--amarelo); color: #1a1a1a; text-decoration: none;
+        font-family: var(--fonte-rotulo); font-weight: 700; font-size: 24px; letter-spacing: 0.03em;
+        text-transform: uppercase; box-shadow: 0 6px 0 var(--amarelo-escuro);
+      }
+      .botao:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--amarelo-escuro); }
+      .placa {
+        margin-top: 28px; padding: 18px 16px 8px; border-radius: 12px; background: var(--placa);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 20px -8px rgba(0, 0, 0, 0.6);
+      }
+      .faixa {
+        display: inline-block; position: relative; isolation: isolate; margin: 0 0 12px; padding: 3px 14px 3px 16px;
+        font-family: var(--fonte-rotulo); font-weight: 700; font-size: 20px; letter-spacing: 0.06em;
+        text-transform: uppercase; color: var(--placa);
+      }
+      .faixa::before { background: var(--papel); border-left: 5px solid var(--gramado-claro); }
+      .lista { margin: 0; padding: 0; list-style: none; }
+      .lista > li { padding: 12px 0; border-top: 1px solid rgba(245, 245, 240, 0.1); }
+      .lista > li:first-child { border-top: 0; padding-top: 0; }
+      .lista ul { margin: 8px 0 0; padding-left: 18px; }
+      h3 {
+        margin: 0 0 4px; font-family: var(--fonte-rotulo); font-weight: 700; font-size: 21px;
+        letter-spacing: 0.02em; color: var(--cal);
+      }
+      .lista p { margin: 0; }
+      .jogo { font-family: var(--fonte-rotulo); font-weight: 700; font-size: 19px; letter-spacing: 0.03em; text-transform: uppercase; }
+      .links { margin: 0; padding: 0; list-style: none; }
+      .links li { border-top: 1px solid rgba(245, 245, 240, 0.1); }
+      .links li:first-child { border-top: 0; }
+      .links a { display: flex; align-items: center; min-height: 48px; color: var(--cal); font-weight: 700; }
+      .links span { margin-left: 6px; color: var(--suave); font-weight: 400; }
+      footer { margin-top: 24px; text-align: center; color: var(--suave); font-size: 15px; }
+      footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--cal); }
+      /* Aviso de saída (docs/jogo.md, seção 7): o mesmo do jogo (src/telas/saida.ts), feito aqui sem o bundle. */
+      dialog {
+        width: min(420px, calc(100% - 32px)); padding: 20px 16px 16px; border: 0; border-radius: 16px;
+        background: var(--placa-alta); color: var(--cal); box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.7);
+      }
+      dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+      dialog p { margin: 0 0 16px; }
+      dialog .botao { margin-bottom: 12px; }
+      .botao-sec {
+        width: 100%; min-height: 52px; border: 2px solid rgba(245, 245, 240, 0.3); border-radius: 16px;
+        background: transparent; color: var(--cal); font-family: var(--fonte-rotulo); font-weight: 700;
+        font-size: 20px; letter-spacing: 0.03em; text-transform: uppercase;
+      }
+      @media (prefers-reduced-motion: reduce) { .botao:active { transform: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="marca" href="/">Guerra de Torcidas</a>
+      <h1>Sobre o Guerra de Torcidas</h1>
+      <p class="abertura">
+        Jogo de futebol grátis que abre no navegador do celular, sem baixar e sem cadastro. Você escolhe o seu time, e cada
+        ponto que você faz vai pro placar da sua torcida, numa tabela da semana contra os rivais.
+      </p>
+      <a class="botao" href="/">Jogar agora</a>
+
+      <section class="placa" aria-labelledby="os-jogos">
+        <h2 class="faixa" id="os-jogos">Os jogos</h2>
+        <ul class="lista">
+          <li>
+            <h3>Lances do Jogo</h3>
+            <p>Faltas com barreira, cara a cara com o goleiro e disputas de pênaltis que ficaram na história.</p>
+            <ul>
+              <li>
+                Nos pênaltis, a disputa é contra a máquina: você bate e defende. O goleiro da máquina aprende o seu jeito
+                de bater: repetiu a cavadinha, o goleiro já espera no meio.
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h3>Prova de Boleiro</h3>
+            <p>8 perguntas de futebol, das fáceis às de craque. A partir da 3ª, você escolhe parar e levar os pontos ou seguir.</p>
+          </li>
+          <li>
+            <h3>Time do Dia</h3>
+            <p>Um clube secreto por dia, o mesmo para todo mundo, e 6 tentativas para acertar, com pistas a cada uma.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="placa" aria-labelledby="perguntas">
+        <h2 class="faixa" id="perguntas">Perguntas de sempre</h2>
+        <ul class="lista">
+          <li>
+            <h3>É aposta?</h3>
+            <p>Não. Ninguém paga para jogar e ninguém ganha dinheiro. Os pontos só fazem a sua torcida subir na tabela.</p>
+          </li>
+          <li>
+            <h3>Precisa baixar?</h3>
+            <p>Não. Abre no navegador do celular ou do computador. Se quiser, dá para pôr na tela inicial do celular.</p>
+          </li>
+          <li>
+            <h3>Precisa de cadastro?</h3>
+            <p>
+              Não. O jogo cria no seu aparelho uma conta sem nome e sem e-mail e só pergunta a faixa de idade uma vez. Para
+              jogar em outro aparelho, use o código do torcedor.
+            </p>
+          </li>
+          <li>
+            <h3>Como a torcida ganha a semana?</h3>
+            <p>Pela média dos 30 melhores de cada torcida: ganha quem joga melhor, não quem tem mais gente.</p>
+          </li>
+          <li>
+            <h3>É oficial de algum clube?</h3>
+            <p>
+              Não. O jogo usa só o nome e as cores dos times, sem escudo. Os bonecos são inventados: nenhum imita jogador de
+              verdade.
+            </p>
+          </li>
+          <li>
+            <h3>É seguro?</h3>
+            <p>
+              É um site comum, sem download, e o código do jogo é aberto. O jogo não pede senha, cartão nem número de
+              celular.
+            </p>
+          </li>
+          <li>
+            <h3>Quem fez?</h3>
+            <p>
+              O Kauê, num projeto pessoal, sem empresa por trás e sem ligação com nenhum clube. Achou um erro? Use o "Achei um
+              erro" dentro do jogo.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="placa" aria-labelledby="links">
+        <h2 class="faixa" id="links">Links</h2>
+        <ul class="links">
+          <li><a href="/#termos">Termos e privacidade</a></li>
+          <li><a href="https://www.tiktok.com/@guerra.de.torcida">TikTok <span>@guerra.de.torcida</span></a></li>
+          <li><a href="https://www.instagram.com/guerradetorcidas">Instagram <span>@guerradetorcidas</span></a></li>
+          <li><a href="https://www.youtube.com/@jogoguerradetorcidas">YouTube <span>@jogoguerradetorcidas</span></a></li>
+        </ul>
+      </section>
+
+      <footer><a href="/">Ir pro jogo</a></footer>
+    </main>
+
+    <dialog id="saida" aria-label="Saída do jogo">
+      <p>Você vai sair do Guerra de Torcidas e abrir <strong id="saida-dominio">outro site</strong>.</p>
+      <a class="botao" id="saida-ir" href="/" target="_blank" rel="noopener noreferrer">Ir para o site</a>
+      <button class="botao-sec" type="button" id="saida-ficar">Ficar aqui</button>
+    </dialog>
+    <script>
+      // Aviso de saída em todo link para outro site (a mesma regra de src/jogo/saida.ts). Sem JavaScript, o link abre direto.
+      (function () {
+        var folha = document.getElementById('saida');
+        if (!folha || typeof folha.showModal !== 'function') return;
+        var ir = document.getElementById('saida-ir');
+        var fechar = function () { folha.close(); };
+        document.getElementById('saida-ficar').addEventListener('click', fechar);
+        ir.addEventListener('click', function () { setTimeout(fechar, 0); });
+        // Fecha só no toque fora da caixa (no fundo escuro); o toque na borda da caixa não cancela.
+        folha.addEventListener('click', function (e) {
+          if (e.target !== folha) return;
+          var r = folha.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) fechar();
+        });
+        document.addEventListener('click', function (e) {
+          var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!link || link === ir) return;
+          var url;
+          try { url = new URL(link.href); } catch (erro) { return; }
+          if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.host === location.host) return;
+          e.preventDefault();
+          ir.href = url.href;
+          document.getElementById('saida-dominio').textContent = url.hostname.replace(/^www\./, '');
+          folha.showModal();
+          ir.focus();
+        });
+      })();
+    </script>
+  </body>
+</html>
