@@ -14,6 +14,7 @@ import {
   resumoDoBrasileirao,
   rodadaEmFoco,
   rodadasNoTempo,
+  rotuloDoPalpite,
   textoMeusPalpites,
   textoResultadoBrasileirao,
   textoResultadoRodada,
@@ -42,6 +43,12 @@ describe('título do jogo especial', () => {
     expect(nomeDaRodada(jogos, 33)).toBe('33ª rodada');
     expect(nomeDaRodada(jogos, 1001)).toBe('Copa do Brasil · Final');
     expect(tituloDaRodadaEspecial(jogos, 33)).toBeNull();
+  });
+
+  it('rótulo da posição no Perfil: "Palpite 33ª" na rodada, só "Palpite" no jogo especial (nunca "Palpite 1001ª")', () => {
+    const jogos = [{ rodada: 33 }, { rodada: 1001, competicao: 'Copa do Brasil', fase: 'Final' }];
+    expect(rotuloDoPalpite(jogos, 33)).toBe('Palpite 33ª');
+    expect(rotuloDoPalpite(jogos, 1001)).toBe('Palpite');
   });
 });
 

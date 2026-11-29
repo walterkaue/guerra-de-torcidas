@@ -54,6 +54,11 @@ export function nomeDaRodada(jogos: readonly JogoComTitulo[], rodada: number): s
   return tituloDaRodadaEspecial(jogos, rodada) ?? `${ordinalRodada(rodada)} rodada`;
 }
 
+/** Rótulo curto da posição no Palpite (Perfil): "Palpite 33ª"; no jogo especial, só "Palpite" (nunca "Palpite 1001ª"). */
+export function rotuloDoPalpite(jogos: readonly JogoComTitulo[], rodada: number): string {
+  return tituloDaRodadaEspecial(jogos, rodada) === null ? `Palpite ${ordinalRodada(rodada)}` : 'Palpite';
+}
+
 /** Faixa neutra do time de fora: só o nome, sem cor de clube nem escudo (contraste bem acima de 4,5:1). */
 export const FAIXA_DE_FORA = { fundo: '#2b2f36', texto: '#f2f3f5' } as const;
 

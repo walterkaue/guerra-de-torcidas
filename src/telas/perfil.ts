@@ -8,8 +8,7 @@ import '../estilos/cidade.css';
 import { esc, irPara, type Rota } from '../app';
 import { ID_OUTRO, corDeTexto, timePorId } from '../dados/times';
 import { faixaDoAparelho, prefs } from '../estado';
-import { rodadaEmFoco } from '../jogo/cravaTela';
-import { ordinalRodada } from '../jogo/crava';
+import { rodadaEmFoco, rotuloDoPalpite } from '../jogo/cravaTela';
 import { podeTerApelido, podeVerPush } from '../jogo/faixaEtaria';
 import { nomeNoCracha } from '../jogo/perfil';
 import type { PosicaoSemana } from '../jogo/posicao';
@@ -353,7 +352,7 @@ export function telaPerfil(root: HTMLElement, _rota: Rota): () => void {
           ${posicao(prova, 'Prova')}
           ${posicao(dia, 'Time do Dia hoje')}
           ${posicao(lances, 'Lances')}
-          ${rodada === null ? '' : posicao(crava, `Palpite ${ordinalRodada(rodada)}`)}
+          ${rodada === null ? '' : posicao(crava, rotuloDoPalpite(jogos, rodada))}
         </div>`;
     } catch {
       if (!saiu) semConexao(el, () => void carregarSemana(el));
