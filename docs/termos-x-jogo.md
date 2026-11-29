@@ -143,6 +143,15 @@ Em "Seus direitos" (Termos e Política), "Ao apagar, saem o código do aparelho,
 
 Nos itens do código do torcedor abaixo, o botão do Perfil agora se chama "Outro aparelho" e abre duas opções ("Levar minha conta pra outro aparelho" e "Entrar com o código de outro aparelho"); o texto proposto continua valendo, só o nome do botão mudou.
 
+## Origem por rede (29/11/2026): proposta para o Kauê e o advogado
+
+O link do jogo pode trazer `?de=` com o nome de uma rede (TikTok, Instagram, YouTube, WhatsApp, Facebook). O jogo conta, por dia e por rede, sem guardar quem foi: **chegou** (abriu o link) e **entrou** (escolheu o time na mesma visita). O nome da rede fica só na aba do navegador e é esquecido depois; nada é ligado a torcedor, sessão, IP ou desafio. **Não é parecer jurídico.**
+
+- **"Chegou":** a frase de hoje da "Contagem de uso" diz que o jogo conta "os links abertos". Leitura do Claude: cobre, porque é a contagem de um link aberto, por dia. Está ligado.
+- **"Entrou":** a frase de hoje não fala em contar quem escolheu o time depois de abrir um link. Fica **desligado** (`ENTROU_LIGADO`, `src/servidor/origem.ts`) até o Kauê aprovar a frase abaixo e levar ao advogado junto do A02.
+- **Frase proposta** (acrescentar à "Contagem de uso", sem mudar o resto): "Quando o link vem de uma rede social, o jogo conta também, por dia, de qual rede vieram os links abertos e quantas pessoas escolheram um time depois de abrir, sem guardar quem foi."
+- `src/dados/termos.md` **não foi alterado** neste PR.
+
 ## O que o jogo faz e o texto não diz
 
 1. **Feedback leva a tela e o navegador** (`src/servidor/api.ts:476`; `feedback.sql:10-11`).

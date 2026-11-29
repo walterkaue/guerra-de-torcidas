@@ -451,3 +451,88 @@ describe('funil do X1: npm run metricas', () => {
     expect([Number(l.viu_os_gols), Number(l.aceitos), Number(l.aceitou_depois_de_ver_os_gols)]).toEqual([1, 1, 0]);
   });
 });
+
+describe('funil: de qual rede a pessoa chegou (?de=)', () => {
+  it('conta "chegou" e "entrou" por rede, só na contagem por dia, sem linha por evento', async () => {
+    const n = await processar(
+      servicos(),
+      lote(
+        [
+          { ev: 'chegou', tipo: 'tiktok' },
+          { ev: 'chegou', tipo: 'tiktok' },
+          { ev: 'entrou', tipo: 'tiktok' },
+          { ev: 'chegou', tipo: 'instagram' },
+        ],
+        TOKEN_BOM,
+      ),
+      null,
+    );
+    expect(n).toBe(4);
+    expect(await contagem()).toEqual({ 'chegou/tiktok': 2, 'entrou/tiktok': 1, 'chegou/instagram': 1 });
+    const { rows } = await db.query<{ n: number }>('select count(*)::int as n from public.funil_eventos');
+    expect(rows[0].n).toBe(0);
+  });
+
+  it('quem chega sem sessão (ainda sem login anônimo) conta pelo limite do IP', async () => {
+    expect(await processar(servicos(), lote([{ ev: 'chegou', tipo: 'youtube' }]), '203.0.113.7')).toBe(1);
+    expect(await contagem()).toEqual({ 'chegou/youtube': 1 });
+  });
+
+  it('o link de desafio aberto com ?de= conta os dois: o "abriu" do desafio e o "chegou" da rede', async () => {
+    const x1 = 'abcd2345';
+    await processar(servicos(), lote([{ ev: 'abriu', tipo: 'x1_penaltis', x1 }, { ev: 'chegou', tipo: 'whatsapp' }], TOKEN_BOM), null);
+    expect(await contagem()).toEqual({ 'abriu/x1_penaltis/x1': 1, 'chegou/whatsapp': 1 });
+  });
+
+  it('o banco recusa rede fora da lista e origem com meio, jogo ou desafio, mesmo que a função deixe passar', async () => {
+    const direto = (eventos: unknown[]) =>
+      comoServico(async () => {
+        const { rows } = await db.query<{ n: number }>('select public.funil_registrar($1, $2::jsonb, $3) as n', ['c'.repeat(32), JSON.stringify(eventos), false]);
+        return rows[0].n;
+      });
+    expect(
+      await direto([
+        { evento: 'chegou', tipo: 'orkut', meio: '', jogo: '', impressao: null, codigo: null },
+        { evento: 'chegou', tipo: 'tt', meio: '', jogo: '', impressao: null, codigo: null },
+        { evento: 'entrou', tipo: 'tiktok', meio: 'link', jogo: '', impressao: null, codigo: null },
+        { evento: 'entrou', tipo: 'tiktok', meio: '', jogo: 'prova', impressao: null, codigo: null },
+        { evento: 'chegou', tipo: 'tiktok', meio: '', jogo: '', impressao: 'a'.repeat(32), codigo: 'abcd2345' },
+      ]),
+    ).toBe(0);
+    expect(await contagem()).toEqual({});
+    // O mesmo caminho aceita a rede da lista (o teste acima não passa só porque tudo é recusado).
+    expect(await direto([{ evento: 'chegou', tipo: 'facebook', meio: '', jogo: '', impressao: null, codigo: null }])).toBe(1);
+    await expect(
+      db.query(`insert into public.funil_contagem (dia, evento, tipo, meio, jogo, x1, n) values (public.hoje_brasilia(), 'chegou', 'orkut', '', '', false, 1)`),
+    ).rejects.toThrow();
+    await expect(
+      db.query(`insert into public.funil_contagem (dia, evento, tipo, meio, jogo, x1, n) values (public.hoje_brasilia(), 'chegou', 'tiktok', '', '', true, 1)`),
+    ).rejects.toThrow();
+  });
+
+  it('o relatório "De onde veio" soma chegou e entrou por dia e rede', async () => {
+    const { secoesDoFunil } = await import('../../scripts/metricas.mjs');
+    await processar(
+      servicos(),
+      lote(
+        [
+          { ev: 'chegou', tipo: 'tiktok' },
+          { ev: 'chegou', tipo: 'tiktok' },
+          { ev: 'chegou', tipo: 'tiktok' },
+          { ev: 'chegou', tipo: 'tiktok' },
+          { ev: 'entrou', tipo: 'tiktok' },
+          { ev: 'chegou', tipo: 'youtube' },
+        ],
+        TOKEN_BOM,
+      ),
+      null,
+    );
+    const secao = (secoesDoFunil() as [string, string][]).find(([titulo]) => titulo.startsWith('De onde veio'));
+    expect(secao).toBeDefined();
+    const { rows } = await db.query<Record<string, unknown>>(secao![1]);
+    const tt = rows.find((r) => r.rede === 'tiktok')!;
+    expect([Number(tt.chegou), Number(tt.entrou), tt.entrou_por_chegou]).toEqual([4, 1, '25%']);
+    const yt = rows.find((r) => r.rede === 'youtube')!;
+    expect([Number(yt.chegou), Number(yt.entrou), yt.entrou_por_chegou]).toEqual([1, 0, '0%']);
+  });
+});
