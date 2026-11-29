@@ -183,7 +183,8 @@ describe('formato', () => {
       (await db.query<{ ok: boolean }>('select public.texto_sem_aposta($1) as ok', [t])).rows[0].ok;
     expect(await direto('GRANDE PRE\u0302MIO')).toBe(false);
     expect(await direto('\uFF42\uFF45\uFF54 clube')).toBe(false); // letras de largura cheia
-    expect(await direto('Bragantino, alfabeto, redondo')).toBe(true);
+    expect(await direto('Bragantino, apostila, redondo, bancada')).toBe(true);
+    expect(await direto('alfabeto')).toBe(false); // "bet" no meio (teste logo abaixo)
   });
 
   it('letra latina parecida, que não tem acento para tirar, também não disfarça a palavra', async () => {
@@ -192,6 +193,28 @@ describe('formato', () => {
     // Nome de verdade com essas letras segue passando.
     expect(await motivo(criar({ v: { fora: 'Bodø/Glimt' } }))).toBe('passou');
     expect(await motivo(criar({ v: { fora: 'Zagłębie Lubin' } }))).toBe('passou');
+  });
+
+  // Decisão do Kauê (29/11/2026): nome de casa de aposta não entra nem como patrocinador do título.
+  it('"bet" dentro de qualquer palavra é recusado (Betano, Superbet, bet365)', async () => {
+    const nomes = ['Copa Betano do Brasil', 'Supercopa Rei Superbet', 'Copa bet365', 'Taça 1xBet', 'Sportingbet Cup', 'BETNACIONAL', 'Copa Bétano', 'Copa ßetano'];
+    for (const t of nomes) {
+      expect(await motivo(criar({ competicao: t })), t).toBe('texto_proibido');
+      expect(await motivo(criar({ fase: t })), t).toBe('texto_proibido');
+    }
+    expect(await motivo(criar({ v: { fora: 'Pixbet FC' } }))).toBe('texto_proibido');
+    // Custo aceito: nome de verdade com "bet" no meio tem de ser escrito de outro jeito.
+    expect(await motivo(criar({ v: { fora: 'Real Betis' } }))).toBe('texto_proibido');
+    expect(await motivo(criar({ v: { fora: 'Betis' } }))).toBe('texto_proibido');
+    // As outras palavras seguem valendo só inteiras: "Bragantino" e "Apostolos" passam.
+    expect(await motivo(criar({ competicao: 'Copa Bragantino', v: { fora: 'Apostolos Redondo' } }))).toBe('passou');
+    // A trava da tabela usa a mesma conta.
+    await db.query('insert into public.rodadas (numero, especial) values (1996, true)');
+    expect(
+      await motivo(
+        db.query(`insert into public.jogos (rodada, mandante_id, visitante_id, inicio, competicao) values (1996, 'santos', 'remo', now(), 'Copa Betano do Brasil')`),
+      ),
+    ).toBe('texto_proibido');
   });
 
   it('o texto livre aceita só letras latinas, números, espaço e pontuação simples', async () => {

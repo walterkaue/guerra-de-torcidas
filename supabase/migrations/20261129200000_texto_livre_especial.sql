@@ -8,10 +8,14 @@
 --      (texto_invalido): invisível, controle, emoji, outro alfabeto e os sinais de HTML;
 --   3. a trava de jogos confere isso também, para quem grava direto na tabela (Table Editor), quando o texto entra
 --      ou muda (confirmar e anular o placar de um jogo já cadastrado não esbarram nela);
---   4. o texto é guardado com a letra acentuada inteira (NFC): "São Paulo" com o til solto cai em fora_e_dos_20.
+--   4. o texto é guardado com a letra acentuada inteira (NFC): "São Paulo" com o til solto cai em fora_e_dos_20;
+--   5. "bet" dentro de qualquer palavra é recusado (nome de casa de aposta no título ou no time de fora).
 -- Só troca funções e cria uma de apoio: nenhuma tabela ou coluna muda, nenhuma permissão nova de escrita.
 
 -- A mesma lista e a mesma conta de src/palavrasProibidas.test.ts. Palavra inteira: "Bragantino" passa, "Red Star" não.
+-- Uma exceção, decidida pelo Kauê em 29/11/2026: "bet" é recusado dentro de qualquer palavra, porque é assim que as
+-- casas de aposta se chamam e elas patrocinam o nome oficial das competições ("Betano", "Superbet", "bet365").
+-- Custo aceito: "Real Betis" tem de ser escrito de outro jeito.
 -- Antes de desmontar, as letras latinas que não têm acento para tirar e que o olho lê como outra ("Łucro", "Ođđs",
 -- "Cotaçãø", "prêmıo", "ßet") viram a letra que parecem. Vale só para a comparação: o nome é guardado como veio.
 create or replace function public.texto_sem_aposta(p text)
@@ -22,7 +26,7 @@ set search_path = ''
 as $$
   select not (
     lower(regexp_replace(normalize(translate(coalesce(p, ''), 'øØđĐðÐłŁŀĿŧŦıßħĦ', 'oOdDdDlLlLtTibhH'), NFKD), '[\u0300-\u036F]', '', 'g'))
-      ~ '(^|[^a-z0-9])(aposta|apostas|apostar|bet|bets|odd|odds|cotacao|cotacoes|banca|bolao\s+valendo|green|red|valendo|premio|premios|lucro)($|[^a-z0-9])'
+      ~ '(bet|(^|[^a-z0-9])(aposta|apostas|apostar|odd|odds|cotacao|cotacoes|banca|bolao\s+valendo|green|red|valendo|premio|premios|lucro)($|[^a-z0-9]))'
   );
 $$;
 
