@@ -171,7 +171,7 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
 
 - Front-end estático: Vite + TypeScript, canvas para o jogo. Bundle inicial abaixo de ~300 KB gzip; o resto por `import()`.
 - Hospedagem: GitHub Pages em `torcida.kauewalter.com.br` (repositório próprio, separado do site pessoal). DNS: CNAME `torcida` no Hostgator, feito pelo Kauê.
-- Dados: Supabase, projeto `guerra-de-torcidas` (ref `ybfeqykdnqmnufrgtnoc`), região São Paulo, plano Free durante o desenvolvimento. Login anônimo, Postgres com RLS em toda tabela, funções no servidor para validar partidas. Migrações versionadas em `supabase/migrations/`.
+- Dados: Supabase, projeto `guerra-de-torcidas` (ref `ybfeqykdnqmnufrgtnoc`), região São Paulo, plano Free até alguma cota passar de 75% (A01). Login anônimo, Postgres com RLS em toda tabela, funções no servidor para validar partidas. Migrações versionadas em `supabase/migrations/`.
 - **Chaves:** o front-end usa a URL e a **publishable key** (`sb_publishable_…`), versionadas no repositório. A **secret key** (`sb_secret_…`) só existe como segredo das funções. Não usar as chaves antigas `anon` e `service_role`.
 - **Lógica de jogo** (física, pontuação) em módulos puros em `src/jogo/`, testados e copiados para as funções por `npm run compartilhar`.
 - **Anti-trapaça:** resultado recalculado no servidor a partir dos gestos e da semente; uma semente por lance; o celular nunca grava pontos (`jogos/penaltis.md`, `jogos/lances.md`).
