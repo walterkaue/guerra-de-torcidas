@@ -135,10 +135,10 @@
         <ul class="lista">
           <li>
             <h3>Lances do Jogo</h3>
-            <p>Disputas de pênaltis que ficaram na história, faltas com barreira e cara a cara com o goleiro.</p>
+            <p>Faltas com barreira, cara a cara com o goleiro e disputas de pênaltis que ficaram na história.</p>
             <ul>
               <li>
-                Nos pênaltis, a disputa é contra a máquina, batendo e defendendo. O goleiro da máquina aprende o seu jeito
+                Nos pênaltis, a disputa é contra a máquina: você bate e defende. O goleiro da máquina aprende o seu jeito
                 de bater: repetiu a cavadinha, o goleiro já espera no meio.
               </li>
             </ul>
@@ -227,7 +227,12 @@
         var fechar = function () { folha.close(); };
         document.getElementById('saida-ficar').addEventListener('click', fechar);
         ir.addEventListener('click', function () { setTimeout(fechar, 0); });
-        folha.addEventListener('click', function (e) { if (e.target === folha) fechar(); });
+        // Fecha só no toque fora da caixa (no fundo escuro); o toque na borda da caixa não cancela.
+        folha.addEventListener('click', function (e) {
+          if (e.target !== folha) return;
+          var r = folha.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) fechar();
+        });
         document.addEventListener('click', function (e) {
           var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
           if (!link || link === ir) return;

@@ -3,6 +3,7 @@
 // O index.html publicado (dist/) é conferido por scripts/seo/conferir-build.mjs, no pr.yml.
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { conferirPaginas, VERIFICACAO_GOOGLE } from './conferir.mjs';
@@ -63,9 +64,42 @@ describe('busca e prévia do site', () => {
     expect(Buffer.byteLength(sobre)).toBeLessThan(30 * 1024);
   });
 
-  it('o service worker guarda cada página no seu lugar (a /sobre/ não vira a página do jogo)', () => {
-    const sw = ler('public/sw.js');
-    expect(sw).toContain('chaveDaPagina');
-    expect(sw).not.toContain("cache.put('/', resp.clone())");
+  it('o service worker guarda cada página no seu lugar (a /sobre/ não vira a página do jogo, nem o contrário)', async () => {
+    // Roda o sw.js de verdade, com o cache e a rede de mentira.
+    const guardado = new Map<string, string>();
+    let online = true;
+    const ouvintes: Record<string, (e: unknown) => void> = {};
+    const resposta = (corpo: string) => ({ ok: true, corpo, clone: () => resposta(corpo) });
+    const ERRO = { ok: false, corpo: 'erro' };
+    const cache = {
+      put: async (chave: string, r: { corpo: string }) => void guardado.set(chave, r.corpo),
+      match: async (chave: string) => (guardado.has(chave) ? resposta(guardado.get(chave)!) : undefined),
+    };
+    const contexto = {
+      self: { location: { origin: 'https://torcida.kauewalter.com.br' }, addEventListener: (t: string, f: (e: unknown) => void) => (ouvintes[t] = f) },
+      caches: { open: async () => cache, keys: async () => [], delete: async () => true },
+      fetch: async (req: { url: string }) => {
+        if (!online) throw new Error('sem rede');
+        return resposta(new URL(req.url).pathname === '/sobre/' ? 'SOBRE' : 'JOGO');
+      },
+      Response: { error: () => ERRO },
+      URL,
+    };
+    vm.runInNewContext(ler('public/sw.js'), contexto);
+    const abrir = async (caminho: string) => {
+      let r: Promise<{ corpo: string }> | undefined;
+      ouvintes.fetch({ request: { method: 'GET', mode: 'navigate', url: `https://torcida.kauewalter.com.br${caminho}` }, respondWith: (p: Promise<{ corpo: string }>) => (r = p) });
+      return (await r!).corpo;
+    };
+
+    expect(await abrir('/?d=abcd1234&de=wa')).toBe('JOGO');
+    expect(await abrir('/sobre/')).toBe('SOBRE');
+    expect(guardado.get('/')).toBe('JOGO');
+    online = false;
+    expect(await abrir('/?l=abcd1234#termos')).toBe('JOGO');
+    expect(await abrir('/sobre/')).toBe('SOBRE');
+    guardado.delete('/sobre/');
+    expect(await abrir('/sobre/')).toBe('erro'); // sem cópia, a /sobre/ não vira o jogo
+    expect(ler('public/sw.js')).toContain("const VERSAO = 'gt-v3'"); // apaga a cópia antiga, que podia ter a /sobre/ em '/'
   });
 });

@@ -3,7 +3,8 @@
 // acelera o que nunca muda (arquivos com hash do build) e segura a página se a conexão cair.
 // Nada de outro domínio (Supabase, funções, APIs) passa por aqui.
 
-const VERSAO = 'gt-v2';
+// v3 (29/11/2026): a /sobre/ ganhou cópia própria; subir a versão apaga a cópia antiga, que podia ter guardado a /sobre/ como '/'.
+const VERSAO = 'gt-v3';
 const CACHE_PAGINA = `${VERSAO}-pagina`;
 const CACHE_ARQUIVOS = `${VERSAO}-arquivos`;
 
@@ -44,7 +45,8 @@ self.addEventListener('fetch', (evento) => {
 });
 
 // Cada página guarda a sua cópia: o jogo (/, com qualquer ?d=, ?l= ou #rota) em '/', e as páginas
-// estáticas (/sobre/) pelo próprio caminho. Assim abrir a /sobre/ nunca troca a página do jogo sem rede.
+// estáticas (/sobre/) pelo próprio caminho. Sem rede, cada uma devolve só a própria cópia: a /sobre/ nunca
+// vira a página do jogo, nem o contrário.
 function chaveDaPagina(url) {
   return url.pathname === '/' || url.pathname === '/index.html' ? '/' : url.pathname;
 }
@@ -57,7 +59,7 @@ async function redePrimeiro(req) {
     if (resp.ok) await cache.put(chave, resp.clone());
     return resp;
   } catch {
-    return (await cache.match(chave)) ?? (await cache.match('/')) ?? Response.error();
+    return (await cache.match(chave)) ?? Response.error();
   }
 }
 
