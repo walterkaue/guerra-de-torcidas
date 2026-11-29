@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <!-- Prévia do link do site (og:image), rota "Meio-Campo" (docs/visual.md, "Prévia do link").
-       O script troca FONTE_ANTON e FONTE_BARLOW_CONDENSED pelas fontes de public/fontes e MARCA por public/marca.svg.
+       O script troca os url() das fontes pelos arquivos de public/fontes e o href da imagem por public/marca.svg.
        Refazer a imagem: npm run previa   (todo texto fica dentro dos 1100 × 530 do meio e dentro da placa) -->
   <defs>
     <style>

@@ -48,10 +48,14 @@ describe('busca e prévia do site', () => {
 
   it('a marca Meio-Campo gera o favicon e os ícones nos tamanhos do manifest', () => {
     // A marca e o script que refaz os ícones ficam guardados (docs/visual.md, 4.8).
-    expect(ler('public/marca.svg')).toContain('<circle cx="50" cy="50" r="30"');
+    const marca = ler('public/marca.svg');
+    expect(marca).toContain('<circle cx="50" cy="50" r="30"');
+    expect(marca.match(/width="16\.7" height="100" fill="#0b3d1f"/g)).toHaveLength(3); // as faixas
+    expect(marca).toContain('<clipPath id="bc28">');
     expect(existsSync(RAIZ + 'scripts/gerar-icones.mjs')).toBe(true);
     // O favicon é a marca sem as faixas: a linha do meio, o círculo central e a bola.
     const favicon = ler('public/favicon.svg');
+    expect(favicon).not.toContain('#0b3d1f');
     expect(favicon).toContain('<line x1="50" y1="0" x2="50" y2="100"');
     expect(favicon).toContain('<circle cx="50" cy="50" r="30"');
     expect(favicon).toContain('clip-path="url(#bc28)"');

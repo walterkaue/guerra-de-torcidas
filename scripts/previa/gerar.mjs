@@ -19,7 +19,7 @@ const TETO_KB = 300;
 const svg = readFileSync(caminho('scripts/previa/previa.svg'), 'utf8')
   .replaceAll('FONTE_ANTON', fonte('anton'))
   .replaceAll('FONTE_BARLOW_CONDENSED', fonte('barlow-condensed-700'))
-  .replaceAll('MARCA', `data:image/svg+xml;base64,${readFileSync(caminho('public/marca.svg')).toString('base64')}`);
+  .replace('href="MARCA"', `href="data:image/svg+xml;base64,${readFileSync(caminho('public/marca.svg')).toString('base64')}"`);
 
 const navegador = await chromium.launch();
 try {
