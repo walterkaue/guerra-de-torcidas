@@ -16,6 +16,7 @@
     "publicar:conferir": "node scripts/publicar-conferir.mjs",
     "fontes": "node scripts/fontes.mjs",
     "previa": "node scripts/previa/gerar.mjs",
+    "icones": "node scripts/gerar-icones.mjs",
     "zerar-pre-temporada": "node scripts/zerar-pre-temporada.mjs",
     "metricas": "node scripts/metricas.mjs",
     "balanco": "node scripts/balanco/balanco.mjs",
