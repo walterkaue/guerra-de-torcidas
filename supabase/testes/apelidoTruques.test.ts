@@ -47,11 +47,13 @@ const passaram = async (apelidos: string[]) => {
 
 // Os mesmos casos de src/dados/apelidosFamosos.test.ts.
 const LETRA_SOLTA_NO_NOME_COMPLETO = [
-  'Rogério M Ceni', 'Rogério M. Ceni', 'Rogério K. Ceni', 'Rogerio x Ceni', 'rogerio m ceni 10', 'R0gério M. C3ni',
-  'Lionel A Messi', 'Gabriel X Barbosa', 'Mané K Garrincha', 'Cristiano J Ronaldo',
+  'Rogério M Ceni', 'Rogério M. Ceni', 'Rogério K. Ceni', 'Rogério P. Ceni', 'rogerio m ceni 10', 'R0gério M. C3ni',
+  'Lionel A Messi', 'Gabriel K Barbosa', 'Mané K Garrincha', 'Cristiano J Ronaldo',
 ];
 const JR_COLADO = ['CeniJr', 'cenijr', 'CENIJR', 'NeymarJunior', 'neymarjunior', 'NeymarJúnior', 'Cenijr10', 'PeléJúnior', 'c3nijr', 'Zicojr 10'];
 const SINAL_NO_LUGAR_DE_LETRA = ['Cen!', 'Z!co', 'Gab!gol', 'Cen|', 'Z|co', 'Rogério Cen!', 'V!ni Jr', 'Cen! 01'];
+/** "!" e "|" entre duas letras iguais: o sinal também pode sumir, como antes desta migração ("Ce!eni" é "Ceeni"). */
+const SINAL_ENTRE_LETRAS_IGUAIS = ['Ce!eni', 'Cen!ni', 'Guin!nazu', 'Guin|nazu', 'Gar!rincha', 'Cal|leri', 'Rogerio Ce!eni', 'Mané Gar!rincha 7', 'Ney!ymar Jr'];
 const UM_NO_LUGAR_DE_L = [
   'Pe1é', 'Pe1e', 'PE1E', 'Ca11eri', 'Taffare1', 'Gabigo1', 'To1oi', 'Be11ini', 'Riva1do', 'Pe!e', 'Pe|é', 'Pe1é 10',
   'Gabrie1 Barbosa', 'Lione1 Messi', '1eo Messi', 'Rona1dinho', 'Pe1e Pe1e',
@@ -59,6 +61,7 @@ const UM_NO_LUGAR_DE_L = [
 const NOMES_QUE_FALTAVAM = [
   'Giorgian Arrascaeta', 'giorgianarrascaeta', 'dearrascaeta', 'DeArrascaeta', 'Dearrascaeta 14', 'Serginho Chulapa',
   'Gonzalo Mastriani', 'Víctor Aristizábal', 'Victor Aristizabal', 'Ricardo Kaká', 'Paulo Carpegiani', 'Paulo C Carpegiani',
+  'Carlitos Tevez', 'Carlitos Tévez 10',
 ];
 /** Tudo isto tem de continuar passando. */
 const CONTINUA_PASSANDO = [
@@ -77,8 +80,9 @@ const CONTINUA_PASSANDO = [
   'Gol!', 'Zé!', 'Vai!', 'Oi | Kauê', 'Bi!', 'Li!', 'Li 1',
   // o "1" só vale "l" seguido de letra ou fechando o nome: palavra comum com número de camisa não vira jogador
   'Zaga 10', 'Zaga10', 'Pe 13', 'Pe13', 'Pê 13', 'Pe 113', 'Zape 11', '70101', 'T 0101',
-  // dois nomes ligados por "e" são duas pessoas, não o nome completo de uma
-  'Bruno e Henrique', 'Roberto e Carlos', 'Pedro e Guilherme', 'Leo e Messi',
+  // dois nomes ligados por "e", "x" ou "y" são duas pessoas, não o nome completo de uma
+  'Bruno e Henrique', 'Roberto e Carlos', 'Pedro e Guilherme', 'Leo e Messi', 'Bruno x Henrique', 'Luis x Henrique',
+  'Roberto y Carlos', 'Thiago y Silva', 'Luis y Henrique',
 ];
 
 beforeAll(async () => {
@@ -93,6 +97,10 @@ describe('truques com o nome do jogador sozinho', () => {
 
   it('"!" e "|" no lugar de uma letra não passam', async () => {
     expect(await passaram(SINAL_NO_LUGAR_DE_LETRA)).toEqual([]);
+  }, TEMPO);
+
+  it('"!" e "|" entre duas letras iguais continuam barrados', async () => {
+    expect(await passaram(SINAL_ENTRE_LETRAS_IGUAIS)).toEqual([]);
   }, TEMPO);
 
   it('"1", "!" e "|" no lugar do "l" não passam', async () => {
@@ -118,10 +126,11 @@ describe('truques com o nome completo', () => {
     expect(await passaram(NOMES_QUE_FALTAVAM)).toEqual([]);
     const { rows } = await db.query<{ palavra: string; famoso: string }>(
       `select palavra, famoso from public.palavras_bloqueadas
-       where palavra in ('giorgianarrascaeta', 'dearrascaeta', 'serginhochulapa', 'gonzalomastriani', 'victoraristizabal', 'ricardokaka', 'paulocarpegiani')
+       where palavra in ('giorgianarrascaeta', 'dearrascaeta', 'serginhochulapa', 'gonzalomastriani', 'victoraristizabal', 'ricardokaka', 'paulocarpegiani', 'carlitostevez')
        order by palavra`,
     );
     expect(rows).toEqual([
+      { palavra: 'carlitostevez', famoso: 'nome' },
       { palavra: 'dearrascaeta', famoso: 'palavra' },
       { palavra: 'giorgianarrascaeta', famoso: 'nome' },
       { palavra: 'gonzalomastriani', famoso: 'nome' },
@@ -153,6 +162,8 @@ describe('o que não pode mudar', () => {
         w, w.toUpperCase(), `${w} 10`, `${w}10`, `10 ${w}`, leet(w), `${leet(w)} 01`, `@${w}`, `${w}!!`, `${w} ${w}`, `o ${w}`,
         `${w} jr`, `${w} Júnior`, `${w} k`, w.split('').join(' '), w.replace(/([aeiou])/, '$1$1'), `Kauê ${w}`, `Kaue${w}`,
         `${w} da Vila`, `_${w}_`, `${w} ⚽`,
+        // sinal entre duas letras iguais ("ce!eni"), em três lugares da palavra
+        ...[1, 2, Math.floor(w.length / 2)].flatMap((i) => [`${w.slice(0, i + 1)}!${w.slice(i)}`, `${w.slice(0, i + 1)}|${w.slice(i)}`]),
       ]);
       const eraBarrado = await barrados(casos, antes);
       expect(eraBarrado.length).toBeGreaterThan(3000);

@@ -6,9 +6,9 @@
 --      ("Zaga 10" seria "Zagalo", "Pê 13" seria "Pelé"). Essas continuam passando.
 --   2. "!" e "|" no lugar do "i" ("Cen!", "Z!co"). Viram o mesmo sinal do "1".
 --   3. "Jr" ou "Júnior" colado no nome ("CeniJr", "neymarjunior"). Com espaço já não contava como outro nome.
---   4. Letra solta no meio do nome completo ("Rogério M. Ceni", "Rogério x Ceni"). Número e sinal no meio já não
---      passavam. Só a letra solta sai, e o "e" fica: "de/da/do" e "e" ligam nomes de gente comum ("Thiago da Silva",
---      "Bruno e Henrique").
+--   4. Letra solta no meio do nome completo ("Rogério M. Ceni", "Lionel A Messi"). Número e sinal no meio já não
+--      passavam. Só a letra solta sai, e "e", "x" e "y" ficam: com "de/da/do", ligam nomes de gente comum ("Thiago da
+--      Silva", "Bruno e Henrique", "Roberto y Carlos").
 --   5. Nomes completos de quem estava na lista só por uma palavra e ficaram de fora em 10/11.
 --
 -- O que não muda: as ofensas (famoso null) seguem exatamente a conta de 20261019000000_base.sql; salvar_torcedor, a
@@ -24,7 +24,7 @@
 -- barra em qualquer lugar. São de memória, como os de 10/11: um nome errado só barra aquele par exato.
 insert into public.palavras_bloqueadas (palavra) values
   ('dearrascaeta'), ('giorgianarrascaeta'), ('serginhochulapa'), ('gonzalomastriani'), ('victoraristizabal'),
-  ('ricardokaka'), ('paulocarpegiani')
+  ('ricardokaka'), ('paulocarpegiani'), ('carlitostevez')
 on conflict (palavra) do nothing;
 
 update public.palavras_bloqueadas set famoso = 'palavra' where palavra in (
@@ -32,7 +32,8 @@ update public.palavras_bloqueadas set famoso = 'palavra' where palavra in (
 );
 
 update public.palavras_bloqueadas set famoso = 'nome' where palavra in (
-  'giorgianarrascaeta', 'serginhochulapa', 'gonzalomastriani', 'victoraristizabal', 'ricardokaka', 'paulocarpegiani'
+  'giorgianarrascaeta', 'serginhochulapa', 'gonzalomastriani', 'victoraristizabal', 'ricardokaka', 'paulocarpegiani',
+  'carlitostevez'
 );
 
 -- 1. O "l" entra no grupo das letras que um número ou sinal imita (o, i, e, a, s, t). No padrão, o "l" passa a aceitar
@@ -65,10 +66,11 @@ comment on column public.palavras_bloqueadas.esqueleto is
 -- Jogador: como em 20261110100000_apelido_sobrenome.sql, com três acréscimos.
 --   - Os sinais: 0 1 3 4 5 7 @ $ e agora ! | viram O I E A S T maiúsculos. Cada um vale pela letra ("C3ni", "Cen!",
 --     "Pe1é", em que o I vale "i" ou, com o freio da coluna padrao, "l") ou é enfeite ("Ceni 01", "Ceni!!"); o resto some.
+--     O "!" e o "|" também são lidos sumindo, como antes desta migração (CTE sinais).
 --   - jogador_sem_enfeite (só para 'palavra'): além de letra solta, artigo, "do/da/dos/das/de" e "Jr/Júnior" separados,
 --     sai o "jr" ou "junior" colado no fim ("cenijr", "neymarjunior").
---   - jogador_sem_solta (só para 'nome'): o apelido sem as letras soltas, menos o "e". O nome completo é procurado
---     nele também ("rogerio m ceni" -> "rogerioceni"; "bruno e henrique" fica como está).
+--   - jogador_sem_solta (só para 'nome'): o apelido sem as letras soltas, menos "e", "x" e "y", que ligam dois nomes. O
+--     nome completo é procurado nele também ("rogerio m ceni" -> "rogerioceni"; "bruno x henrique" fica como está).
 -- O teste barato do esqueleto continua valendo para as três formas (conferido em src/dados/apelidosFamosos.test.ts).
 create or replace function public.apelido_bloqueado(p text)
 returns boolean
@@ -82,22 +84,28 @@ as $$
       public.normalizar_apelido(p) as texto,
       lower(extensions.unaccent(coalesce(p, ''))) as minusculo
   ),
+  -- Duas leituras do "!" e do "|": viram I (valem pela letra) ou somem (enfeite, como antes desta migração; "Ce!eni"
+  -- é "ceeni"). A segunda só é feita quando o apelido tem um deles, para o resto não pagar a conta duas vezes.
+  sinais as (
+    select t.troca from base, (values ('OIEASTASII'), ('OIEASTAS')) t(troca)
+    where t.troca = 'OIEASTASII' or base.minusculo ~ '[!|]'
+  ),
   formas as (
     select
       base.texto,
-      regexp_replace(translate(base.minusculo, '013457@$!|', 'OIEASTASII'), '[^a-zOIEAST]', '', 'g') as jogador,
+      regexp_replace(translate(base.minusculo, '013457@$!|', s.troca), '[^a-zOIEAST]', '', 'g') as jogador,
       regexp_replace(
         regexp_replace(translate(
           regexp_replace(base.minusculo,
             '(^|[^a-z0-9@$])(os|as|dos|das|do|da|de|jr|junior|[a-z])(?=[^a-z0-9@$]|$)', '\1', 'g'),
-          '013457@$!|', 'OIEASTASII'), '[^a-zOIEAST]', '', 'g'),
+          '013457@$!|', s.troca), '[^a-zOIEAST]', '', 'g'),
         '(jr|junior)[OIEAST]*$', '') as jogador_sem_enfeite,
       regexp_replace(translate(
-        regexp_replace(base.minusculo, '(^|[^a-z0-9@$])[a-df-z](?=[^a-z0-9@$]|$)', '\1', 'g'),
-        '013457@$!|', 'OIEASTASII'), '[^a-zOIEAST]', '', 'g') as jogador_sem_solta
-    from base
+        regexp_replace(base.minusculo, '(^|[^a-z0-9@$])[a-df-wz](?=[^a-z0-9@$]|$)', '\1', 'g'),
+        '013457@$!|', s.troca), '[^a-zOIEAST]', '', 'g') as jogador_sem_solta
+    from base, sinais s
   ),
-  -- materialized: calcula o apelido uma vez, e não uma vez por linha da lista.
+  -- materialized: calcula o apelido uma vez (uma linha por leitura do sinal), e não uma vez por linha da lista.
   n as materialized (
     select formas.*,
       regexp_replace(regexp_replace(formas.jogador, '[oieastlOIEAST]', '', 'g'), '([a-z])\1+', '\1', 'g') as esqueleto,
