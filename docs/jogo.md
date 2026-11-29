@@ -40,7 +40,7 @@ Minigames de futebol de 30 segundos em que **cada ponto que você faz vai para o
 ## 3. Zero aposta (linha vermelha)
 
 - Nenhum minigame envolve dinheiro, prêmio em dinheiro, odds ou qualquer coisa que pareça casa de aposta. Nem anúncio de aposta.
-- **Palavras proibidas em todo o jogo:** aposta, apostar, bet, odd, cotação, banca, bolão valendo, "green", "red" (gírias de aposta). Só duas exceções nomeiam a aposta para negá-la: o aviso fixo do Palpite da Rodada ("Aqui é só resenha: sem aposta, sem dinheiro, sem prêmio em dinheiro. Nunca.") e os Termos (`src/dados/termos.md`), que são o texto legal.
+- **Palavras proibidas em todo o jogo:** aposta, apostar, bet, odd, cotação, banca, bolão valendo, "green", "red" (gírias de aposta). Só três exceções nomeiam a aposta para negá-la: o aviso fixo do Palpite da Rodada ("Aqui é só resenha: sem aposta, sem dinheiro, sem prêmio em dinheiro. Nunca."), os Termos (`src/dados/termos.md`), que são o texto legal, e a divulgação do jogo nas redes e na página `/sobre/`, que pode escrever "sem aposta" (só negada; nunca em hashtag nem em título de vídeo).
 - Nenhum anúncio, link ou patrocínio de casa de aposta em nenhuma tela. Se um dia houver anúncio, a categoria apostas fica bloqueada.
 - Porcentagem da torcida só aparece depois que o palpite fecha, nunca como "cotação".
 
