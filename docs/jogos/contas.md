@@ -16,7 +16,7 @@
 ### Termos (`#termos`)
 - Página com "Versão em revisão" e a data no topo. Link no rodapé da Home e na triagem. O texto não pode ter os trechos para o advogado (um teste recusa "Para o advogado revisar" e "a definir").
 - O texto diz: quem é o controlador e que não há encarregado (DPO); quem lê o quê (administrador: "Achei um erro" e suspeitas); os serviços que recebem o IP; o prazo de 6 meses das contas paradas; o que fica depois de apagar; a exceção do botão de compartilhar; o link de sócio como informativo; o ranking de cidades e estados. Em "Seus direitos", "as suas mensagens do Achei um erro" (o jogo não tem chat).
-- Aviso de mudança: mudar `DATA_DA_VERSAO` (hoje "29/11/2026") mostra a faixa "Os Termos mudaram · Ler" no topo da Home de quem já tinha visto outra versão, até a pessoa abrir `#termos`. Aparelho novo guarda a versão de agora sem aviso.
+- Aviso de mudança: mudar `DATA_DA_VERSAO` (hoje "29/11/2026 (2ª)") mostra a faixa "Os Termos mudaram · Ler" no topo da Home de quem já tinha visto outra versão, até a pessoa abrir `#termos`. Aparelho novo guarda a versão de agora sem aviso.
 - Qualquer troca no texto entra na lista do advogado em `docs/termos-x-jogo.md`.
 
 ### Ver meus dados
@@ -42,7 +42,7 @@
 - Fica de fora: "Script error." (script de outro site), erro de arquivo que não é do jogo (extensão), recurso que não carregou e o modo de desenvolvimento.
 - **Limites:** no aparelho, no máximo 5 por aba (`sessionStorage`) e a mesma mensagem uma vez por carga; no servidor, 10 por minuto por aparelho (impressão da sessão ou, sem sessão, do IP, como no funil), 200 por minuto somando quem chega sem sessão, 600 no geral e no máximo 2000 linhas novas por dia, das quais 500 vindas sem sessão (depois disso, só as que já existem somam).
 - Mensagens iguais no mesmo dia (com a mesma tela, versão, qualidade, motivo e tipo) viram uma linha com quantas vezes, primeira e última vez. **Some com mais de 30 dias.**
-- **Desligado** (`ERROS_LIGADO` em `src/servidor/erros.ts`) até o Kauê aprovar a frase dos Termos (`docs/termos-x-jogo.md`, "Registro de erros"). Desligado, o jogo não manda nada; a função publicada aceita pedido feito à mão, sem dado de pessoa e dentro dos mesmos limites. Se a função falhar, nada trava: o erro se perde.
+- **Ligado** (`ERROS_LIGADO` em `src/servidor/erros.ts`); a "Contagem de uso" dos Termos tem a frase do registro de erros, e "Quem lê" cita a contagem de erros (`docs/termos-x-jogo.md`, "Registro de erros"). Desligado, o jogo não manda nada; a função aceita pedido feito à mão, sem dado de pessoa e dentro dos mesmos limites. Se a função falhar, nada trava: o erro se perde.
 - **`#admin`, placa "Erros":** os últimos 7 dias agrupados por mensagem, tela, versão e motivo, com as qualidades, quantas vezes, primeira e última vez (até 200 grupos, os mais recentes primeiro).
 
 ### Contas paradas

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { deveIgnorar, MAX_POR_SESSAO } from '../jogo/erros';
 import { criarRegistro, ERROS_LIGADO, ignorar, TETO_POR_SESSAO, type ErroCru } from './erros';
@@ -30,8 +32,11 @@ describe('registro de erros do navegador', () => {
     for (const [m, a] of casos) expect(ignorar(m, a, SITE), `${m}|${a}`).toBe(deveIgnorar(m, a, SITE));
   });
 
-  it('fica desligado até os Termos citarem os erros', () => {
-    expect(ERROS_LIGADO).toBe(false);
+  it('só fica ligado com os Termos citando o registro de erros', () => {
+    const termos = readFileSync(fileURLToPath(new URL('../dados/termos.md', import.meta.url)), 'utf8');
+    const citaOsErros = termos.includes('Quando uma tela do jogo dá erro') && termos.includes('a contagem de erros do jogo');
+    expect(ERROS_LIGADO).toBe(true);
+    expect(citaOsErros).toBe(true);
   });
 
   it('não instala nada desligado, em dev ou sem endereço do servidor', () => {

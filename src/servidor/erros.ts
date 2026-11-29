@@ -13,10 +13,10 @@ export function ignorar(mensagem: string, arquivo: string | undefined, origemDoS
 }
 
 /**
- * Desligado até os Termos citarem o registro de erros (aprovação do Kauê). Com `false` nenhum ouvinte é instalado.
- * Ligar: trocar para `true` junto com a frase dos Termos.
+ * Ligado desde que os Termos citam o registro de erros (frase aprovada pelo Kauê em 29/11/2026, versão
+ * "29/11/2026 (2ª)"). Com `false` nenhum ouvinte é instalado; desligar não pede mudança nos Termos.
  */
-export const ERROS_LIGADO = false;
+export const ERROS_LIGADO = true;
 
 const CHAVE = 'gdt:erros-enviados';
 

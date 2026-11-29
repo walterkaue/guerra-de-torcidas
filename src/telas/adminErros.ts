@@ -19,7 +19,7 @@ export interface GrupoDeErro {
   ultima: string;
 }
 
-export const NOTA_DESLIGADO = 'O registro está desligado até os Termos citarem os erros (ERROS_LIGADO em src/servidor/erros.ts).';
+export const NOTA_DESLIGADO = 'O registro está desligado: o jogo não manda erros (ERROS_LIGADO em src/servidor/erros.ts).';
 export const TEXTO_VAZIO = 'Nenhum erro nos últimos 7 dias.';
 
 export const textoDeVezes = (n: number) => `${n} ${n === 1 ? 'vez' : 'vezes'}`;
