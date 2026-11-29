@@ -33,7 +33,7 @@ const MOTIVOS: Record<string, string> = {
   time_invalido: 'Time inválido: escolha na lista.',
   fora_e_dos_20: 'Esse é um dos 20: escolha na lista.',
   texto_proibido: 'Texto com palavra proibida. Troque o texto.',
-  texto_invalido: 'Texto inválido: tire símbolos estranhos.',
+  texto_invalido: 'Texto inválido: use só letras, números e pontuação simples.',
   inicio_no_passado: 'O horário tem de ser no futuro.',
   inicio_longe: 'O horário passa de 400 dias à frente: confira o ano.',
   ja_existe: 'Esse jogo já está cadastrado (mesmos times e horário perto).',
