@@ -171,13 +171,16 @@ describe('trechosDeTexto e regras', () => {
   });
 });
 
+// Varre as pastas inteiras: sozinho leva menos de 1 s, mas com a máquina ocupada (npm test inteiro, deploy) passou de 5 s.
+const TEMPO_DA_VARREDURA = 30_000;
+
 describe('texto visível sem os termos do glossário de 08/11/2026', () => {
   it('src/telas e src/jogo', () => {
     expect(acusados(['src/telas', 'src/jogo'])).toEqual([]);
-  });
+  }, TEMPO_DA_VARREDURA);
 
   // As frases do narrador são trocadas em outra frente; este teste só passa quando ela termina.
   it('src/narrador', () => {
     expect(acusados(['src/narrador'])).toEqual([]);
-  });
+  }, TEMPO_DA_VARREDURA);
 });

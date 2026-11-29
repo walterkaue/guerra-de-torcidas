@@ -89,7 +89,8 @@ describe('palavras proibidas (zero aposta)', () => {
       achar(semNegacao(a, semLinks(a, readFileSync(a, 'utf8'))), proibidas(a)).map((p) => `${relative(RAIZ, a)}: "${p}"`),
     );
     expect(achados).toEqual([]);
-  });
+    // Lê ~350 arquivos: sozinho leva menos de 1 s, mas com a máquina ocupada (npm test inteiro, deploy) passou de 5 s.
+  }, 30_000);
 
   it('frases do Crava sem "valendo", "prêmio" ou "lucro"', () => {
     const achados = Object.entries(FRASES)
