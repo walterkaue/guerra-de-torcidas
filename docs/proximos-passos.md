@@ -58,14 +58,14 @@ Nada disso tem lembrete automático.
 
 ## Só o Kauê faz
 
-- **Redes do jogo (29/11):** a estratégia e o kit de perfil estão com o Chat; o A01 diz Pro antes da divulgação pública.
+- **Redes do jogo (29/11):** a estratégia e o kit de perfil estão com o Chat; a divulgação segue no Free; o Pro só entra pela cota do A01 (75%).
 - **Busca e prévia (C13), depois de publicar:**
   - **Google Search Console:** na propriedade `https://torcida.kauewalter.com.br/` (prefixo do URL), tocar em Verificar (a meta já está no site); em Sitemaps, enviar `sitemap.xml`; em Inspeção de URL, pedir a indexação de `/` e de `/sobre/`.
   - **Bing Webmaster Tools:** entrar com a conta Google e escolher "Importar do Google Search Console" (traz o site verificado e o sitemap); senão, adicionar o site e enviar `https://torcida.kauewalter.com.br/sitemap.xml`.
   - **WhatsApp:** mandar para si mesmo `torcida.kauewalter.com.br/?m=2` (o WhatsApp guarda a prévia por endereço; este ele ainda não viu) e ver a prévia Meio-Campo (campo de cima, placa com a marca) e o título novo.
 - **Marca Meio-Campo (MARCA-R2), depois de publicar:** no celular, o ícone novo na aba do navegador e, com o jogo instalado, na tela inicial (Android: abrir o jogo instalado, o Chrome troca o ícone em até um dia, às vezes pedindo para aceitar; iPhone: tirar da tela inicial e pôr de novo). Para a foto das contas do jogo nas redes, usar `public/icones/icone-maskable-512.png` (quadrado cheio, a marca cabe no recorte redondo).
 - **Registro de erros (F01):** publicar a migração `20261129100000_erros.sql` e a função `erro` antes do merge do PR #208 (o site ligado manda para ela) e conferir com `npm run publicar:conferir -- --local`. Depois, no celular, abrir o `#admin` em 390×844 e ver a placa "Erros" (vazia ou com os primeiros erros dos amigos).
-- **Supabase Pro** quando o banco passar de 250 MB, ou ~150 pessoas jogarem por dia, ou antes da divulgação pública (o que vier primeiro); os testes com amigos seguem no Free. O Free pausa depois de 1 semana sem uso; hoje um agendamento evita.
+- **Supabase Pro** quando qualquer cota do Free passar de 75% (A01): banco 375 de 500 MB, saída 3,75 de 5 GB por mês, arquivos 750 MB, 37.500 usuários ativos por mês, 375 mil chamadas de função por mês. Quem confere: o Chat olha o tamanho do banco pelo conector na leitura semanal; o resto aparece no painel de uso do Supabase. No Free não há cópia de segurança automática. O Free pausa depois de 1 semana sem uso; hoje um agendamento evita.
 - **Robôs do Gemini:** ficam os 5 crons, sem cobrança (decidido em 07/11). Ajuste de cron só se os 429 crescerem: de 06 a 09/11 a auditoria teve 33 erros 429 e 5 erros 503 (a geração, 3 erros 503); as falhas por dia caíram de 28 (06/11) para 1 (09/11).
 - **Advogado:** pontos 4 (triagem autodeclarada × art. 9º do ECA Digital) e 5 (DPO × alto risco) dos Termos, a frase do código do torcedor, a da cidade, a do boneco em campo, a da contagem de uso, com a da origem por rede, já no texto desde 29/11, e a do registro de erros, no texto desde 29/11 (2ª) (`docs/termos-x-jogo.md`) e o sobrenome de jogador no apelido (regra de 10/11). O parecer de 02/11 veio sem OAB.
 - **Data do zerar da pré-temporada:** até 06/12, para estrear em dezembro; o balanço (`npm run balanco`) roda antes.
