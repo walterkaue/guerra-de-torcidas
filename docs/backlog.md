@@ -31,7 +31,7 @@
 1. **Semana de 09/11:** A06 (conferências de 09/11, 12h); a central de avisos (B01) e o HOME2 (nova ordem da Home, que levou o B03) já estão feitos.
 2. **Semana de 16/11:** ~~C03 + C08~~ (feito em 10/11); E04 (roteiro de iPhone); ~~D07~~ (feito em 10/11); ~~C06~~ (feito em 09/11).
 2b. **Semana de 23/11 (gamificação, seção K):** ~~K05~~ (feito em 17/11), K01 e K02 (frases no Chat).
-3. **Depois:** K03, K06, K07 e o K04 (desenhado junto do J06); C04 (com a prova de conceito antes), C05, H01b e H02, F01 e A08 (e a personalização do Perfil, com o que os amigos disserem); J05 e o desenho do J06 no Chat; J09 etapa 1.
+3. **Depois:** K03, K06, K07 e o K04 (desenhado junto do J06); C04 (com a prova de conceito antes), C05, H01b e H02, ~~F01~~ (feito em 29/11) e A08 (e a personalização do Perfil, com o que os amigos disserem); J05 e o desenho do J06 no Chat; J09 etapa 1.
 4. **Antes da divulgação pública:** A01 a A05.
 
 ---
@@ -51,7 +51,7 @@
 | A07 | Testes no celular que ficaram para trás (aquecimento, troféus, G3 com TalkBack, boneco em campo, limpeza dos Lances) | P | Lista na seção "No celular" do `proximos-passos.md`. Dá para fazer junto com os amigos. | P0 | P | Kauê |
 | A08 | Perguntas até 800 (hoje 328) | P | Perguntas nascidas de páginas reais; os 5 crons do Gemini ficam como estão (decidido em 07/11). | P1 | G | Claude + Gemini |
 | A09 | Auditor do Gemini com falhas 429 | P/C | Decidido em 07/11: ficam os 5 crons. Espaçar a auditoria se os 429 crescerem (a coluna `codigos` separa 429 de 503). | P3 | P | Claude |
-| A10 | **Acompanhamento diário dos testes** | C | O Chat lê, só leitura: partidas, desafios gerados e aceitos, partidas sem valer por motivo, mensagens do "Achei um erro" e erros das funções, até o F01 existir. Os amigos usam o "Achei um erro" para relatar. | P0 | P | Chat |
+| A10 | **Acompanhamento diário dos testes** | C | O Chat lê, só leitura: partidas, desafios gerados e aceitos, partidas sem valer por motivo, mensagens do "Achei um erro" e erros das funções, e a placa "Erros" do `#admin` (F01). Os amigos usam o "Achei um erro" para relatar. | P0 | P | Chat |
 
 ### B. Clareza das telas (ponto 1 do Kauê)
 
@@ -110,7 +110,7 @@
 
 | ID | Item | Origem | Por quê / o que fazer | Prioridade | Tamanho | Quem |
 |---|---|---|---|---|---|---|
-| F01 | **Registro de erros na produção** | C | Uma função que recebe exceções do navegador: mensagem, tela, versão do bundle e código do motivo, sem dado pessoal, com limite por minuto. Uma aba no `#admin`. Entra nos Termos. | P1 | M | Claude + Kauê (Termos) |
+| F01 | ~~Registro de erros na produção~~ **feito em 29/11/2026** | C | Função `erro`, placa "Erros" no `#admin`, limpeza dos 30 dias e frase nos Termos (`jogos/contas.md`, "Registro de erros"). O advogado confere a frase no A02. | — | — | — |
 | F02 | ~~Documentação mais leve~~ **feito em 08/11/2026** | C | `jogo.md` curto (23 KB, era 230), um doc por módulo em `docs/jogos/`, `docs/decisoes.md` com as datas e o `proximos-passos.md` só com a fila; teto de tamanho e links conferidos por `scripts/docs/tamanho.test.ts`. | — | — | — |
 | F03 | ~~Testes mais rápidos e um teste instável~~ **feito em 08/11/2026** | C | `test:rapido` (lógica pura, ~20 s) e `test:banco` (PGlite, ~2 min); `npm test` roda os dois. O estouro do `temporada.test.ts` vinha de reaplicar as 49 migrações a cada banco novo (10 vezes no arquivo, com CPU disputada); agora o banco é montado uma vez por arquivo e copiado (arquivo de 50 s para 9 s). | — | — | — |
 | F04 | ~~Ordem de publicação dentro do PR~~ **feito em 08/11/2026** | C | `npm run publicar:conferir` (só leitura): baixa cada função publicada e compara com a `main`; lista igual, diferente (com a data do último commit) ou não publicada; faz o mesmo com as migrações. | — | — | — |

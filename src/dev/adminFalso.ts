@@ -97,6 +97,11 @@ function consulta(tabela: string) {
   return q;
 }
 
+const ERROS_FALSOS = [
+  { mensagem: "Cannot read properties of undefined (reading 'x')", tela: 'lances', versao: 'AbC12xYz', motivo: '', qualidades: ['media', 'leve'], vezes: 12, primeira: '2026-11-24T14:02:00Z', ultima: '2026-11-28T21:40:00Z' },
+  { mensagem: 'Failed to fetch dynamically imported module: lancesPartida-Bx9kQ2aZ.js', tela: 'inicio', versao: 'AbC12xYz', motivo: 'sem_rede', qualidades: ['alta'], vezes: 3, primeira: '2026-11-27T09:15:00Z', ultima: '2026-11-27T19:05:00Z' },
+];
+
 export function clienteFalso() {
   const sessao = { session: { user: { email: 'kaue@exemplo.com' } } };
   return {
@@ -108,13 +113,14 @@ export function clienteFalso() {
     from: (tabela: string) => consulta(tabela),
     rpc: (nome: string) => {
       if (nome === 'sou_admin') return espera({ data: true, error: null });
-      if (ERRO && ['cobertura_perguntas', 'revisao_perguntas_fila', 'suspeitas_fila'].includes(nome)) {
+      if (ERRO && ['cobertura_perguntas', 'revisao_perguntas_fila', 'suspeitas_fila', 'erros_recentes'].includes(nome)) {
         return espera({ data: null, error: { message: 'rede' } });
       }
       const dados: Record<string, unknown> = {
         cobertura_perguntas: VAZIO ? [] : COBERTURA,
         revisao_perguntas_fila: VAZIO ? [] : FILA_REVISAO,
         suspeitas_fila: VAZIO ? [] : FILA_SUSPEITAS,
+        erros_recentes: VAZIO ? [] : ERROS_FALSOS,
         apelido_contar: 2,
         apelido_apagar: 2,
         apelidos_filtrados: VAZIO ? [] : [{ texto: 'Apelido Barrado', quantos: 2 }, { texto: 'Outro Barrado 10', quantos: 1 }],

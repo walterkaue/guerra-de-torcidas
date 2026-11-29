@@ -464,6 +464,11 @@ verify_jwt = true
 [functions.funil]
 verify_jwt = false
 
+# Registro de erros do navegador (backlog F01; docs/jogos/contas.md, "Registro de erros"). Sem verify_jwt: o
+# celular manda em text/plain e no-cors (sem preflight); o token vem no corpo e a própria função confere.
+[functions.erro]
+verify_jwt = false
+
 [functions.gerar-conteudo]
 enabled = true
 verify_jwt = false

@@ -102,6 +102,11 @@ export function iniciarApp(root: HTMLElement): void {
 }
 
 let primeiraTela = true;
+/** A tela que está aberta (só o nome da rota), para o registro de erros (src/servidor/erros.ts). */
+let telaAberta: Rota['tela'] | null = null;
+
+/** Nome da tela aberta agora; null antes da 1ª. */
+export const telaDeAgora = (): Rota['tela'] | null => telaAberta;
 
 /**
  * Troca de tela. Com a transição nativa do navegador (View Transitions), a tela nova entra numa
@@ -116,6 +121,7 @@ export function irPara(pedida: Rota): void {
     if (typeof limparAtual === 'function') limparAtual();
     raiz.innerHTML = '';
     window.scrollTo(0, 0);
+    telaAberta = rota.tela;
     limparAtual = telas.get(rota.tela)?.(raiz, rota);
   };
   const doc = document as Document & { startViewTransition?: (fn: () => void) => unknown };

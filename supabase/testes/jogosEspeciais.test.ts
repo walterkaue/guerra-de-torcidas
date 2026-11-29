@@ -169,7 +169,7 @@ describe('formato', () => {
     expect(await motivo(criar({ competicao: 'Copa ap\u200bosta' }))).toBe('texto_invalido');
   });
 
-  // Revisão de segurança (20261129100000): a palavra proibida escrita de um jeito que a tela mostra igual.
+  // Revisão de segurança (20261129200000): a palavra proibida escrita de um jeito que a tela mostra igual.
   it('a palavra proibida não passa disfarçada: acento solto, outra letra acentuada, caixa alta', async () => {
     // "cotação" e "prêmio" com o acento separado da letra (texto copiado de um Mac).
     expect(await motivo(criar({ competicao: 'Copa da cotação' }))).toBe('texto_proibido');
