@@ -32,7 +32,7 @@
 2. **Semana de 16/11:** ~~C03 + C08~~ (feito em 10/11); E04 (roteiro de iPhone); ~~D07~~ (feito em 10/11); ~~C06~~ (feito em 09/11).
 2b. **Semana de 23/11 (gamificação, seção K):** ~~K05~~ (feito em 17/11), K01 e K02 (frases no Chat).
 3. **Depois:** K03, K06, K07 e o K04 (desenhado junto do J06); C04 (com a prova de conceito antes), C05, H01b e H02, ~~F01~~ (feito em 29/11) e A08 (e a personalização do Perfil, com o que os amigos disserem); J05 e o desenho do J06 no Chat; J09 etapa 1.
-4. **Antes da divulgação pública:** A01 a A05.
+4. **Antes da divulgação pública:** A02 a A05 (o A01 tem gatilho próprio, por cota).
 
 ---
 
@@ -42,7 +42,7 @@
 
 | ID | Item | Origem | Por quê / o que fazer | Prioridade | Tamanho | Quem |
 |---|---|---|---|---|---|---|
-| A01 | Plano do Supabase decidido (Pro) | P | Pro quando o banco passar de 250 MB, ou ~150 pessoas jogarem por dia, ou antes da divulgação pública (o que vier primeiro); os testes com amigos seguem no Free. Limites do plano grátis, pausa por inatividade e backups. | P0 | P | Kauê |
+| A01 | Plano do Supabase decidido (Pro) | P | Pro quando qualquer cota do plano grátis passar de 75%: banco 375 de 500 MB; tráfego de saída 3,75 de 5 GB por mês; arquivos 750 MB de 1 GB; 37.500 de 50.000 usuários ativos por mês; 375 mil de 500 mil chamadas de função por mês. Até lá fica no Free, também com a divulgação nas redes. No Free não há cópia de segurança automática. Em 29/11 o banco tinha 32 MB. | P0 | P | Kauê |
 | A02 | Termos com o advogado (pontos 4 e 5, código do torcedor, cidade, boneco em campo, contagem de uso, sobrenome de jogador no apelido (regra de 10/11)) | P | O parecer veio sem OAB, e a página tem valor legal (ECA Digital). | P0 | M | Kauê |
 | A03 | Balanço rodado e pré-temporada zerada (até 06/12) | P | O balanço tem de rodar antes de zerar. A semana de 02/11 já soma as duas regras. | P0 | P | Kauê + Claude |
 | A04 | Prova calibrada com as partidas de 20 s | P | A mediana e os 4 erros usam só partidas desde 06/11, 16h47. | P0 | P | Claude + Kauê decide |
