@@ -169,6 +169,128 @@ describe('formato', () => {
     expect(await motivo(criar({ competicao: 'Copa ap\u200bosta' }))).toBe('texto_invalido');
   });
 
+  // Revisão de segurança (20261129200000): a palavra proibida escrita de um jeito que a tela mostra igual.
+  it('a palavra proibida não passa disfarçada: acento solto, outra letra acentuada, caixa alta', async () => {
+    // "cotação" e "prêmio" com o acento separado da letra (texto copiado de um Mac).
+    expect(await motivo(criar({ competicao: 'Copa da cotac\u0327a\u0303o' }))).toBe('texto_proibido');
+    expect(await motivo(criar({ fase: 'Grande pre\u0302mio' }))).toBe('texto_proibido');
+    // Letra latina com outro acento, que o olho lê igual: "cotaçāo", "bėt", "apostá".
+    expect(await motivo(criar({ competicao: 'Copa da cotaçāo' }))).toBe('texto_proibido');
+    expect(await motivo(criar({ v: { fora: 'Bėt Clube' } }))).toBe('texto_proibido');
+    expect(await motivo(criar({ fase: 'Apostá tudo' }))).toBe('texto_proibido');
+    expect(await motivo(criar({ competicao: 'COPA DA COTAÇÃO' }))).toBe('texto_proibido');
+    const direto = async (t: string) =>
+      (await db.query<{ ok: boolean }>('select public.texto_sem_aposta($1) as ok', [t])).rows[0].ok;
+    expect(await direto('GRANDE PRE\u0302MIO')).toBe(false);
+    expect(await direto('\uFF42\uFF45\uFF54 clube')).toBe(false); // letras de largura cheia
+    expect(await direto('Bragantino, apostila, redondo, bancada')).toBe(true);
+    expect(await direto('alfabeto')).toBe(false); // "bet" no meio (teste logo abaixo)
+  });
+
+  it('letra latina parecida, que não tem acento para tirar, também não disfarça a palavra', async () => {
+    const disfarces = ['Łucro', 'Ođđs', 'Aposŧa', 'Beŧ', 'Cotaçãø', 'Grande prêmıo', 'ßet Clube', 'ŀucro', 'OÐÐS', 'Valendø'];
+    for (const t of disfarces) expect(await motivo(criar({ competicao: t })), t).toBe('texto_proibido');
+    // Nome de verdade com essas letras segue passando.
+    expect(await motivo(criar({ v: { fora: 'Bodø/Glimt' } }))).toBe('passou');
+    expect(await motivo(criar({ v: { fora: 'Zagłębie Lubin' } }))).toBe('passou');
+  });
+
+  // Decisão do Kauê (29/11/2026): nome de casa de aposta não entra nem como patrocinador do título.
+  it('"bet" dentro de qualquer palavra é recusado (Betano, Superbet, bet365)', async () => {
+    const nomes = ['Copa Betano do Brasil', 'Supercopa Rei Superbet', 'Copa bet365', 'Taça 1xBet', 'Sportingbet Cup', 'BETNACIONAL', 'Copa Bétano', 'Copa ßetano'];
+    for (const t of nomes) {
+      expect(await motivo(criar({ competicao: t })), t).toBe('texto_proibido');
+      expect(await motivo(criar({ fase: t })), t).toBe('texto_proibido');
+    }
+    expect(await motivo(criar({ v: { fora: 'Pixbet FC' } }))).toBe('texto_proibido');
+    // Custo aceito: nome de verdade com "bet" no meio tem de ser escrito de outro jeito.
+    expect(await motivo(criar({ v: { fora: 'Real Betis' } }))).toBe('texto_proibido');
+    expect(await motivo(criar({ v: { fora: 'Betis' } }))).toBe('texto_proibido');
+    // As outras palavras seguem valendo só inteiras: "Bragantino" e "Apostolos" passam.
+    expect(await motivo(criar({ competicao: 'Copa Bragantino', v: { fora: 'Apostolos Redondo' } }))).toBe('passou');
+    // A trava da tabela usa a mesma conta.
+    await db.query('insert into public.rodadas (numero, especial) values (1996, true)');
+    expect(
+      await motivo(
+        db.query(`insert into public.jogos (rodada, mandante_id, visitante_id, inicio, competicao) values (1996, 'santos', 'remo', now(), 'Copa Betano do Brasil')`),
+      ),
+    ).toBe('texto_proibido');
+  });
+
+  it('o texto livre aceita só letras latinas, números, espaço e pontuação simples', async () => {
+    const recusados = [
+      'Copa \uFF42\uFF45\uFF54', // largura cheia
+      'Copa a\u2066posta', // marca de direção que a lista antiga não tinha
+      'Copa a\u061Cposta',
+      'Copa b\u0435t', // "e" cirílico (U+0435)
+      'Copa <b>do</b> Brasil', // HTML
+      'Copa "do" Brasil',
+      'Copa do Brasil ⚽',
+      'Copa\ndo Brasil',
+    ];
+    for (const t of recusados) {
+      expect(await motivo(criar({ competicao: t })), t).toBe('texto_invalido');
+      expect(await motivo(criar({ fase: t })), t).toBe('texto_invalido');
+      expect(await motivo(criar({ v: { fora: t } })), t).toBe('texto_invalido');
+    }
+  });
+
+  it('o texto de verdade segue passando e é guardado com a letra acentuada inteira', async () => {
+    const j = await criar({
+      competicao: 'Recopa Sul-Americana',
+      fase: '3º lugar (jogo de ida): 1/2',
+      m: { id: 'gremio' },
+      // Acento solto e espaço duro, como vêm de um texto colado.
+      v: { fora: "Atle\u0301tico\u00A0Nacional de Medelli\u0301n" },
+    });
+    const [l] = (await db.query<{ fase: string; visitante_fora: string }>('select fase, visitante_fora from public.jogos where id = $1', [j])).rows;
+    expect(l).toEqual({ fase: '3º lugar (jogo de ida): 1/2', visitante_fora: 'Atlético Nacional de Medellín' });
+    expect(await motivo(criar({ v: { fora: "Newell's Old Boys" } }))).toBe('passou');
+    expect(await motivo(criar({ v: { fora: 'Fenerbahçe' }, fase: 'Semifinal · volta' }))).toBe('passou');
+    // "São Paulo" com o til solto também é um dos 20 escrito à mão.
+    expect(await motivo(criar({ v: { fora: 'Sa\u0303o Paulo' } }))).toBe('fora_e_dos_20');
+  });
+
+  it('a trava do banco confere o texto também de quem grava direto na tabela', async () => {
+    await db.query('insert into public.rodadas (numero, especial) values (1998, true)');
+    const direto = (competicao: string, fora: string | null = null) =>
+      motivo(
+        db.query(
+          `insert into public.jogos (rodada, mandante_id, visitante_id, visitante_fora, inicio, competicao)
+           values (1998, 'santos', $2, $3, now(), $1)`,
+          [competicao, fora === null ? 'remo' : null, fora],
+        ),
+      );
+    expect(await direto('Copa <i>x</i>')).toBe('texto_invalido');
+    expect(await direto('Copa da cotac\u0327a\u0303o')).toBe('texto_invalido');
+    expect(await direto('Copa', 'Toluca\u200B')).toBe('texto_invalido');
+    expect(await direto('Copa da cotaçāo')).toBe('texto_proibido');
+    expect(await direto('Copa', 'Bėt Clube')).toBe('texto_proibido');
+    expect(await direto('Copa do Brasil · Final', "Newell's Old Boys")).toBe('passou');
+  });
+
+  it('jogo cadastrado antes, com texto que a lista nova recusa, segue podendo ser confirmado e anulado', async () => {
+    // Como um especial gravado antes desta migração: entra sem a trava, com "!" e "&" no texto.
+    await db.query('insert into public.rodadas (numero, especial) values (1997, true)');
+    await db.exec('alter table public.jogos disable trigger jogos_conferir_formato');
+    const [{ id }] = (
+      await db.query<{ id: string }>(
+        `insert into public.jogos (rodada, mandante_id, visitante_fora, inicio, competicao)
+         values (1997, 'santos', 'Brighton & Hove', now() - interval '3 hours', 'Copa do Brasil: é hoje!') returning id`,
+      )
+    ).rows;
+    await db.exec('alter table public.jogos enable trigger jogos_conferir_formato');
+    // Confirmar, corrigir e anular (o que a confirmar-placar grava) não mexem no texto: passam.
+    expect(await motivo(db.query('update public.jogos set gols_mandante = 1, gols_visitante = 0, confirmado_em = now() where id = $1', [id]))).toBe('passou');
+    expect(await motivo(db.query('update public.jogos set anulado = true, atualizado_em = now() where id = $1', [id]))).toBe('passou');
+    // Mexeu no texto, a trava confere de novo, e confere o texto inteiro: só passa com tudo arrumado.
+    expect(await motivo(db.query(`update public.jogos set fase = 'Final' where id = $1`, [id]))).toBe('texto_invalido');
+    expect(await motivo(db.query(`update public.jogos set competicao = 'Copa do Brasil', visitante_fora = 'Brighton' where id = $1`, [id]))).toBe('passou');
+    expect(await motivo(db.query(`update public.jogos set fase = 'Final!' where id = $1`, [id]))).toBe('texto_invalido');
+    expect(await motivo(db.query(`update public.jogos set fase = 'Final valendo' where id = $1`, [id]))).toBe('texto_proibido');
+    expect(await motivo(db.query(`update public.jogos set fase = 'Final' where id = $1`, [id]))).toBe('passou');
+  });
+
   it('o mesmo jogo não entra duas vezes, e o horário vai até 400 dias à frente', async () => {
     const inicio = daquiA(24 * 30);
     const m = { id: 'cruzeiro' };
@@ -232,6 +354,10 @@ describe('quem escreve', () => {
       `update public.jogos set gols_mandante = 1, gols_visitante = 0, confirmado_em = now() where id = '${j}'`,
       `delete from public.jogos where id = '${j}'`,
       `select nextval('public.rodadas_especiais')`,
+      // As funções de apoio do texto livre também são só do servidor.
+      `select public.texto_livre_valido('Copa')`,
+      `select public.texto_sem_aposta('Copa')`,
+      `select public.especial_limpar('Copa')`,
     ];
     for (const sql of tentativas) {
       expect(await motivo(como('anon', null, sql)), `anon: ${sql}`).toMatch(/permission denied/);
