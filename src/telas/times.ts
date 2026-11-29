@@ -8,6 +8,7 @@ import { TIPO_DO_FUNIL, type TipoConvite } from '../jogo/conviteDesafio';
 import { destinoDepoisDoTime } from '../jogo/primeiroAcesso';
 import { ErroServidor } from '../servidor/api';
 import { contar, etapa } from '../servidor/funil';
+import { origem } from '../servidor/origem';
 import { sincronizarTorcedor } from '../servidor/torcedor';
 import { cabecalhoTela } from './blocos';
 import { ajustarNomesDeTime } from './nomesDeTime';
@@ -110,6 +111,7 @@ export function telaTimes(root: HTMLElement, rota: Rota): void {
       // Sem internet: fica salvo no aparelho e sobe para o servidor na próxima partida.
     }
     etapa(null);
+    if (!anterior.time) origem.entrou(); // aparelho sem time que veio de uma rede (?de=)
     const desafio = rota.tela === 'times' ? rota.desafio : undefined;
     if (doConvite && desafio) contar({ ev: 'aceitou', tipo: TIPO_DO_FUNIL[tipoDoConvite], x1: desafio });
     const lance = rota.tela === 'times' ? rota.lance : undefined;

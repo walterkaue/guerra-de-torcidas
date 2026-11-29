@@ -48,6 +48,7 @@ import {
   type ResumoDesafioProva,
 } from '../servidor/api';
 import { contar, etapa } from '../servidor/funil';
+import { origem } from '../servidor/origem';
 import { sincronizarTorcedor } from '../servidor/torcedor';
 import { registrarAviso, resolverAviso } from './avisosDoAparelho';
 import { bustoDoConvite } from './bustoDoConvite';
@@ -367,6 +368,7 @@ export function telaConvite(root: HTMLElement, rota: Rota): () => void {
   /** Tocar numa faixa escolhe a torcida e já aceita o desafio: o aquecimento fica para depois (card na Home). */
   function escolherFaixa(timeId: string): void {
     if (aceitou) return;
+    if (!prefs.get().time) origem.entrou(); // aparelho sem time que veio de uma rede (?de=)
     prefs.set({ time: timeId });
     void sincronizarTorcedor().catch(() => {}); // sem rede, o time fica salvo no aparelho e sobe na próxima partida
     etapa(null);

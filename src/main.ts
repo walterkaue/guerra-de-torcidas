@@ -16,6 +16,8 @@ import { conviteDoLink, entradaDoConvite } from './jogo/conviteDesafio';
 import { comecaPelaEscolha } from './jogo/primeiroAcesso';
 import { quandoSairDaConta } from './servidor/api';
 import { contar } from './servidor/funil';
+import { origem } from './servidor/origem';
+import { semOrigem } from './jogo/funil';
 import { apoioLiberado, telaApoio } from './telas/apoio';
 import { telaConvite } from './telas/convite';
 import { telaInicio } from './telas/inicio';
@@ -181,6 +183,9 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
   iniciarApp(app);
   // Aparelho que perdeu a conta (desconectado em outro aparelho ou conta apagada): volta à escolha do time, com aviso.
   quandoSairDaConta(() => irPara({ tela: 'times', depois: 'inicio' }));
+  // De qual rede a pessoa chegou (?de=tt, lista fechada): conta uma vez por carga e some do endereço; o resto fica.
+  origem.chegar(location.search);
+  if (semOrigem(location.search) !== location.search) history.replaceState(null, '', `${location.pathname}${semOrigem(location.search)}${location.hash}`);
   // Funil do X1: o link que abriu o jogo, contado uma vez por carga (antes de rotaDoHash limpar o endereço).
   {
     const x1d = desafioDoLink();
