@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EventoFunil } from '../jogo/funil';
-import { criarOrigem } from './origem';
+import { criarOrigem, ENTROU_LIGADO } from './origem';
 
 /** Um sessionStorage de mentira (ou um que recusa tudo, como na aba anônima de alguns navegadores). */
 function guarda(quebrada = false) {
@@ -92,6 +92,17 @@ describe('origem da visita', () => {
     expect(eventos).toEqual([
       { ev: 'chegou', tipo: 'facebook' },
       { ev: 'entrou', tipo: 'facebook' },
+    ]);
+  });
+
+  it('o "entrou" está ligado no app (frase aprovada nos Termos) e entra na contagem junto do "chegou"', () => {
+    expect(ENTROU_LIGADO).toBe(true);
+    const { eventos, origem } = montar({ entrouLigado: ENTROU_LIGADO });
+    origem.chegar('?de=ig');
+    origem.entrou();
+    expect(eventos).toEqual([
+      { ev: 'chegou', tipo: 'instagram' },
+      { ev: 'entrou', tipo: 'instagram' },
     ]);
   });
 

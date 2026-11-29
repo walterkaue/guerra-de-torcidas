@@ -5,11 +5,8 @@
 import { origemDoLink, ORIGENS, type EventoFunil, type Origem } from '../jogo/funil';
 import { contar } from './funil';
 
-/**
- * "entrou" desligado até o Kauê aprovar a frase dos Termos (docs/termos-x-jogo.md, "Origem por rede"): a frase de
- * hoje fala em "links abertos", que cobre o "chegou".
- */
-export const ENTROU_LIGADO = false;
+/** "entrou" ligado desde que o Kauê aprovou a frase da "Contagem de uso" nos Termos (docs/termos-x-jogo.md, "Origem por rede"). */
+export const ENTROU_LIGADO = true;
 
 const CHAVE = 'gdt:origem';
 
