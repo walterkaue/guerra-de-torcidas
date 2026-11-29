@@ -21,8 +21,6 @@
 
 ## Conferir (com data)
 
-0. **Origem por rede (PR de 29/11), depois do merge:** publicar nesta ordem: migração `20261129000000_funil_origem.sql`, função `funil` (`npm run deploy:funcoes`) e o site; conferir com `npm run publicar:conferir`. Antes da função, o celular novo mandaria "chegou" e a função antiga só descartaria (nada quebra). Teste no celular: abrir `torcida.kauewalter.com.br/?de=tt`, ver o `?de=` sumir do endereço e, no dia seguinte, a linha no "De onde veio" do `npm run metricas`. **Com o Kauê:** aprovar a frase dos Termos em `docs/termos-x-jogo.md` ("Origem por rede") para ligar o "entrou" (`ENTROU_LIGADO`).
-
 Nada disso tem lembrete automático.
 
 1. **Segunda 09/11 (conferido à tarde, só leitura; nada a corrigir):** a semana de 02/11 travou às 12h e entrou na temporada (torcida sem ninguém jogando com 0 pontos); os Lances unificados batem com a regra (ninguém acima de 10 partidas por dia, teto de 3 + 3, faixa gravada, pênaltis sempre com disputa, sem `penaltis:livre`); `ranking_52_semanas()` bate com as 4 semanas travadas. Falta só o celular: o bloco das divisões na Home (1 de 5 semanas, série única).
