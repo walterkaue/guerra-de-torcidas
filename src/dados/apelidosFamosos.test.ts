@@ -1,8 +1,9 @@
 // Filtro de apelido contra nomes de jogadores famosos (docs/jogo.md, seção 4, "Apelido").
-// A lista mora nas migrações (20261106100000 acrescenta, 20261110100000 marca cada entrada como palavra ou nome); aqui
-// conferimos o formato, a marcação e que ela não bloqueia palavra comum, nome de cidade nem nome próprio comum.
-// A função do banco (apelido_bloqueado) é reproduzida abaixo, igual à da migração do sobrenome; os mesmos casos rodam
-// no banco de verdade em supabase/testes/apelidoSobrenome.test.ts.
+// A lista mora nas migrações (20261106100000 acrescenta, 20261110100000 marca cada entrada como palavra ou nome,
+// 20261129300000 fecha truques e acrescenta nomes que faltavam); aqui conferimos o formato, a marcação e que ela não
+// bloqueia palavra comum, nome de cidade nem nome próprio comum.
+// A função do banco (apelido_bloqueado) é reproduzida abaixo, igual à da migração dos truques; os mesmos casos rodam
+// no banco de verdade em supabase/testes/apelidoSobrenome.test.ts e apelidoTruques.test.ts.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,6 +27,8 @@ function palavrasDoInsert(sql: string): string[] {
 }
 
 const SOBRENOME = lerMigracao('20261110100000_apelido_sobrenome.sql');
+/** Revisão de segurança de 29/11/2026: fecha truques e acrescenta nomes que faltavam. */
+const TRUQUES = lerMigracao('20261129300000_apelido_truques.sql');
 
 type Famoso = 'palavra' | 'nome';
 
@@ -45,8 +48,10 @@ const NOVAS = palavrasDoInsert(NOVA);
 const ANTIGAS = palavrasDoInsert(BASE);
 /** Nomes completos que a migração do sobrenome acrescenta (quem estava na lista só por uma palavra). */
 const COMPLETOS = palavrasDoInsert(SOBRENOME);
-const JOGADORES = [...NOVAS, ...COMPLETOS];
-const MARCADAS = famosoDosUpdates(SOBRENOME);
+/** Nomes que a revisão de 29/11 acrescenta. */
+const DA_REVISAO = palavrasDoInsert(TRUQUES);
+const JOGADORES = [...NOVAS, ...COMPLETOS, ...DA_REVISAO];
+const MARCADAS = [...famosoDosUpdates(SOBRENOME), ...famosoDosUpdates(TRUQUES)];
 const FAMOSO = new Map(MARCADAS);
 
 // normalizar_apelido: minúsculas, sem acento, números comuns viram letras, o resto vira espaço.
@@ -56,11 +61,17 @@ function normalizar(p: string): string {
   return [...semAcento(p)].map((c) => MAPA_NUMEROS[c] ?? c).join('').replace(/[^a-z ]/g, ' ');
 }
 
-// apelido_bloqueado (20261110100000_apelido_sobrenome.sql), parte de jogador. Número e sinal que parecem letra viram
-// O I E A S T maiúsculos (valem pela letra ou são enfeite); o resto some.
-const MARCA: Record<string, string> = { '0': 'O', '1': 'I', '3': 'E', '4': 'A', '5': 'S', '7': 'T', '@': 'A', $: 'S' };
-const soLetras = (s: string) => [...s].map((c) => MARCA[c] ?? c).join('').replace(/[^a-zOIEAST]/g, '');
+// apelido_bloqueado (20261129300000_apelido_truques.sql), parte de jogador. Número e sinal que parecem letra viram
+// O I E A S T maiúsculos (valem pela letra ou são enfeite; o I vale "i" ou, com freio, "l"); o resto some. O "!" e o
+// "|" também são lidos sumindo, como antes da revisão de 29/11 ("Ce!eni" é "ceeni").
+const MARCA: Record<string, string> = { '0': 'O', '1': 'I', '3': 'E', '4': 'A', '5': 'S', '7': 'T', '@': 'A', $: 'S', '!': 'I', '|': 'I' };
+const SINAL_SOME: Record<string, string> = { ...MARCA, '!': '', '|': '' };
+const soLetras = (s: string, marca: Record<string, string> = MARCA) =>
+  [...s].map((c) => marca[c] ?? c).join('').replace(/[^a-zOIEAST]/g, '');
 const ENFEITE = /(^|[^a-z0-9@$])(os|as|dos|das|do|da|de|jr|junior|[a-z])(?=[^a-z0-9@$]|$)/g;
+/** Letra solta, menos "e", "x" e "y" (que ligam dois nomes: "Bruno e Henrique", "Roberto y Carlos"). */
+const LETRA_SOLTA = /(^|[^a-z0-9@$])[a-df-wz](?=[^a-z0-9@$]|$)/g;
+const JR_NO_FIM = /(jr|junior)[OIEAST]*$/;
 /** Colunas padrao e esqueleto da palavra. */
 function padrao(w: string): string {
   return w
@@ -72,35 +83,51 @@ function padrao(w: string): string {
     .replaceAll('e+', '[eE]+')
     .replaceAll('a+', '[aA]+')
     .replaceAll('s+', '[sS]+')
-    .replaceAll('t+', '[tT]+');
+    .replaceAll('t+', '[tT]+')
+    // "l" que fecha a palavra aceita o sinal sempre; no meio, só seguido de letra ("Pe1é" sim, "Pe 13" não).
+    .replace(/l\+\[OIEAST\]\*$/, '[lI]+[OIEAST]*')
+    .replaceAll('l+', '(?:l|I(?=[lI]*[a-z]))+');
 }
-const esqueletoDaPalavra = (w: string) => w.replace(/[^a-z]/g, '').replace(/[oieast]/g, '').replace(/([a-z])\1+/g, '$1');
-const esqueletoDoApelido = (j: string) => j.replace(/[oieastOIEAST]/g, '').replace(/([a-z])\1+/g, '$1');
+const esqueletoDaPalavra = (w: string) => w.replace(/[^a-z]/g, '').replace(/[oieastl]/g, '').replace(/([a-z])\1+/g, '$1');
+const esqueletoDoApelido = (j: string) => j.replace(/[oieastlOIEAST]/g, '').replace(/([a-z])\1+/g, '$1');
 
 /**
  * Reprodução de apelido_bloqueado. Ofensa: até 4 letras só como palavra inteira; mais longa em qualquer lugar,
  * ignorando espaços. Jogador 'palavra': o apelido inteiro é o padrão (uma vez ou repetido), com ou sem o enfeite (letra
- * solta, artigo, do/da/de, Jr/Júnior). Jogador 'nome': o padrão em qualquer lugar. `semFiltroBarato` pula o teste do
- * esqueleto, para conferir que ele nunca descarta o que o padrão barraria.
+ * solta, artigo, do/da/de, Jr/Júnior, separado ou colado no fim). Jogador 'nome': o padrão em qualquer lugar, com ou
+ * sem as letras soltas (menos "e", "x" e "y"). Tudo isso com as duas leituras do "!" e do "|". `semFiltroBarato` pula o
+ * teste do esqueleto, para conferir que ele nunca descarta o que o padrão barraria.
  */
 function bloqueado(apelido: string, lista: readonly string[], semFiltroBarato = false): boolean {
   const texto = normalizar(apelido);
   const comEspacos = ' ' + texto.replace(/ +/g, ' ') + ' ';
   const junto = texto.replace(/ /g, '');
   const base = semAcento(apelido);
-  const jogador = soLetras(base);
-  const jogadorSemEnfeite = soLetras(base.replace(ENFEITE, '$1'));
-  const esq = esqueletoDoApelido(jogador);
-  const esqSemEnfeite = esqueletoDoApelido(jogadorSemEnfeite);
+  const leituras = (/[!|]/.test(base) ? [MARCA, SINAL_SOME] : [MARCA]).map((marca) => {
+    const jogador = soLetras(base, marca);
+    const jogadorSemEnfeite = soLetras(base.replace(ENFEITE, '$1'), marca).replace(JR_NO_FIM, '');
+    const jogadorSemSolta = soLetras(base.replace(LETRA_SOLTA, '$1'), marca);
+    return {
+      jogador, jogadorSemEnfeite, jogadorSemSolta,
+      esq: esqueletoDoApelido(jogador),
+      esqSemEnfeite: esqueletoDoApelido(jogadorSemEnfeite),
+      esqSemSolta: esqueletoDoApelido(jogadorSemSolta),
+    };
+  });
   return lista.some((b) => {
     const f = FAMOSO.get(b);
     if (!f) return b.length <= 4 ? comEspacos.includes(' ' + b + ' ') : junto.includes(b);
     const j = jogadorCompilado(b);
     if (!j) return false;
-    if (f === 'nome') return (semFiltroBarato || esq.includes(j.esqueleto)) && j.solto.test(jogador);
-    const candidata = (x: string) =>
-      semFiltroBarato || j.esqueleto === '' || (x !== '' && [...x].every((c) => j.esqueleto.includes(c)));
-    return (candidata(esq) && j.inteiro.test(jogador)) || (candidata(esqSemEnfeite) && j.inteiro.test(jogadorSemEnfeite));
+    return leituras.some((l) => {
+      if (f === 'nome') {
+        return ((semFiltroBarato || l.esq.includes(j.esqueleto)) && j.solto.test(l.jogador))
+          || ((semFiltroBarato || l.esqSemSolta.includes(j.esqueleto)) && j.solto.test(l.jogadorSemSolta));
+      }
+      const candidata = (x: string) =>
+        semFiltroBarato || j.esqueleto === '' || (x !== '' && [...x].every((c) => j.esqueleto.includes(c)));
+      return (candidata(l.esq) && j.inteiro.test(l.jogador)) || (candidata(l.esqSemEnfeite) && j.inteiro.test(l.jogadorSemEnfeite));
+    });
   });
 }
 
@@ -139,6 +166,39 @@ const COM_OUTRO_NOME = [
   'KauêCeni', 'Neymar da Vila', 'Seedorf Kauê', 'Kendrick Lamar',
 ];
 
+// Os casos da revisão de 29/11/2026, os mesmos de supabase/testes/apelidoTruques.test.ts.
+const LETRA_SOLTA_NO_NOME_COMPLETO = [
+  'Rogério M Ceni', 'Rogério M. Ceni', 'Rogério K. Ceni', 'Rogério P. Ceni', 'rogerio m ceni 10', 'R0gério M. C3ni',
+  'Lionel A Messi', 'Gabriel K Barbosa', 'Mané K Garrincha', 'Cristiano J Ronaldo',
+];
+const JR_COLADO = ['CeniJr', 'cenijr', 'CENIJR', 'NeymarJunior', 'neymarjunior', 'NeymarJúnior', 'Cenijr10', 'PeléJúnior', 'c3nijr', 'Zicojr 10'];
+const SINAL_NO_LUGAR_DE_LETRA = ['Cen!', 'Z!co', 'Gab!gol', 'Cen|', 'Z|co', 'Rogério Cen!', 'V!ni Jr', 'Cen! 01'];
+/** "!" e "|" entre duas letras iguais: o sinal também pode sumir, como antes desta migração ("Ce!eni" é "Ceeni"). */
+const SINAL_ENTRE_LETRAS_IGUAIS = ['Ce!eni', 'Cen!ni', 'Guin!nazu', 'Guin|nazu', 'Gar!rincha', 'Cal|leri', 'Rogerio Ce!eni', 'Mané Gar!rincha 7', 'Ney!ymar Jr'];
+const UM_NO_LUGAR_DE_L = [
+  'Pe1é', 'Pe1e', 'PE1E', 'Ca11eri', 'Taffare1', 'Gabigo1', 'To1oi', 'Be11ini', 'Riva1do', 'Pe!e', 'Pe|é', 'Pe1é 10',
+  'Gabrie1 Barbosa', 'Lione1 Messi', '1eo Messi', 'Rona1dinho', 'Pe1e Pe1e',
+];
+const NOMES_QUE_FALTAVAM = [
+  'Giorgian Arrascaeta', 'giorgianarrascaeta', 'dearrascaeta', 'DeArrascaeta', 'Dearrascaeta 14', 'Serginho Chulapa',
+  'Gonzalo Mastriani', 'Víctor Aristizábal', 'Victor Aristizabal', 'Ricardo Kaká', 'Paulo Carpegiani', 'Paulo C Carpegiani',
+  'Carlitos Tevez', 'Carlitos Tévez 10',
+];
+/** Tudo isto tem de continuar passando. */
+const CONTINUA_PASSANDO = [
+  'Kauê Ceni Jr', 'Zé Pe1é', 'Kauê Cen!',
+  'Ka 10', 'Ka 14', 'Zi 10', 'Ce 11', 'Pe 10', 'Pe 11', 'Bebê 10', 'Gabi 10', 'Riva 10', 'To 10', 'Du 11', 'Ana 1', 'Li 11',
+  'Dorivaldo', 'Arivaldo', 'Orivaldo', 'Derivaldo', 'Kakau', 'Zicão', 'Peles', 'Cenário', 'Messias', 'Kakaka', 'Pelotas',
+  'Junior', 'Júnior', 'Jr', 'Kauê Junior', 'Kauê Jr', 'KauêJr', 'Juninho', 'Ronaldo Jr',
+  'Thiago da Silva', 'Lucas de Moura', 'Gabriel de Jesus', 'Diego da Costa', 'João e Maria', 'Ana e Zé',
+  'Gol!', 'Zé!', 'Vai!', 'Oi | Kauê', 'Bi!', 'Li!', 'Li 1',
+  // o "1" só vale "l" seguido de letra ou fechando o nome: palavra comum com número de camisa não vira jogador
+  'Zaga 10', 'Zaga10', 'Pe 13', 'Pe13', 'Pê 13', 'Pe 113', 'Zape 11', '70101', 'T 0101',
+  // dois nomes ligados por "e", "x" ou "y" são duas pessoas, não o nome completo de uma
+  'Bruno e Henrique', 'Roberto e Carlos', 'Pedro e Guilherme', 'Leo e Messi', 'Bruno x Henrique', 'Luis x Henrique',
+  'Roberto y Carlos', 'Thiago y Silva', 'Luis y Henrique',
+];
+
 describe('lista de apelidos de jogadores famosos', () => {
   it('lê uma lista grande o bastante', () => {
     expect(NOVAS.length).toBeGreaterThan(200);
@@ -167,6 +227,7 @@ describe('lista de apelidos de jogadores famosos', () => {
   it('usa on conflict do nothing, para poder rodar de novo', () => {
     expect(NOVA).toMatch(/on conflict \(palavra\) do nothing/);
     expect(SOBRENOME).toMatch(/on conflict \(palavra\) do nothing/);
+    expect(TRUQUES).toMatch(/on conflict \(palavra\) do nothing/);
   });
 
   it('toda entrada de jogador tem famoso marcado, uma vez só, e nenhuma ofensa foi marcada', () => {
@@ -177,6 +238,29 @@ describe('lista de apelidos de jogadores famosos', () => {
     expect(marcadas.filter((p) => !JOGADORES.includes(p))).toEqual([]);
     expect(ANTIGAS.filter((p) => FAMOSO.has(p))).toEqual([]);
     expect(COMPLETOS.filter((p) => FAMOSO.get(p) !== 'nome')).toEqual([]);
+    // Da revisão de 29/11: só o sobrenome com a partícula colada é 'palavra'; o resto é nome completo.
+    expect(DA_REVISAO.filter((p) => FAMOSO.get(p) === 'palavra')).toEqual(['dearrascaeta']);
+    // O "Jr" colado no fim sai do apelido antes de comparar com 'palavra': nenhuma pode terminar assim.
+    expect(MARCADAS.filter(([p, f]) => f === 'palavra' && /(jr|junior)$/.test(p))).toEqual([]);
+  });
+
+  it('a migração da revisão não toca nas ofensas, nas permissões nem no salvar', () => {
+    const semComentario = (sql: string) => sql.split('\n').map((l) => l.replace(/--.*$/, '')).join('\n');
+    const umaLinha = (sql: string) => semComentario(sql).replace(/\s+/g, ' ');
+    // O ramo das ofensas é o mesmo texto da base, e o texto delas sai do mesmo normalizar_apelido.
+    const ramo =
+      "when char_length(b.palavra) <= 4 then (' ' || regexp_replace(n.texto, ' +', ' ', 'g') || ' ') like ('% ' || b.palavra || ' %') " +
+      "else replace(n.texto, ' ', '') like ('%' || b.palavra || '%') end";
+    for (const sql of [BASE, SOBRENOME, TRUQUES]) expect(umaLinha(sql)).toContain(ramo);
+    expect(umaLinha(TRUQUES)).toContain('public.normalizar_apelido(p) as texto');
+    const t = semComentario(TRUQUES);
+    expect(t.match(/create or replace function public\.\w+/g)).toEqual(['create or replace function public.apelido_bloqueado']);
+    expect(t).toMatch(/returns boolean\s+language sql\s+stable\s+security definer\s+set search_path = ''/);
+    expect(t).toMatch(/revoke execute on function public\.apelido_bloqueado\(text\) from public, anon, authenticated;/);
+    expect(t).not.toMatch(/\bgrant\b|drop\s+(table|column|policy|function)|\brename\b|disable row level|create policy|delete\s+from/i);
+    // Nenhuma ofensa entra na lista de jogadores, e a revisão só marca as palavras que ela mesma acrescenta.
+    expect(DA_REVISAO.filter((p) => ANTIGAS.includes(p))).toEqual([]);
+    expect(famosoDosUpdates(TRUQUES).map(([p]) => p).filter((p) => !DA_REVISAO.includes(p))).toEqual([]);
   });
 
   it('a coluna famoso só aceita palavra ou nome (null é ofensa)', () => {
@@ -191,6 +275,16 @@ describe('lista de apelidos de jogadores famosos', () => {
     for (const a of NOME_COMPLETO) expect(bloqueado(a, TUDO), a).toBe(true);
   });
 
+  it('revisão de 29/11: Jr colado, sinal ou 1 no lugar de letra e letra solta no nome completo não passam', () => {
+    for (const a of [...JR_COLADO, ...SINAL_NO_LUGAR_DE_LETRA, ...UM_NO_LUGAR_DE_L, ...LETRA_SOLTA_NO_NOME_COMPLETO, ...NOMES_QUE_FALTAVAM, ...SINAL_ENTRE_LETRAS_IGUAIS]) {
+      expect(bloqueado(a, TUDO), a).toBe(true);
+    }
+  });
+
+  it('revisão de 29/11: apelido com número de camisa, nome de gente comum e Jr de gente comum continuam passando', () => {
+    expect(CONTINUA_PASSANDO.filter((a) => bloqueado(a, TUDO))).toEqual([]);
+  });
+
   it('deixa passar sobrenome ou apelido de jogador junto com outro nome', () => {
     for (const a of COM_OUTRO_NOME) expect(bloqueado(a, TUDO), a).toBe(false);
   });
@@ -198,10 +292,18 @@ describe('lista de apelidos de jogadores famosos', () => {
   it('o teste barato do esqueleto nunca descarta o que o padrão barraria', () => {
     const disfarces = (w: string) => {
       const leet = w.replace(/e/g, '3').replace(/o/g, '0');
+      const meio = Math.ceil(w.length / 2);
       return [w, `${w}10`, `10 ${w}`, `${leet} 10`, `${leet}10`, `@${w}`, `${w}$`, `${w} ${w}`, `${w}${w}`, `o ${w} jr`,
-        w.split('').join(' '), w.replace(/([aeiou])/, '$1$1'), `kaue ${w}`, `${w} da vila`, `ze ${w} 9`];
+        w.split('').join(' '), w.replace(/([aeiou])/, '$1$1'), `kaue ${w}`, `${w} da vila`, `ze ${w} 9`,
+        // os truques da revisão de 29/11
+        w.replace(/l/g, '1'), w.replace(/i/g, '!'), w.replace(/l/g, '|'), `${w.replace(/l/g, '1')} 13`, `${w}jr`, `${w}junior 10`,
+        `${w.slice(0, meio)} m ${w.slice(meio)}`, `${w.slice(0, meio)} e. ${w.slice(meio)} 10`, `${w.slice(0, meio)} de ${w.slice(meio)}`,
+        `${w.slice(0, meio)} x ${w.slice(meio)}`, `${w.slice(0, 2)}!${w.slice(1)}`, `${w.slice(0, meio + 1)}|${w.slice(meio)}`];
     };
-    const testados = [...JOGADORES.flatMap(disfarces), ...SO_O_NOME, ...NOME_COMPLETO, ...COM_OUTRO_NOME];
+    const testados = [
+      ...JOGADORES.flatMap(disfarces), ...SO_O_NOME, ...NOME_COMPLETO, ...COM_OUTRO_NOME, ...JR_COLADO, ...SINAL_NO_LUGAR_DE_LETRA,
+      ...UM_NO_LUGAR_DE_L, ...LETRA_SOLTA_NO_NOME_COMPLETO, ...NOMES_QUE_FALTAVAM, ...CONTINUA_PASSANDO, ...SINAL_ENTRE_LETRAS_IGUAIS,
+    ];
     const divergentes = testados.filter((a) => bloqueado(a, TUDO) !== bloqueado(a, TUDO, true));
     expect(divergentes).toEqual([]);
   });
