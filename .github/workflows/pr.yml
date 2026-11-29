@@ -36,6 +36,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Build
         run: npm run build
+      - name: Busca e prévia no site publicado
+        run: node scripts/seo/conferir-build.mjs
       - name: Teto do pacote inicial
         run: |
           arquivos=$(ls dist/assets/index-*.js)

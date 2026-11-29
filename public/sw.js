@@ -43,14 +43,21 @@ self.addEventListener('fetch', (evento) => {
   }
 });
 
+// Cada página guarda a sua cópia: o jogo (/, com qualquer ?d=, ?l= ou #rota) em '/', e as páginas
+// estáticas (/sobre/) pelo próprio caminho. Assim abrir a /sobre/ nunca troca a página do jogo sem rede.
+function chaveDaPagina(url) {
+  return url.pathname === '/' || url.pathname === '/index.html' ? '/' : url.pathname;
+}
+
 async function redePrimeiro(req) {
   const cache = await caches.open(CACHE_PAGINA);
+  const chave = chaveDaPagina(new URL(req.url));
   try {
     const resp = await fetch(req);
-    if (resp.ok) await cache.put('/', resp.clone());
+    if (resp.ok) await cache.put(chave, resp.clone());
     return resp;
   } catch {
-    return (await cache.match('/')) ?? Response.error();
+    return (await cache.match(chave)) ?? (await cache.match('/')) ?? Response.error();
   }
 }
 

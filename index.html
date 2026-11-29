@@ -4,12 +4,53 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b3d1f" />
-    <title>Guerra de Torcidas</title>
-    <meta name="description" content="Jogos rápidos de futebol. Cada ponto vai pro placar da sua torcida." />
-    <meta property="og:title" content="Guerra de Torcidas" />
+    <title>Guerra de Torcidas: jogo de futebol grátis, pênalti e quiz</title>
+    <meta name="description" content="Jogo de futebol grátis no celular, sem baixar: pênaltis, faltas e quiz de futebol em partidas rápidas. Cada ponto vai pro placar da sua torcida. Sem aposta." />
+    <meta name="google-site-verification" content="DXIWFLDbRgDoi-hiQlKQhS4YwTC-wGqEcVL_zj4aq8E" />
+    <link rel="canonical" href="https://torcida.kauewalter.com.br/" />
+    <!-- Prévia do link (WhatsApp, redes, busca). A imagem sai de scripts/previa/ (docs/visual.md, "Prévia do link"). -->
+    <meta property="og:site_name" content="Guerra de Torcidas" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Guerra de Torcidas: torcida contra torcida" />
     <meta property="og:description" content="Joga 30 segundos e bota sua torcida na frente do rival." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://torcida.kauewalter.com.br/" />
+    <meta property="og:image" content="https://torcida.kauewalter.com.br/previa.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Placar de TV inclinado com o título Guerra de Torcidas: pênaltis, faltas e perguntas, grátis no navegador." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": "Guerra de Torcidas",
+          "url": "https://torcida.kauewalter.com.br/",
+          "inLanguage": "pt-BR"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "VideoGame",
+          "name": "Guerra de Torcidas",
+          "url": "https://torcida.kauewalter.com.br/",
+          "description": "Jogo de futebol grátis no navegador do celular: pênaltis, faltas e perguntas em partidas rápidas. Cada ponto vai pro placar da sua torcida.",
+          "genre": "Esporte",
+          "gamePlatform": "Navegador",
+          "applicationCategory": "GameApplication",
+          "operatingSystem": "Qualquer navegador",
+          "inLanguage": "pt-BR",
+          "image": "https://torcida.kauewalter.com.br/previa.png",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
+          "sameAs": [
+            "https://www.tiktok.com/@guerra.de.torcida",
+            "https://www.instagram.com/guerradetorcidas",
+            "https://www.youtube.com/@jogoguerradetorcidas"
+          ]
+        }
+      ]
+    </script>
     <link rel="preload" href="/fontes/anton.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fontes/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin />
     <!-- A conexão com o Supabase abre enquanto o JS baixa: no 4G ruim são ~3 idas e voltas a menos antes do convite. -->
@@ -47,6 +88,10 @@
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <p>Guerra de Torcidas é um jogo de futebol grátis no navegador: pênaltis, faltas e perguntas em partidas rápidas.</p>
+      <p>Cada ponto que você faz vai pro placar da sua torcida. <a href="/sobre/">Ver como funciona</a></p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

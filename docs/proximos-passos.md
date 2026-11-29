@@ -58,7 +58,11 @@ Nada disso tem lembrete automático.
 
 ## Só o Kauê faz
 
-- **Redes do jogo (29/11):** a estratégia e o kit de perfil estão com o Chat; o C13 espera a rota visual da prévia; o A01 diz Pro antes da divulgação pública.
+- **Redes do jogo (29/11):** a estratégia e o kit de perfil estão com o Chat; o A01 diz Pro antes da divulgação pública.
+- **Busca e prévia (C13), depois de publicar:**
+  - **Google Search Console:** na propriedade `https://torcida.kauewalter.com.br/` (prefixo do URL), tocar em Verificar (a meta já está no site); em Sitemaps, enviar `sitemap.xml`; em Inspeção de URL, pedir a indexação de `/` e de `/sobre/`.
+  - **Bing Webmaster Tools:** entrar com a conta Google e escolher "Importar do Google Search Console" (traz o site verificado e o sitemap); senão, adicionar o site e enviar `https://torcida.kauewalter.com.br/sitemap.xml`.
+  - **WhatsApp:** mandar para si mesmo `torcida.kauewalter.com.br/?de=wa` (o WhatsApp guarda a prévia por endereço; este ele ainda não viu) e ver a imagem do placar com o título novo.
 - **Supabase Pro** quando o banco passar de 250 MB, ou ~150 pessoas jogarem por dia, ou antes da divulgação pública (o que vier primeiro); os testes com amigos seguem no Free. O Free pausa depois de 1 semana sem uso; hoje um agendamento evita.
 - **Robôs do Gemini:** ficam os 5 crons, sem cobrança (decidido em 07/11). Ajuste de cron só se os 429 crescerem: de 06 a 09/11 a auditoria teve 33 erros 429 e 5 erros 503 (a geração, 3 erros 503); as falhas por dia caíram de 28 (06/11) para 1 (09/11).
 - **Advogado:** pontos 4 (triagem autodeclarada × art. 9º do ECA Digital) e 5 (DPO × alto risco) dos Termos, a frase do código do torcedor, a da cidade, a do boneco em campo, a da contagem de uso (`docs/termos-x-jogo.md`) e o sobrenome de jogador no apelido (regra de 10/11). O parecer de 02/11 veio sem OAB.

@@ -1,7 +1,8 @@
 // Zero aposta (docs/jogo.md, seção 7): nenhuma palavra proibida em nenhum texto do jogo.
 // Varre todo o código do navegador (telas, frases, cards), o index.html e as funções do servidor.
 // As exceções nomeiam a aposta justamente para negá-la: o aviso fixo do Crava e, só com a palavra
-// "aposta", os Termos (src/dados/termos.md), que são o texto legal e precisam dizê-la.
+// "aposta", os Termos (src/dados/termos.md), que são o texto legal e precisam dizê-la; e a divulgação
+// do site (descrição do index.html e a página /sobre/), só na negação: "sem aposta" e "É aposta? Não.".
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -39,7 +40,12 @@ function arquivos(pasta: string): string[] {
 }
 
 describe('palavras proibidas (zero aposta)', () => {
-  const lista = [...arquivos(join(RAIZ, 'src')), ...arquivos(join(RAIZ, 'supabase/functions')), join(RAIZ, 'index.html')];
+  const lista = [
+    ...arquivos(join(RAIZ, 'src')),
+    ...arquivos(join(RAIZ, 'supabase/functions')),
+    join(RAIZ, 'index.html'),
+    join(RAIZ, 'public/sobre/index.html'),
+  ];
 
   it('acha a palavra proibida (o teste funciona)', () => {
     expect(achar('Faz sua aposta aqui', PROIBIDAS)).toEqual(['aposta']);
@@ -54,9 +60,15 @@ describe('palavras proibidas (zero aposta)', () => {
     // Na Casa do [time], os links de fonte não são texto do jogo (o slug de uma matéria pode ter "red-bull-bragantino");
     // o validador da Casa (scripts/casa/validar.mjs) barra link de aposta.
     const semLinks = (a: string, t: string) => (a.replace(/\\/g, '/').endsWith('dados/casa/dados.gerado.ts') ? t.replace(/https?:\/\/[^"\s]+/g, ' ') : t);
+    // Divulgação do site (docs/jogo.md, seção 3): "aposta" só negada. Sai só a negação; qualquer outro uso ainda é achado.
+    const DIVULGACAO = ['index.html', 'public/sobre/index.html'];
+    const semNegacao = (a: string, t: string) =>
+      DIVULGACAO.some((d) => relative(RAIZ, a).replace(/\\/g, '/') === d)
+        ? normalizar(t).replace(/sem aposta/g, ' ').replace(/<h3>e aposta\?<\/h3>\s*<p>nao\./g, ' ')
+        : t;
     const proibidas = (a: string) => (a.replace(/\\/g, '/').endsWith('dados/termos.md') ? PROIBIDAS.filter((p) => p !== 'aposta') : PROIBIDAS);
     const achados = lista.flatMap((a) =>
-      achar(semLinks(a, readFileSync(a, 'utf8')), proibidas(a)).map((p) => `${relative(RAIZ, a)}: "${p}"`),
+      achar(semNegacao(a, semLinks(a, readFileSync(a, 'utf8'))), proibidas(a)).map((p) => `${relative(RAIZ, a)}: "${p}"`),
     );
     expect(achados).toEqual([]);
   });

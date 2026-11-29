@@ -293,6 +293,16 @@ Decidido em 06/11/2026 (J09, J10 e J43, jornadas simuladas). Prints de antes e d
 - **Celular deitado (J10):** com toque (`pointer: coarse`), mais largo que alto e altura até 500 px, os pênaltis e os Lances cobrem a tela com "Vire o celular pra jogar" e "A partida espera você.", num fundo quase preto (`telas/vireOCelular.ts`). Um celular desenhado gira de deitado para em pé, com uma seta amarela; com movimento reduzido ele fica parado, em pé. Tablet e dobrável aberto deitados (altura acima de 500) e o computador nunca veem o aviso. Enquanto ele está na tela, o relógio da partida para (a janela da defesa, "A jogada" e as animações) e o toque não chega ao campo.
 - **"Mandar esse lance" (J43):** na ficha da tela única, ao lado do "Jogar". Padrão de dois botões do Grafismo de TV (4.6): o escuro (`.botao-linha`, com o ícone de corrente) à esquerda e "Jogar" amarelo à direita, metade e metade; em 360 px o rótulo quebra em duas linhas dentro do botão. "Link copiado." aparece numa linha pequena embaixo dos botões e some em 3,5 s.
 
+## 4.8 Prévia do link e página /sobre/ (29/11/2026)
+
+Backlog C13. Prints em `docs/auditoria/2026-11-29-busca/`. A regra das palavras: "quiz" e "sem aposta" (`docs/jogo.md`, seção 3; `docs/narrador.md`, seção 1).
+
+- **Prévia do link (`public/previa.png`, 1200 × 630, ~42 KB):** a mesma para todo link do site (WhatsApp, redes, busca), rota A "Placar de TV". Fundo de placa `#0a130e` com faixas de gramado listrado (`#0b3d1f` e `#0e4625`) no alto e no pé, com filete branco; no meio, a barra de placar inclinada a −8° com sombra: papel `#f4f1e8` à esquerda, trecho escuro com um × grande em Anton amarelo no meio, amarelo `#e9c75a` à direita. Embaixo, "GUERRA DE TORCIDAS" em Anton papel (104 px) e a linha "Pênaltis, faltas e perguntas · grátis · no navegador · sem aposta" em Barlow Condensed 700 caixa alta. Nada de escudo, camisa ou nome de clube; todo texto dentro dos 1100 × 530 do meio.
+- **Refazer:** `npm run previa` (SVG em `scripts/previa/previa.svg`, com as fontes de `public/fontes`). O script confere o tamanho, o teto de 300 KB (o WhatsApp não mostra imagem maior) e a área segura do texto.
+- **Página `/sobre/` (`public/sobre/index.html`):** HTML próprio, sem o bundle do jogo (~13 KB mais as fontes, que o jogo já guarda). Gramado listrado de fundo, coluna de até 640 px com 16 px de margem; a marca "Guerra de Torcidas" em faixa de papel inclinada (leva ao jogo), título em Anton caixa alta, a abertura e o "Jogar agora" amarelo (o único botão principal). Depois, três placas com rótulo em faixa de papel inclinada e borda verde: Os jogos, Perguntas de sempre e Links (Termos e as 3 contas do jogo); no pé, "Ir pro jogo". Alvos de toque de 44 px.
+- **Aviso de saída na `/sobre/`:** o mesmo texto do jogo ("Você vai sair do Guerra de Torcidas e abrir …", "Ir para o site"), num `<dialog>` com script de 20 linhas na própria página; o botão de ficar diz "Ficar aqui", porque ali não se está no jogo. Sem JavaScript, o link abre direto.
+- **Cache:** o service worker guarda a `/sobre/` no lugar dela; sem rede, a página do jogo nunca vira a `/sobre/`.
+
 ## 5. Ajustes encontrados no código
 
 - (18/10, já feitos na etapa 3) Artigo do time, `CLAUDE.md`/`.env.example` com chaves antigas, frases provisórias do narrador.
