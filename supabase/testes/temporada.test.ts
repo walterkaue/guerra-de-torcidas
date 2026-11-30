@@ -331,6 +331,9 @@ describe('caminho de verdade', () => {
   it('última semana sem linha e mais de uma semana de crons perdidos: o mês fecha assim mesmo', async () => {
     const db = await bancoDeTeste();
     await semana(db, SEMANAS_NOVEMBRO[3], ['remo']);
+    // O banco de teste usa o relógio de verdade: na semana de 30/11 ele já tem ranking e fila dela, e o teste quer a semana sem linha.
+    await db.query('delete from public.ranking_fila where semana = $1', [SEMANAS_NOVEMBRO[4]]);
+    await db.query('delete from public.ranking_semana where semana = $1', [SEMANAS_NOVEMBRO[4]]);
     await db.query('select public.fechar_semanas($1)', ['2026-12-14T12:00:00-03:00']);
     expect((await db.query(`select 1 from public.fechamento_semana where semana = $1`, [SEMANAS_NOVEMBRO[4]])).rows).toEqual([]);
     await fechar(db, '2026-12-14T12:01:00-03:00');

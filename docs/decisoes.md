@@ -6,6 +6,7 @@
 
 | Data | Decisão ou mudança |
 |---|---|
+| 30/11/2026 | "Apoie o jogo" ligado, só com o Pix, antes da resposta do advogado (A02) e do CNPJ: muda a R1 da estratégia das redes e a decisão de 31/10 (CNPJ antes de ligar). A chave é aleatória, no lugar do e-mail, para não expor dado pessoal; o apoio mensal espera a conta do APOIA.se. Decidido pelo Kauê. Regra em `jogo.md`, seção 10. |
 | 29/11/2026 | Robô nos pênaltis vai ao backlog (D09), sem construir agora. Decidido pelo Kauê. |
 | 29/11/2026 | Faltas e cara a cara continuam sem ponto pela colocação: a física do lance já paga (desde 08/11, na falta, bola no meio 0 de 37, colocado 48%, canto 53%; no cara a cara, canto 75%). Decidido pelo Kauê. Regra em `jogos/lances.md`. |
 | 29/11/2026 | Goleiro com alcance segue sem mudança depois da 1ª semana: só houve partidas de teste (1 pessoa, 18 partidas, 100 cobranças; 60% de gols contra 63,7% esperados na simulação com os mesmos gestos e dias), e os pênaltis (57,0 por partida) ficaram abaixo dos Lances da mesma pessoa (~75). "No canto 7" e "meia altura é a bola do goleiro" esperam até 8 pessoas cadastradas desde 17/11 jogarem pênaltis valendo no goleiro novo (umas 40 partidas delas). A meia altura subiria os pontos nas cobranças reais (5,01 → 5,10 por cobrança): só volta junto com o "No canto 7", recalibrada. Decidido pelo Kauê. Regra em `jogos/penaltis.md`. |
