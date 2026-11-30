@@ -35,7 +35,7 @@
 
 | Promessa | Situação | Prova e comentário |
 |---|---|---|
-| De graça, sem aposta, anúncio nem compra | **Cumpre** | Não há código de anúncio nem de venda. O único dinheiro é o apoio opcional (`src/telas/apoio.ts`) e o link de sócio, ambos links para fora. Ver item 9 dos Termos. |
+| De graça, sem aposta, anúncio nem compra | **Cumpre** | Não há código de anúncio nem de venda. O único dinheiro é o apoio opcional, ligado desde 30/11/2026 só com o Pix (`src/telas/apoio.ts`) e o link de sócio, ambos links para fora. Ver item 9 dos Termos. |
 | Não precisa de nome, e-mail ou telefone | **Cumpre** | Login anônimo: `src/servidor/api.ts:47`. Nenhum campo desses na `torcedores` (`supabase/migrations/20261019000000_base.sql:35`). |
 | "Ninguém te vê no ranking: só a sua torcida aparece" | **Cumpre** | `ranking_semana` é por time (`20261019000000_base.sql:248`). A posição pessoal é só a própria (`20261020300000_pre_temporada.sql:3-6`). Nenhuma tela lista pessoas. Ver nota abaixo sobre o desafio por link. |
 | Não tem chat | **Cumpre** | Não há tabela nem tela de mensagem entre jogadores. O texto livre que existe é o "Achei um erro", que só o administrador lê. |

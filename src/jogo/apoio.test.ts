@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { APOIO } from '../config/apoio';
 import {
@@ -10,6 +12,7 @@ import {
   linkSeguro,
   passouUmaSemana,
 } from './apoio';
+import { podeVerApoio } from './faixaEtaria';
 
 const ligado = { apoio_ligado: true, linkApoioMensal: 'https://apoia.se/jogo', chavePix: 'jogo@exemplo.com' };
 
@@ -28,9 +31,12 @@ describe('"Sou maior de 18 ou responsável"', () => {
 });
 
 describe('apoioDisponivel', () => {
-  it('a configuração que vai no repositório começa desligada', () => {
-    expect(APOIO.apoio_ligado).toBe(false);
-    expect(apoioDisponivel(APOIO)).toBe(false);
+  it('a configuração do repositório: ligada, só com o Pix (chave aleatória) e sem link mensal', () => {
+    expect(APOIO.apoio_ligado).toBe(true);
+    expect(APOIO.chavePix).toBe('190d4de3-2637-4115-a965-21e1c1cc361c');
+    expect(APOIO.chavePix).not.toMatch(/@/); // chave aleatória: nada de e-mail, CPF ou telefone
+    expect(APOIO.linkApoioMensal).toBe('');
+    expect(apoioDisponivel(APOIO)).toBe(true);
   });
   it('desligado, nada aparece mesmo com link e Pix preenchidos', () => {
     expect(apoioDisponivel({ ...ligado, apoio_ligado: false })).toBe(false);
@@ -79,5 +85,39 @@ describe('bom momento', () => {
   it('dia: só acertando', () => {
     expect(bomMomentoDoDia({ acertou: true })).toBe(true);
     expect(bomMomentoDoDia({ acertou: false })).toBe(false);
+  });
+});
+
+describe('tela do apoio (src/telas/apoio.ts)', () => {
+  const tela = readFileSync(fileURLToPath(new URL('../telas/apoio.ts', import.meta.url)), 'utf8');
+
+  it('botão e página só aparecem para quem respondeu 18 ou mais na triagem', () => {
+    expect(podeVerApoio('18_mais')).toBe(true);
+    for (const f of ['menos_16', '16_17', undefined, null, '']) expect(podeVerApoio(f)).toBe(false);
+    // `apoioLiberado` é a única porta: o botão da Home/Conquistas/resultado e a #apoie passam por ela.
+    expect(tela).toMatch(/return apoioDisponivel\(CONFIG\) && podeVerApoio\(faixaDoAparelho\(\)\);/);
+    expect(tela).toMatch(/return apoioLiberado\(\) \? BOTAO : ''/);
+    expect(tela).toMatch(/!apoioLiberado\(\) \|\| !passouUmaSemana/);
+    expect(tela).toMatch(/if \(!apoioLiberado\(\)\) \{[\s\S]*?irPara\(\{ tela: 'inicio' \}\);/);
+  });
+
+  it('"Sou maior de 18 ou responsável" vem antes da chave', () => {
+    const confirma = tela.indexOf('Sou maior de 18 ou responsável');
+    const desenha = tela.indexOf('function desenharApoio');
+    const chave = tela.indexOf('apoio-chave', desenha);
+    expect(confirma).toBeGreaterThan(-1);
+    expect(chave).toBeGreaterThan(desenha);
+    // a tela de confirmação não mostra chave nem link; só o clique em Confirmar chama desenharApoio
+    const telaConfirma = tela.slice(tela.indexOf('export function telaApoio'), desenha);
+    expect(telaConfirma).not.toMatch(/apoio-chave|CONFIG\.chavePix|\$\{pix\}/);
+    expect(telaConfirma.indexOf('Sou maior de 18 ou responsável')).toBeLessThan(telaConfirma.indexOf('data-acao="confirmar"'));
+  });
+
+  it('o Copiar copia a chave configurada e a linha do nome fica logo abaixo dela', () => {
+    expect(tela).toMatch(/const pix = chaveLimpa\(CONFIG\.chavePix\);/);
+    expect(tela).toMatch(/navigator\.clipboard\.writeText\(pix\)/);
+    expect(tela).toMatch(/<code class="apoio-chave">\$\{esc\(pix\)\}<\/code>/);
+    expect(tela).toMatch(/O Pix cai na conta do Kauê Sevilhano Walter, que faz o jogo\./);
+    expect(tela.indexOf('data-acao="copiar"')).toBeLessThan(tela.indexOf('O Pix cai na conta'));
   });
 });
