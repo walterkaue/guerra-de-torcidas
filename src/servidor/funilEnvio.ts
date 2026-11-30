@@ -16,9 +16,15 @@ export function token(): string | undefined {
   }
 }
 
+/** A página roda no computador de quem desenvolve (localhost, 127.0.0.1, [::1] ou *.localhost)? O funil só conta no site publicado. */
+export function emSiteLocal(): boolean {
+  const h = (typeof location === 'undefined' ? '' : location.hostname).toLowerCase();
+  return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h.endsWith('.localhost');
+}
+
 /** Manda os eventos em lotes de 20. `saindo`: a página está indo embora, vai por sendBeacon. */
 export function mandar(eventos: EventoFunil[], saindo?: boolean): void {
-  if (!BASE) return;
+  if (!BASE || emSiteLocal()) return;
   const url = `${BASE}/functions/v1/funil`;
   for (let i = 0; i < eventos.length; i += 20) {
     const body = JSON.stringify({ t: token(), e: eventos.slice(i, i + 20) });
