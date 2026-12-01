@@ -84,6 +84,22 @@ describe('leitura das partidas', () => {
     expect(lerPartidas([de2027({ matchday: 32 })], 2027).jogos[0].rodada).toBe(2732);
   });
 
+  it('Série A 2027: nenhum time do jogo fica sem par, em casa ou fora', () => {
+    // Um jogo em casa e um fora para cada time da lista (com os que sobem em 2027, quando entram nela).
+    const partidas = NOMES_DA_API.flatMap(([nome, curto], i) => {
+      const [outroNome, outroCurto] = NOMES_DA_API[(i + 1) % NOMES_DA_API.length];
+      const eu = { id: i, name: nome, shortName: curto };
+      const outro = { id: 100 + i, name: outroNome, shortName: outroCurto };
+      const base = { utcDate: '2027-01-27T22:00:00Z', matchday: (i % 38) + 1 };
+      return [partida({ ...base, id: 1000 + i, homeTeam: eu, awayTeam: outro }), partida({ ...base, id: 2000 + i, homeTeam: outro, awayTeam: eu })];
+    });
+    const r = lerPartidas(partidas, 2027);
+    expect(r.semPar).toEqual([]);
+    expect(r.jogos).toHaveLength(NOMES_DA_API.length * 2);
+    expect([...new Set(r.jogos.map((j) => j.mandante_id))].sort()).toEqual(NOMES_DA_API.map(([, , id]) => id).sort());
+    expect(r.jogos.every((j) => j.rodada >= 2701 && j.rodada <= 2738)).toBe(true);
+  });
+
   it('partida de outra temporada não entra (a API respondeu o ano errado)', () => {
     // Pediu 2027 e veio a temporada de 2026: nada é regravado nas rodadas de 2027.
     const de2026 = [partida({ id: 1, matchday: 32 }), partida({ id: 2, matchday: 38, season: { startDate: '2026-01-28' } })];
