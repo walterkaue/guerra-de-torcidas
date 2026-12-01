@@ -9,7 +9,7 @@ import { cortarTexto } from './cardLances';
 import type { DadosDoCard, PlanoDoCard } from './cardPersonalizado';
 import type { ImagemDoTrofeu } from './cardTrofeu';
 import { PAPEL, corDaBorda } from './cardTextos';
-import { AVISO_PRE_TEMPORADA } from './posicao';
+import { avisoPreTemporada } from './preTemporada';
 
 const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 const TINTA = '#111111';
@@ -299,12 +299,16 @@ export function desenharCardPlacarSeco(
     c.restore();
     y += bl.h;
   }
-  // O aviso da pré-temporada, como no rodapé do Telão: preso no pé, dentro da margem, fora da pilha.
-  const tamAviso = plano.formato === 'stories' ? 28 : 22;
-  c.font = `600 ${tamAviso}px ${FONTE}`;
-  c.fillStyle = '#5a5c60';
-  c.textAlign = 'center';
-  c.textBaseline = 'alphabetic';
-  c.fillText(AVISO_PRE_TEMPORADA, plano.largura / 2, plano.altura - (plano.formato === 'stories' ? 56 : 22), LARGURA_UTIL);
+  // O aviso da pré-temporada, como no rodapé do Telão: preso no pé, dentro da margem, fora da pilha. Só enquanto o
+  // banco diz que é pré-temporada.
+  const aviso = avisoPreTemporada();
+  if (aviso) {
+    const tamAviso = plano.formato === 'stories' ? 28 : 22;
+    c.font = `600 ${tamAviso}px ${FONTE}`;
+    c.fillStyle = '#5a5c60';
+    c.textAlign = 'center';
+    c.textBaseline = 'alphabetic';
+    c.fillText(aviso, plano.largura / 2, plano.altura - (plano.formato === 'stories' ? 56 : 22), LARGURA_UTIL);
+  }
   return canvas;
 }

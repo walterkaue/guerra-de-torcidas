@@ -37,7 +37,7 @@ Uma partida começada antes da virada conta na semana antiga se terminar até 00
 - Nunca mostra a lista de outras pessoas nem apelidos. Lista com apelido só com ligas entre amigos e moderação (fase 2).
 
 ### Pré-temporada
-- Até o zerar, **todos os minigames somam** no ranking da semana (cada um no seu teto), sem amistoso nem ensaio. As telas mostram o aviso único: **"Pré-temporada: tudo vale ponto, mas zera antes do lançamento."**
+- Até o zerar, **todos os minigames somam** no ranking da semana (cada um no seu teto), sem amistoso nem ensaio. O aviso único **"Pré-temporada: tudo vale ponto, mas zera antes do lançamento."** (selo das telas e rodapé dos cards) aparece enquanto a temporada mais recente do banco estiver marcada como pré-temporada; sem resposta do banco, não aparece.
 - Os números da pré-temporada são o parâmetro de calibragem (balanço, abaixo).
 - Tudo zera antes do lançamento público: ranking, temporadas de teste, recordes e 52 semanas de teste. **Nunca zera:** Carreira e medalhas.
 

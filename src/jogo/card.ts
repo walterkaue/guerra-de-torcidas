@@ -8,7 +8,7 @@ import { desenharArquibancada } from '../telas/arquibancada';
 import { qualidade } from '../telas/qualidade';
 import { PAPEL, corDaBorda, linhaDoTorcedor } from './cardTextos';
 import { luzDoHorario, type Luz } from './home';
-import { AVISO_PRE_TEMPORADA } from './posicao';
+import { avisoPreTemporada } from './preTemporada';
 
 const L = 1080;
 const A = 1920;
@@ -329,7 +329,7 @@ export function adesivo(c: CanvasRenderingContext2D, time: Time, frase: string, 
   c.restore();
 }
 
-/** Link, aviso da pré-temporada e a linha fixa; o que não vier não ocupa lugar. `yLink` é a linha de base do primeiro. */
+/** Link, aviso da pré-temporada (só enquanto o banco diz que é pré-temporada) e a linha fixa; o que não vier não ocupa lugar. `yLink` é a linha de base do primeiro. */
 export function rodape(c: CanvasRenderingContext2D, link: string | null, avisoFixo: string | undefined | null, yLink = 1696, escala = 1): void {
   c.textAlign = 'center';
   c.textBaseline = 'alphabetic';
@@ -341,11 +341,15 @@ export function rodape(c: CanvasRenderingContext2D, link: string | null, avisoFi
     y += 56 * escala;
   }
   c.fillStyle = 'rgba(255,255,255,0.8)';
-  c.font = `600 ${28 * escala}px ${FONTE}`;
-  c.fillText(AVISO_PRE_TEMPORADA, L / 2, y, L - 120);
+  const aviso = avisoPreTemporada();
+  if (aviso) {
+    c.font = `600 ${28 * escala}px ${FONTE}`;
+    c.fillText(aviso, L / 2, y, L - 120);
+    y += 48 * escala;
+  }
   if (avisoFixo) {
     c.font = `700 ${28 * escala}px ${FONTE}`;
-    c.fillText(avisoFixo, L / 2, y + 48 * escala, L - 120);
+    c.fillText(avisoFixo, L / 2, y, L - 120);
   }
 }
 
