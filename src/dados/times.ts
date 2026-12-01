@@ -1,5 +1,12 @@
-// Times oficiais: Série A 2026 + "Outro time". Só nome, 2 cores, artigo e rival.
-// O id é estável (vai para o banco na etapa 3); nunca renomeie um id já publicado.
+// Times do jogo: os 20 da Série A 2026 e os 4 que subiram para a Série A 2027 (quem entra não sai), mais
+// "Outro time". Só nome, 2 cores, artigo e rival. O id é estável (está no banco); nunca renomeie um id já publicado.
+// Os 4 de 2027 entram nas divisões das torcidas em 01/02/2027 (times.entra_nas_divisoes, migração 20261201000000).
+// Cores dos 4 de 2027: Wikipédia em português, consultada em 01/12/2026 (hex aproximado, a página não traz hex):
+//   Novorizontino: "Suas cores são o amarelo e o preto" (pt.wikipedia.org/wiki/Grêmio_Novorizontino);
+//   Juventude: "Suas cores oficiais [...] são o verde e branco" (pt.wikipedia.org/wiki/Esporte_Clube_Juventude);
+//   Vila Nova: "Suas cores tradicionais são o vermelho e branco" (pt.wikipedia.org/wiki/Vila_Nova_Futebol_Clube);
+//   Fortaleza: "adotou as cores azul, branca e vermelha"; uniforme 1 com "listras horizontais com as cores vermelha,
+//   branca e azul" (pt.wikipedia.org/wiki/Fortaleza_Esporte_Clube). Tricolor: o branco é o filete do card.
 
 /** "o" ou "a": o narrador usa para acertar do/da, pro/pra. Mora aqui para o servidor copiar só este arquivo. */
 export type Artigo = 'o' | 'a';
@@ -35,14 +42,18 @@ export const TIMES: Time[] = [
   { id: 'cruzeiro', nome: 'Cruzeiro', cores: ['#003da5', '#ffffff'], artigo: 'o', rival: 'atletico-mg', uf: 'MG' },
   { id: 'flamengo', nome: 'Flamengo', cores: ['#c8102e', '#111111'], artigo: 'o', rival: 'fluminense', uf: 'RJ' },
   { id: 'fluminense', nome: 'Fluminense', cores: ['#7a1c2e', '#006341'], cor3: '#ffffff', artigo: 'o', rival: 'flamengo', uf: 'RJ' },
+  { id: 'fortaleza', nome: 'Fortaleza', cores: ['#c8102e', '#0b3d91'], cor3: '#ffffff', artigo: 'o', rival: null, uf: 'CE' },
   { id: 'gremio', nome: 'Grêmio', cores: ['#0d80bf', '#111111'], cor3: '#ffffff', artigo: 'o', rival: 'internacional', uf: 'RS' },
   { id: 'internacional', nome: 'Internacional', cores: ['#e30613', '#ffffff'], artigo: 'o', rival: 'gremio', uf: 'RS' },
+  { id: 'juventude', nome: 'Juventude', cores: ['#007a3d', '#ffffff'], artigo: 'o', rival: null, uf: 'RS' },
   { id: 'mirassol', nome: 'Mirassol', cores: ['#ffd200', '#00843d'], artigo: 'o', rival: null, uf: 'SP' },
+  { id: 'novorizontino', nome: 'Novorizontino', cores: ['#ffd200', '#111111'], artigo: 'o', rival: null, uf: 'SP' },
   { id: 'palmeiras', nome: 'Palmeiras', cores: ['#006437', '#ffffff'], artigo: 'o', rival: 'corinthians', uf: 'SP' },
   { id: 'remo', nome: 'Remo', cores: ['#0b2a5b', '#ffffff'], artigo: 'o', rival: null, uf: 'PA' },
   { id: 'santos', nome: 'Santos', cores: ['#ffffff', '#111111'], artigo: 'o', rival: 'corinthians', uf: 'SP' },
   { id: 'sao-paulo', nome: 'São Paulo', cores: ['#ffffff', '#e30613'], cor3: '#111111', artigo: 'o', rival: 'palmeiras', uf: 'SP' },
   { id: 'vasco', nome: 'Vasco', cores: ['#111111', '#ffffff'], artigo: 'o', rival: 'flamengo', uf: 'RJ' },
+  { id: 'vila-nova', nome: 'Vila Nova', cores: ['#c8102e', '#ffffff'], artigo: 'o', rival: null, uf: 'GO' },
   { id: 'vitoria', nome: 'Vitória', cores: ['#e30613', '#111111'], artigo: 'o', rival: 'bahia', uf: 'BA' },
   { id: ID_OUTRO, nome: 'Outro time', cores: ['#6b7280', '#f5f5f0'], artigo: 'o', rival: null },
 ];
