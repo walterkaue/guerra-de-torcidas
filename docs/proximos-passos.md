@@ -38,6 +38,7 @@ Nada disso tem lembrete automático.
 5. **Goleiro com alcance:** no ar desde 16/11 (as três funções dos pênaltis iguais à `main` no `npm run publicar:conferir` de 17/11; site da `main` `3d83c24`); o corte fica em segunda 23/11. **Segunda 23/11, depois da 0h:** a 1ª partida de pênaltis do dia tem `goleiroX` nas cobranças, e as de antes seguem iguais (`node scripts/balanco/simular-goleiro.mjs --antigas`).
 
 ## No celular (o Kauê, junto com os testes dos amigos)
+- **TIMES-2027, depois de publicar:** a escolha do time com 24 times em 360 e 390 de largura (sem rolagem para o lado); escolher um dos 4 novos: a Home sem o bloco das divisões, rival pelo ranking, Casa sem o clube, Prova jogando normal; no `#admin`, um especial com um dos 4. Na 1ª sincronização de 2027, o "Time sem par" do `#admin` vazio (os nomes da football-data.org dos 4 não foram confirmados: a API pede chave). **Segunda 01/02/2027, depois das 12h01:** `select mes, serie, count(*) from public.temporada_serie where mes = '2027-02-01' group by 1, 2;` dá A 10 e B 14.
 
 - **Lances (tela única):** abrir uma ficha e apertar o voltar do Android (fecha a ficha, não sai da tela); jogar uma falta (3 tentativas) e uma disputa de pênaltis ("rumo ao bronze" no resultado); mandar o desafio de pênaltis para outra conta e aceitar (joga a mesma disputa); "Seus 3 melhores de hoje" e o Lance do Dia na Home; "Mandar esse lance" na ficha.
 - **Resultado:** "3 gols · +21" nos pênaltis e a barra de baixo opaca; com a fonte do sistema grande, "Termos e privacidade" tocável no fim da Home.
@@ -78,7 +79,7 @@ Nada disso tem lembrete automático.
 
 ## Em andamento
 
-- **Dezembro, em paralelo (merge do TIMES-2027 primeiro):** TIMES-2027 (jogo com 24 times, escolhíveis e valendo no Palpite antes de 27/01/2027) e PALPITE-2027 (temporada 2027 separada da de 2026). Depois, a revisão de segurança dos dois antes de publicar.
+- **Dezembro:** PALPITE-2027 (temporada 2027 separada da de 2026). O TIMES-2027 está pronto no código (24 times, os 4 novos na Série B em 01/02/2027), sem publicar. Depois, a revisão de segurança dos dois (REVISAO-2027) e a publicação, antes de 27/01/2027.
 - **Estaduais (D08):** a lista semanal dos especiais, nas segundas de 04/01 a 01/03/2027 (Chat), e o Kauê cadastra no `#admin`; os Estaduais vão de 10/01 a 07/03.
 - **Janeiro:** conteúdo dos 4 times de 2027 (Casa, Prova, Seja sócio e lances), pelo pipeline.
 - **Perguntas até 800:** perguntas nascidas de páginas reais, pelo pipeline do Gemini com revisão (`docs/orquestracao.md`, seção 6).
