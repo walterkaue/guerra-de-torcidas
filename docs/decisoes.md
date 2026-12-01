@@ -6,6 +6,10 @@
 
 | Data | Decisão ou mudança |
 |---|---|
+| 01/12/2026 | Natal da Torcida (J02) fora do jogo em 2026: o Natal aparece só nas redes. O J02 volta em novembro de 2027; o motor de eventos (J01) nasce com o Carnaval (J03), com desenho em janeiro. Decidido pelo Kauê. |
+| 01/12/2026 | Palpite em 2027, rota 1: temporada nova com as regras de hoje (rodadas 1 a 38 de 2027 separadas das de 2026, Palpiteiro do Brasileirão 2027 do zero, 2026 no histórico), construída em dezembro (PALPITE-2027), com revisão de segurança antes de publicar. Decidido pelo Kauê. |
+| 01/12/2026 | Times de 2027, rota A ("quem entra não sai"): 24 times (os 20 e Novorizontino, Juventude, Vila Nova e Fortaleza); escolhíveis e valendo no Palpite ao publicar (antes de 27/01/2027); sem divisão até 31/01; na Série B das torcidas em 01/02/2027 (a B fica com 14; sobem 2, caem 2); posições 21 a 24 das 52 semanas valem 0; sem clássico (rival pelo vizinho no ranking). Lista de 2028 se decide no fim de 2027. Construção: TIMES-2027. Decidido pelo Kauê. |
+| 01/12/2026 | Estaduais no Palpite (D08), rota 1: jogos especiais cadastrados à mão no `#admin` (clássico estadual entre dois times do jogo; semifinal e final com pelo menos um time do jogo), de 10/01 a 07/03/2027, sem código e sem API paga. Rota automática fica para 2028. Decidido pelo Kauê. Regra em `jogos/crava.md`. |
 | 30/11/2026 | "Apoie o jogo" ligado, só com o Pix, antes da resposta do advogado (A02) e do CNPJ: muda a R1 da estratégia das redes e a decisão de 31/10 (CNPJ antes de ligar). A chave é aleatória, no lugar do e-mail, para não expor dado pessoal; o apoio mensal espera a conta do APOIA.se. Decidido pelo Kauê. Regra em `jogo.md`, seção 10. |
 | 29/11/2026 | Robô nos pênaltis vai ao backlog (D09), sem construir agora. Decidido pelo Kauê. |
 | 29/11/2026 | Faltas e cara a cara continuam sem ponto pela colocação: a física do lance já paga (desde 08/11, na falta, bola no meio 0 de 37, colocado 48%, canto 53%; no cara a cara, canto 75%). Decidido pelo Kauê. Regra em `jogos/lances.md`. |
