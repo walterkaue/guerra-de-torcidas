@@ -246,7 +246,7 @@ export function telaAdmin(root: HTMLElement): () => void {
       ? '<p class="admin-alerta">Ainda não houve sincronização. Toque em "Sincronizar agora".</p>'
       : `<div class="numeros dois">${numero(ultima.ok ? String(ultima.jogos) : '—', 'jogos', ultima.ok ? 'destaque' : 'apagado')}${numero(String(ultima.sem_par.length), 'times sem par', ultima.sem_par.length ? undefined : 'apagado')}</div>
         <p class="nota">Última sincronização: ${new Date(ultima.quando).toLocaleString('pt-BR')} (${esc(ultima.origem)}) ·
-          ${ultima.ok ? `${ultima.jogos} jogos` : `falhou${ultima.mensagem ? `: ${esc(ultima.mensagem)}` : ''}`}</p>
+          ${ultima.ok ? `${ultima.jogos} jogos${ultima.mensagem ? ` · ${esc(ultima.mensagem)}` : ''}` : `falhou${ultima.mensagem ? `: ${esc(ultima.mensagem)}` : ''}`}</p>
         ${ultima.sem_par.length ? `<p class="admin-alerta"><strong>Time sem par na API:</strong> ${ultima.sem_par.map(esc).join(', ')}. Os jogos desses times não entraram. Peça o ajuste em src/jogo/footballData.ts.</p>` : ''}`;
     if (aviso) elSinc.insertAdjacentHTML('beforeend', `<p class="admin-alerta">${esc(aviso)}</p>`);
     const valendo = c.data ? Number(c.data.valor) : ENSAIO;

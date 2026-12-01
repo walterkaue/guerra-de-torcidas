@@ -112,6 +112,19 @@ export function anosParaBuscar(anoConfig: number, pendentes: readonly { rodada: 
   return [...lista, anoConfig];
 }
 
+/**
+ * Como a sincronização fecha o registro: deu certo se algum ano respondeu. A mensagem leva a falha de cada ano
+ * ("API 2027 respondeu 404") e o "Time sem par", mesmo quando deu certo: o #admin mostra a mensagem nos dois casos.
+ */
+export function fechoDaSincronizacao(
+  respondeu: number,
+  falhas: readonly string[],
+  semPar: readonly string[],
+): { ok: boolean; mensagem: string | null } {
+  const mensagem = [...falhas, ...(semPar.length ? ['Time sem par'] : [])].join('; ') || null;
+  return { ok: respondeu > 0, mensagem };
+}
+
 /** Valor de `config_crava.ano_brasileirao` como ano; ausente ou inválido vira o ano inicial (2026). */
 export function anoDaConfig(valor: unknown): number {
   const n = Number(valor);

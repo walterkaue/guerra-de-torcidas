@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ID_OUTRO, TIMES } from '../dados/times';
-import { anoDaConfig, anosParaBuscar, CHAVES_API, lerPartidas, lerResultados, timeDaApi, timeDoNome, type PartidaApi } from './footballData';
+import { anoDaConfig, anosParaBuscar, CHAVES_API, fechoDaSincronizacao, lerPartidas, lerResultados, timeDaApi, timeDoNome, type PartidaApi } from './footballData';
 
 // Nomes do football-data.org para a Série A (nome completo e curto). Ao sincronizar,
 // nome novo que não casar aparece no #admin; acrescente aqui e em CHAVES_API.
@@ -146,6 +146,24 @@ describe('resultados da temporada', () => {
 
   it('time sem par fica de fora', () => {
     expect(lerResultados([p({ awayTeam: { name: 'Clube Novo' } })], 2027)).toEqual([]);
+  });
+});
+
+describe('fecho da sincronização', () => {
+  it('um ano respondeu e o outro falhou: deu certo, com a falha na mensagem', () => {
+    expect(fechoDaSincronizacao(1, ['API 2027 respondeu 404'], [])).toEqual({ ok: true, mensagem: 'API 2027 respondeu 404' });
+  });
+
+  it('nenhum ano respondeu: falhou', () => {
+    expect(fechoDaSincronizacao(0, ['API 2027 respondeu 404'], [])).toEqual({ ok: false, mensagem: 'API 2027 respondeu 404' });
+  });
+
+  it('tudo certo: sem mensagem; com time sem par, avisa', () => {
+    expect(fechoDaSincronizacao(2, [], [])).toEqual({ ok: true, mensagem: null });
+    expect(fechoDaSincronizacao(1, ['API 2027 respondeu 403'], ['Clube Novo'])).toEqual({
+      ok: true,
+      mensagem: 'API 2027 respondeu 403; Time sem par',
+    });
   });
 });
 

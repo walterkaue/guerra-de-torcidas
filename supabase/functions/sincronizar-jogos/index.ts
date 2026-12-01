@@ -9,9 +9,11 @@
 // Da mesma resposta sai a tabela `resultados_temporada` (jogos já terminados, qualquer rodada).
 
 import { admin, lerCorpo, servir } from '../_shared/comum.ts';
+import { numeroDaRodada } from '../_shared/jogo/crava.ts';
 import {
   anoDaConfig,
   anosParaBuscar,
+  fechoDaSincronizacao,
   lerPartidas,
   lerResultados,
   type JogoSincronizado,
@@ -55,15 +57,18 @@ servir(async (req) => {
   // Ano da configuração (sem a linha ou com valor inválido: 2026) e anos anteriores com jogo pendente.
   const { data: cfg, error: eC } = await sb.from('config_crava').select('valor').eq('chave', 'ano_brasileirao').maybeSingle();
   if (eC) throw eC;
+  const anoConfig = anoDaConfig(cfg?.valor);
+  // Só os de antes do ano da configuração (o número da rodada segue a ordem do tempo; o especial não tem api_id).
   const { data: pendentes, error: eP } = await sb
     .from('jogos')
     .select('rodada')
     .not('api_id', 'is', null)
     .is('confirmado_em', null)
     .eq('anulado', false)
-    .not('status_api', 'in', '(FINISHED,AWARDED)');
+    .not('status_api', 'in', '(FINISHED,AWARDED)')
+    .lt('rodada', numeroDaRodada(anoConfig, 1));
   if (eP) throw eP;
-  const anos = anosParaBuscar(anoDaConfig(cfg?.valor), pendentes ?? []);
+  const anos = anosParaBuscar(anoConfig, pendentes ?? []);
 
   const falhas: string[] = [];
   const todosSemPar = new Set<string>();
@@ -122,8 +127,7 @@ servir(async (req) => {
   }
 
   const semPar = [...todosSemPar].sort();
-  const mensagem = [...falhas, ...(semPar.length ? ['Time sem par'] : [])].join('; ') || null;
-  const ok = respondeu > 0;
+  const { ok, mensagem } = fechoDaSincronizacao(respondeu, falhas, semPar);
   await fechar({ ok, jogos: totalJogos, sem_par: semPar, mensagem });
   if (!ok) return { ok: false, motivo: 'api', mensagem: falhas.join('; ') };
   return { ok: true, jogos: totalJogos, resultados: totalResultados, semPar };
