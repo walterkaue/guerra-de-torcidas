@@ -44,7 +44,7 @@
 |---|---|---|---|---|---|---|
 | A01 | Plano do Supabase decidido (Pro) | P | Pro quando qualquer cota do plano grátis passar de 75%: banco 375 de 500 MB; tráfego de saída 3,75 de 5 GB por mês; arquivos 750 MB de 1 GB; 37.500 de 50.000 usuários ativos por mês; 375 mil de 500 mil chamadas de função por mês. Até lá fica no Free, também com a divulgação nas redes. No Free não há cópia de segurança automática. Em 29/11 o banco tinha 32 MB. | P0 | P | Kauê |
 | A02 | Termos com o advogado (pontos 4 e 5, código do torcedor, cidade, boneco em campo, contagem de uso, sobrenome de jogador no apelido (regra de 10/11)) | P | O parecer veio sem OAB, e a página tem valor legal (ECA Digital). | P0 | M | Kauê |
-| A03 | Balanço rodado e pré-temporada zerada (até 06/12) | P | O balanço tem de rodar antes de zerar. A semana de 02/11 já soma as duas regras. | P0 | P | Kauê + Claude |
+| A03 | Balanço rodado e pré-temporada zerada (quarta 02/12/2026, antes das 20h; decidido em 01/12) | P | O balanço tem de rodar antes de zerar. A semana de 02/11 já soma as duas regras. | P0 | P | Kauê + Claude |
 | A04 | Prova calibrada com as partidas de 20 s | P | A mediana e os 4 erros usam só partidas desde 06/11, 16h47. | P0 | P | Claude + Kauê decide |
 | A05 | Funil do desafio medido (ver C01) | P | Feito no C01 e no ar desde 09/11: falta esperar dias de teste com o link indo para gente de fora. | P0 | P | Kauê |
 | A06 | Conferências marcadas: bloco 8 (09/11, 12h), fechamento do mês (07/12) | P | Só leitura, sem lembrete automático. | P0 | P | Kauê + Claude |

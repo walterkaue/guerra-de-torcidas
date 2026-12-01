@@ -31,6 +31,8 @@ import { registrarServiceWorker } from './pwa';
 import { ligarRegistroDeErros } from './servidor/erros';
 import { ligarToqueDosBotoes } from './telas/toque';
 import { depoisDoConvite, segurarParaOConvite } from './telas/primeiraTela';
+import { preencherSelosPre } from './telas/blocos';
+import { lerTemporadas } from './servidor/temporadas';
 
 ligarRegistroDeErros(telaDeAgora);
 registrarServiceWorker();
@@ -219,6 +221,12 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
   // No 4G ruim, o convite vem antes do resto da Home e das telas de jogo (telas/primeiraTela.ts). Só quando a
   // entrada é o convite (#termos, #perfil e companhia não seguram nada); a tela libera quando a placa resolve.
   if (comDesafio && entrada.tela === 'convite') segurarParaOConvite();
+  // A pré-temporada segue o banco (jogo/preTemporada.ts): lê as temporadas logo, para o selo e o aviso dos cards já
+  // saberem a resposta em qualquer tela de entrada. Sem resposta, sem selo.
+  void depoisDoConvite()
+    .then(lerTemporadas)
+    .then(() => preencherSelosPre())
+    .catch(() => {});
   // Só em desenvolvimento: ?vestiarioFalso liga a fonte falsa e abre o vestiário (src/dev/vestiarioFalso.ts).
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('vestiarioFalso'))
     void import('./dev/vestiarioFalso').then((m) => {

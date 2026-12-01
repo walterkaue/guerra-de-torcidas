@@ -12,7 +12,7 @@ import { desenharMedalha } from './cardMedalha';
 import { desenharEmblema } from './cardTemporada';
 import { desenharImagemDoTrofeu, imagemDoTrofeu, type ImagemDoTrofeu } from './cardTrofeu';
 import type { DadosDoCard, PlanoDoCard, PlanoDoPoster } from './cardPersonalizado';
-import { AVISO_PRE_TEMPORADA } from './posicao';
+import { avisoPreTemporada } from './preTemporada';
 
 const TINTA = 'rgba(10,11,14,0.9)';
 
@@ -273,7 +273,8 @@ function placa(c: CanvasRenderingContext2D, d: DadosDoCard, plano: PlanoDoCard, 
 function rodapeDoPoster(c: CanvasRenderingContext2D, plano: PlanoDoCard, m: Medidas, largura: number, altura: number): void {
   const linhas: { texto: string; tam: number; fonte: string; cor: string }[] = [];
   if (plano.link) linhas.push({ texto: plano.link, tam: m.tLink, fonte: `700 ${m.tLink}px ${ROTULO}`, cor: '#ffffff' });
-  linhas.push({ texto: AVISO_PRE_TEMPORADA, tam: m.tAviso, fonte: `600 ${m.tAviso}px ${FONTE}`, cor: 'rgba(255,255,255,0.82)' });
+  const aviso = avisoPreTemporada();
+  if (aviso) linhas.push({ texto: aviso, tam: m.tAviso, fonte: `600 ${m.tAviso}px ${FONTE}`, cor: 'rgba(255,255,255,0.82)' });
   if (plano.avisoFixo) linhas.push({ texto: plano.avisoFixo, tam: m.tAviso, fonte: `700 ${m.tAviso}px ${FONTE}`, cor: 'rgba(255,255,255,0.82)' });
   let y = altura - m.margemBaixo;
   c.textAlign = 'center';

@@ -31,7 +31,7 @@ import {
 import { eventoDoFim, fraseDaTemporada } from '../narrador/temporada';
 import { diaBrasilia } from '../servidor/tempo';
 import { registrarAviso } from './avisosDoAparelho';
-import { lerTemporadas, servidorDaTemporada, temporadaFalsaLigada } from './blocoDivisoes';
+import { lerTemporadas, servidorDaTemporada, temporadaFalsaLigada } from '../servidor/temporadas';
 import { mandarTemporadaNoGrupo } from './mandarTemporada';
 import { papelPicadoNaTela } from './papelPicado';
 import { vibrar } from './toque';

@@ -2,6 +2,7 @@
 // de cor 1 clara, um escuro e um de cor parecida com o gramado, de dia e de noite. `?times=sao-paulo` e
 // `?luz=dia` filtram (`&so=temporada` com `?personalizados` desenha só os cards desse jogo). `?personalizados` desenha os cards personalizáveis (Telão e Placar seco × Stories e Quadrado ×
 // tudo ligado e tudo desligado), com nomes como `lances-telao-stories-ligado`. `window.cards` guarda os canvas, para salvar por script.
+// `?pre=0` desenha como fora da pré-temporada (sem o aviso); sem ele, como em pré-temporada.
 
 import '../style.css';
 import { timePorId, proTime, type Time } from '../dados/times';
@@ -11,6 +12,7 @@ import { desenharCardDia } from '../jogo/cardDia';
 import { desenharCardProva } from '../jogo/cardProva';
 import { desenharCardPersonalizado } from '../jogo/cardPersonalizadoDesenho';
 import { PADRAO } from '../jogo/vestiario';
+import { definirPreTemporada } from '../jogo/preTemporada';
 import { dadosDeAmostraDoTrofeu } from './trofeuFalso';
 import { amostraDoMes } from './temporadaCardFalso';
 import { quadradinhosDoCard, planoDoCard, type BonecoDoCard, type Chave, type DadosDoCard, type EstiloCard, type FormatoCard } from '../jogo/cardPersonalizado';
@@ -19,6 +21,7 @@ import type { ItemDaMedalha } from '../jogo/medalhaTextos';
 import type { Pistas, Tom } from '../jogo/timeDoDia';
 
 const busca = new URLSearchParams(location.search);
+definirPreTemporada(busca.get('pre') !== '0');
 const TIMES_DA_AMOSTRA = (busca.get('times') ?? 'sao-paulo,corinthians,palmeiras').split(',');
 const LUZES = (busca.get('luz') ?? 'dia,noite').split(',') as Luz[];
 const APELIDO = busca.get('apelido') ?? undefined;
