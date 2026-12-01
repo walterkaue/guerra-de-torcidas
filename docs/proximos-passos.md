@@ -33,7 +33,6 @@ Nada disso tem lembrete automático.
    ```
 3. **Entressafra do Palpite (D07):**
    - **28/11, depois da final da Libertadores:** cadastrar no `#admin` o jogo do campeão na Copa Intercontinental (09/12), se for um dos 20.
-   - **01/12:** revisão do D08 (Palpite nos Estaduais) no Chat e reavaliar o Natal da Torcida (J02 do backlog).
    - **Até 04/12:** o Kauê cadastra no `#admin` a final da Copa do Brasil (domingo 06/12, Grêmio x Palmeiras). Depois da 38ª, no celular: o encerramento na Home e na aba Palpites e o card "Resultado do Brasileirão".
 4. **Prova com três erros e fora:** jogar uma partida real errando de propósito (3º erro encerra e leva 75%).
 5. **Goleiro com alcance:** no ar desde 16/11 (as três funções dos pênaltis iguais à `main` no `npm run publicar:conferir` de 17/11; site da `main` `3d83c24`); o corte fica em segunda 23/11. **Segunda 23/11, depois da 0h:** a 1ª partida de pênaltis do dia tem `goleiroX` nas cobranças, e as de antes seguem iguais (`node scripts/balanco/simular-goleiro.mjs --antigas`).
@@ -79,6 +78,9 @@ Nada disso tem lembrete automático.
 
 ## Em andamento
 
+- **Dezembro, em paralelo (merge do TIMES-2027 primeiro):** TIMES-2027 (jogo com 24 times, escolhíveis e valendo no Palpite antes de 27/01/2027) e PALPITE-2027 (temporada 2027 separada da de 2026). Depois, a revisão de segurança dos dois antes de publicar.
+- **Estaduais (D08):** a lista semanal dos especiais, nas segundas de 04/01 a 01/03/2027 (Chat), e o Kauê cadastra no `#admin`; os Estaduais vão de 10/01 a 07/03.
+- **Janeiro:** conteúdo dos 4 times de 2027 (Casa, Prova, Seja sócio e lances), pelo pipeline.
 - **Perguntas até 800:** perguntas nascidas de páginas reais, pelo pipeline do Gemini com revisão (`docs/orquestracao.md`, seção 6).
 
 ## Próximo ciclo
