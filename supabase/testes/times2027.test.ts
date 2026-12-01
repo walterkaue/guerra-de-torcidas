@@ -269,3 +269,26 @@ describe('ranking da semana, 52 semanas e Galeria com os 24', () => {
     expect(rows).toEqual([{ time_id: 'juventude', serie: 'unica' }]);
   }, TEMPO);
 });
+
+describe('Prova: sorteio só entre clubes com pergunta ativa', () => {
+  it('prova_clubes_com_perguntas lista só quem tem pergunta ativa (sem gerais), e só o servidor chama', async () => {
+    const db = await bancoDeTeste();
+    const pergunta = (id: string, clube: string | null, status: string) =>
+      db.query(
+        `insert into public.perguntas (id, clube, degrau, tema, texto, certa, errada1, errada2, errada3, fonte, verificada_em, status)
+         values ($1, $2, 1, 'tema', 'Texto da pergunta de teste?', 'a', 'b', 'c', 'd', 'https://exemplo.org', '2026-12-01', $3)`,
+        [id, clube, status],
+      );
+    await pergunta('p-remo', 'remo', 'ativa');
+    await pergunta('p-bahia', 'bahia', 'aposentada');
+    await pergunta('p-juventude', 'juventude', 'rascunho');
+    await pergunta('p-geral', null, 'ativa');
+    const { rows } = await db.query<{ c: string }>('select c from public.prova_clubes_com_perguntas() c');
+    expect(rows.map((r) => r.c)).toEqual(['remo']);
+    const { rows: grants } = await db.query<{ anon: boolean; auth: boolean }>(
+      `select has_function_privilege('anon', 'public.prova_clubes_com_perguntas()', 'execute') as anon,
+              has_function_privilege('authenticated', 'public.prova_clubes_com_perguntas()', 'execute') as auth`,
+    );
+    expect(grants[0]).toEqual({ anon: false, auth: false });
+  }, TEMPO);
+});

@@ -271,12 +271,31 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- 6. Permissões explícitas (create or replace mantém as de antes; repetidas aqui para ficar claro)
+-- 6. Prova de Boleiro: o sorteio da escada só entre clubes com pergunta ativa
+-- ---------------------------------------------------------------------------
+-- Os 4 de 2027 são times do jogo, mas as perguntas deles chegam em janeiro. A função prova lê esta lista numa chamada
+-- só e sorteia os 4 clubes da escada entre eles (docs/jogos/conhecimento.md). Só o servidor chama.
+create or replace function public.prova_clubes_com_perguntas()
+returns setof text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select distinct p.clube from public.perguntas p
+  join public.times t on t.id = p.clube and t.oficial
+  where p.status = 'ativa';
+$$;
+
+-- ---------------------------------------------------------------------------
+-- 7. Permissões explícitas (create or replace mantém as de antes; repetidas aqui para ficar claro)
 -- ---------------------------------------------------------------------------
 revoke execute on function public.abrir_serie_unica(date, boolean), public.fechar_temporada(date, timestamptz),
   public.jogo_conferir_formato(), public.especial_conferir(text, text, text, text, text, text)
   from public, anon, authenticated;
 grant execute on function public.abrir_serie_unica(date, boolean), public.fechar_temporada(date, timestamptz)
   to service_role;
+revoke execute on function public.prova_clubes_com_perguntas() from public, anon, authenticated;
+grant execute on function public.prova_clubes_com_perguntas() to service_role;
 revoke execute on function public.galeria_trofeus(text) from public;
 grant execute on function public.galeria_trofeus(text) to anon, authenticated, service_role;
