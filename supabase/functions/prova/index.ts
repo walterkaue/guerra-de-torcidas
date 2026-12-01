@@ -21,6 +21,7 @@ import {
   escadaEmoji,
   escolherPergunta,
   fimDosPassos,
+  clubesSorteaveis,
   montarEscada,
   motivoSuspeitaProva,
   pontosDosPassos,
@@ -372,7 +373,20 @@ async function nova(sb: SupabaseClient, uid: string, corpo: Record<string, unkno
   } else {
     const { data: times, error } = await sb.from('times').select('id').eq('oficial', true);
     if (error) throw error;
-    const clubes = (times ?? []).map((t) => t.id as string);
+    const oficiais = (times ?? []).map((t) => t.id as string);
+    // Clube sem pergunta ativa (time novo, até o banco chegar) nunca é sorteado.
+    const contagens = await Promise.all(
+      oficiais.map(async (c) => {
+        const { count, error: eC } = await sb
+          .from('perguntas')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'ativa')
+          .eq('clube', c);
+        if (eC) throw eC;
+        return [c, count ?? 0] as const;
+      }),
+    );
+    const clubes = clubesSorteaveis(oficiais, new Set(contagens.filter(([, n]) => n > 0).map(([c]) => c)));
     const vagas = montarEscada(clubes, sorteio);
     const usadas = new Set<string>();
     const clubesNaEscada = new Set(vagas.filter((v) => v.origem !== GERAL).map((v) => v.origem));
