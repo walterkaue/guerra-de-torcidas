@@ -55,7 +55,7 @@ describe('título do jogo especial', () => {
 describe('time de fora', () => {
   const nomeDoTime = (id: string) => `Time ${id}`;
 
-  it('um dos 20 usa o nome do time; o de fora, só o nome vindo do servidor', () => {
+  it('um time do jogo usa o nome do time; o de fora, só o nome vindo do servidor', () => {
     const j = { mandante_id: 'flamengo', visitante_id: null, mandante_fora: null, visitante_fora: 'Estrela do Norte' };
     expect(ladoDoJogo(j, 'm', nomeDoTime)).toEqual({ id: 'flamengo', nome: 'Time flamengo', fora: false });
     expect(ladoDoJogo(j, 'v', nomeDoTime)).toEqual({ id: null, nome: 'Estrela do Norte', fora: true });
