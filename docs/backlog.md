@@ -99,7 +99,7 @@
 | D08 | ~~Palpite nos Estaduais~~ | C | **Decidido em 01/12:** rota 1, especiais cadastrados à mão no `#admin` (`jogos/crava.md`). Fica de ideia: D10 e D11. | P1 | P | Chat |
 | D10 | Juntar os especiais do mesmo fim de semana | C | Numa tela só; avaliar depois do 1º fim de semana dos Estaduais. | P2 | P | Chat |
 | D11 | Estaduais automáticos em 2028 | C | API paga com todos os jogos dos times do jogo, no lugar do cadastro à mão. | P3 | G | Chat |
-| D12 | Times de 2027 (24) e Palpite 2027 | C | **Dezembro:** PALPITE-2027 construído (o ano dentro do número da rodada, `jogos/crava.md`). Falta: TIMES-2027 (24 times); a revisão de segurança dos dois (REVISAO-2027); publicar a migração `20261201200000_palpite_2027.sql` e a função `sincronizar-jogos` antes de 27/01/2027; conferir em 20/01 se a API trouxe a 1ª rodada. Antes de 2029: `jogosDoCrava` lê todos os jogos de uma vez (limite de 1.000 linhas, ~380 por ano). | P0 | G | Claude |
+| D12 | Times de 2027 (24) e Palpite 2027 | C | **Dezembro:** PALPITE-2027 feito (o ano dentro do número da rodada, `jogos/crava.md`), publicado antes do merge. Falta: TIMES-2027 (24 times); conferir em 20/01/2027 se a API trouxe a 1ª rodada. Antes de 2029: `jogosDoCrava` lê todos os jogos de uma vez (limite de 1.000 linhas, ~380 por ano). | P0 | G | Claude |
 | D13 | Conteúdo dos 4 times de 2027: Casa, Prova, Seja sócio e lances | C | Janeiro, pelo pipeline do Gemini com revisão (`orquestracao.md`, seção 6). | P1 | M | Chat → Claude |
 | D14 | Regra da lista de times para 2028 | C | Decidir no fim de 2027. | P2 | P | Chat |
 
