@@ -1,8 +1,8 @@
 // Linhas de status dos cards da Home (docs/jogo.md, seção 9, "Home"). Puro: sem DOM nem relógio.
 
-import { ULTIMA_RODADA } from './crava';
+import { ordinalRodada, primeiraRodada, rodadaDoAno, anoDaRodada, ULTIMA_RODADA } from './crava';
 import { TEXTO_DO_LIMITE } from './regraLances';
-import { ehEspecial, faseDoJogo, horaDoJogo, nomeDaRodada, rodadaEmFoco, tituloDoJogo, type JogoBasico } from './cravaTela';
+import { anoDaTemporada, ehEspecial, faseDoJogo, horaDoJogo, nomeDaRodada, rodadaEmFoco, tituloDoJogo, type JogoBasico } from './cravaTela';
 
 /**
  * Lances unificados (docs/jogo.md, 14.7): quantas das 10 partidas valendo de hoje ainda dá para fazer.
@@ -49,17 +49,21 @@ export interface StatusCrava {
 }
 
 /**
- * O Brasileirão encerrou: a 38ª rodada (só jogos do Brasileirão) está toda confirmada ou anulada e a rodada em foco
- * não tem jogo aberto nem rolando (um jogo especial a caminho ou em campo segura o encerramento).
+ * O Brasileirão encerrou: a 38ª rodada do ano da temporada em foco (só jogos do Brasileirão) está toda confirmada ou
+ * anulada e a rodada em foco não tem jogo aberto nem rolando (um jogo especial a caminho ou em campo segura o
+ * encerramento). Quando a 1ª rodada do ano novo entra em foco, o encerramento do ano velho sai sozinho.
  */
 export function brasileiraoEncerrado(jogos: readonly JogoBasico[], agora: Date): boolean {
-  const ultima = jogos.filter((j) => j.rodada === ULTIMA_RODADA && !ehEspecial(j));
+  const foco = rodadaEmFoco(jogos, agora);
+  if (foco === null) return false;
+  const ano = anoDaTemporada(jogos, foco);
+  if (ano === null) return false;
+  const ultima = jogos.filter((j) => !ehEspecial(j) && anoDaRodada(j.rodada) === ano && rodadaDoAno(j.rodada) === ULTIMA_RODADA);
   const emJogo = (j: JogoBasico) => {
     const f = faseDoJogo(j, agora);
     return f === 'aberto' || f === 'rolando';
   };
   if (!ultima.length || ultima.some(emJogo)) return false;
-  const foco = rodadaEmFoco(jogos, agora);
   return !jogos.some((j) => j.rodada === foco && emJogo(j));
 }
 
@@ -69,10 +73,31 @@ export function proximoEspecial<J extends JogoBasico>(jogos: readonly J[], agora
   return abertos.sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio))[0] ?? null;
 }
 
-/** Linha de baixo do encerramento: "Próximo: Final da Copa do Brasil · sáb 24/10 · 16h" ou a volta em janeiro. */
+/**
+ * Linha de baixo do encerramento: "Próximo: Final da Copa do Brasil · sáb 24/10 · 16h", ou, com a 1ª rodada do ano
+ * novo já na tabela, "Próximo: 1ª rodada do Brasileirão · qua 27/01 · 19h" (vale o que começa mais cedo), ou a volta
+ * em janeiro.
+ */
 export function linhaDoProximoEspecial(jogos: readonly JogoBasico[], agora: Date): string {
-  const j = proximoEspecial(jogos, agora);
-  return j ? `Próximo: ${tituloDoJogo(j)} · ${horaDoJogo(j.inicio)}` : 'Sem jogo para palpitar agora. Volta em janeiro.';
+  const especial = proximoEspecial(jogos, agora);
+  const brasileirao = jogos
+    .filter((j) => !ehEspecial(j) && faseDoJogo(j, agora) === 'aberto')
+    .sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio))[0];
+  if (brasileirao && (!especial || Date.parse(brasileirao.inicio) < Date.parse(especial.inicio))) {
+    return `Próximo: ${ordinalRodada(brasileirao.rodada)} rodada do Brasileirão · ${horaDoJogo(brasileirao.inicio)}`;
+  }
+  return especial ? `Próximo: ${tituloDoJogo(especial)} · ${horaDoJogo(especial.inicio)}` : 'Sem jogo para palpitar agora. Volta em janeiro.';
+}
+
+/**
+ * Aviso do #admin: a partir de 20/01 do ano (0h de Brasília), sem a 1ª rodada do ano na tabela, a API ainda não a
+ * trouxe. Null antes de 20/01 ou com o jogo presente.
+ */
+export function avisoDaPrimeiraRodada(jogos: readonly JogoBasico[], ano: number, agora: Date): string | null {
+  if (agora.getTime() < Date.UTC(ano, 0, 20, 3)) return null;
+  const primeira = primeiraRodada(ano);
+  const tem = jogos.some((j) => !ehEspecial(j) && anoDaRodada(j.rodada) === ano && rodadaDoAno(j.rodada) === primeira);
+  return tem ? null : `A API ainda não trouxe a ${ordinalRodada(primeira)} rodada de ${ano}.`;
 }
 
 /**

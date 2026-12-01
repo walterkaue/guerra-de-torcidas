@@ -85,7 +85,7 @@ describe('regras de conteúdo', () => {
   it('id bate com o clube (a letra é o degrau de nascimento); alternativas diferentes e curtas', () => {
     expect(validarPergunta({ ...boa, id: 'vasco-f-01' }).join(' ')).toMatch(/não bate/);
     expect(validarPergunta({ ...boa, id: 'flamengo-c-01' })).toEqual([]);
-    expect(validarPergunta({ ...boa, clube: 'outro' }).join(' ')).toMatch(/não é um dos 20/);
+    expect(validarPergunta({ ...boa, clube: 'outro' }).join(' ')).toMatch(/não é um time do jogo/);
     expect(validarPergunta({ ...boa, errada1: 'libertadores' }).join(' ')).toMatch(/repetidas/);
     expect(validarPergunta({ ...boa, errada2: 'x'.repeat(41) }).join(' ')).toMatch(/máx/);
   });

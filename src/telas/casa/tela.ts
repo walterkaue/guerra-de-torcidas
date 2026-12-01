@@ -5,6 +5,7 @@
 import '../../estilos/casa.css';
 import { esc, irPara, type Rota } from '../../app';
 import { CASAS, SOCIOS } from '../../dados/casa/dados.gerado';
+import { temCasa } from '../../dados/casa/semCasa';
 import type { CasaDoClube, SocioDoClube } from '../../dados/casa/tipos';
 import { ID_OUTRO, TIMES, corDeTexto, timePorId, type Time } from '../../dados/times';
 import { faixaDoAparelho } from '../../estado';
@@ -53,11 +54,11 @@ export function telaCasa(root: HTMLElement, rota: Rota): () => void {
 
 function indice(root: HTMLElement): void {
   marcarEndereco('#casa');
-  const times = TIMES.filter((t) => t.id !== ID_OUTRO);
+  const times = TIMES.filter((t) => t.id !== ID_OUTRO && temCasa(t.id));
   root.innerHTML = `
     <main class="tela casa-indice">
       ${cabecalhoTela({ titulo: 'Casa dos clubes', voltar: true, pre: false })}
-      <p class="nota casa-intro">Estádio, troféus, recordes e cores de cada clube da Série A, em fatos com fonte.</p>
+      <p class="nota casa-intro">Estádio, troféus, recordes e cores de cada clube, em fatos com fonte.</p>
       <div class="grade-times">
         ${times
           .map((t) => {

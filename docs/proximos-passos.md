@@ -36,8 +36,13 @@ Nada disso tem lembrete automático.
    - **Até 04/12:** o Kauê cadastra no `#admin` a final da Copa do Brasil (domingo 06/12, Grêmio x Palmeiras). Depois da 38ª, no celular: o encerramento na Home e na aba Palpites e o card "Resultado do Brasileirão".
 4. **Prova com três erros e fora:** jogar uma partida real errando de propósito (3º erro encerra e leva 75%).
 5. **Goleiro com alcance:** no ar desde 16/11 (as três funções dos pênaltis iguais à `main` no `npm run publicar:conferir` de 17/11; site da `main` `3d83c24`); o corte fica em segunda 23/11. **Segunda 23/11, depois da 0h:** a 1ª partida de pênaltis do dia tem `goleiroX` nas cobranças, e as de antes seguem iguais (`node scripts/balanco/simular-goleiro.mjs --antigas`).
+6. **Publicar Times e Palpite 2027 (REVISAO-2027): de quinta 03/12 em diante, com os placares da 38ª confirmados.** Nesta ordem: as 3 migrações de 01/12, na ordem do nome (`times_2027`, `apelidos_times_2027`, `palpite_2027`); as funções `jogos-especiais` e `prova`; o merge do #217; o merge do #218; por último a função `sincronizar-jogos` (sem JWT, como hoje); `npm run publicar:conferir`. No `#admin`, tocar em "Sincronizar agora" e ver: nenhum "Time sem par"; a linha "Somam no ranking da semana os jogos especiais e as rodadas do Brasileirão a partir da 32ª de 2026"; e, quando a API trouxer a tabela, a "1ª rodada de 2027" com os 10 jogos. Enquanto a API não tiver 2027, a sincronização mostra "API 2027 respondeu…": é esperado.
+   - **Quarta 20/01/2027:** se a seção da sincronização mostrar "A API ainda não trouxe a 1ª rodada de 2027", avisar o Chat (a 1ª rodada é em 27/01).
+   - **No celular, a partir de 20/01:** a 1ª rodada em foco na Home e na aba Palpites; o ‹ › volta até a 32ª de 2026, com o ranking do Brasileirão de 2026.
+   - **Na virada para 2028:** trocar `ano_brasileirao` para 2028 em `config_crava` (Table Editor do Supabase).
 
 ## No celular (o Kauê, junto com os testes dos amigos)
+- **TIMES-2027, depois de publicar:** a escolha do time com 24 times em 360 e 390 de largura (sem rolagem para o lado); escolher um dos 4 novos: a Home sem o bloco das divisões, rival pelo ranking, Casa sem o clube, Prova jogando normal; no `#admin`, um especial com um dos 4. Na 1ª sincronização de 2027, o "Time sem par" do `#admin` vazio (os nomes da football-data.org dos 4 não foram confirmados: a API pede chave). **Segunda 01/02/2027, depois das 12h01:** `select mes, serie, count(*) from public.temporada_serie where mes = '2027-02-01' group by 1, 2;` dá A 10 e B 14.
 
 - **Lances (tela única):** abrir uma ficha e apertar o voltar do Android (fecha a ficha, não sai da tela); jogar uma falta (3 tentativas) e uma disputa de pênaltis ("rumo ao bronze" no resultado); mandar o desafio de pênaltis para outra conta e aceitar (joga a mesma disputa); "Seus 3 melhores de hoje" e o Lance do Dia na Home; "Mandar esse lance" na ficha.
 - **Resultado:** "3 gols · +21" nos pênaltis e a barra de baixo opaca; com a fonte do sistema grande, "Termos e privacidade" tocável no fim da Home.
@@ -68,7 +73,7 @@ Nada disso tem lembrete automático.
 - **Apoio ligado só com o Pix (30/11), depois de publicar:** no celular em 390×844, marcar 18+ na triagem, abrir "Apoie o jogo" no rodapé da Home, confirmar "Sou maior de 18 ou responsável" e ver a chave com a linha do nome do Kauê logo abaixo; tocar em Copiar e colar no app do banco para conferir a chave. O apoio mensal entra quando a conta do APOIA.se existir (`linkApoioMensal`); CPF ou CNPJ na chave segue com o contador e o advogado (A02).
 - **Robôs do Gemini:** ficam os 5 crons, sem cobrança (decidido em 07/11). Ajuste de cron só se os 429 crescerem: de 06 a 09/11 a auditoria teve 33 erros 429 e 5 erros 503 (a geração, 3 erros 503); as falhas por dia caíram de 28 (06/11) para 1 (09/11).
 - **Advogado:** pontos 4 (triagem autodeclarada × art. 9º do ECA Digital) e 5 (DPO × alto risco) dos Termos, a frase do código do torcedor, a da cidade, a do boneco em campo, a da contagem de uso, com a da origem por rede, já no texto desde 29/11, e a do registro de erros, no texto desde 29/11 (2ª) (`docs/termos-x-jogo.md`) e o sobrenome de jogador no apelido (regra de 10/11). O parecer de 02/11 veio sem OAB.
-- **Zerar da pré-temporada:** quarta 02/12/2026, antes das 20h (o balanço roda antes). Depois, no celular: a Home, o resultado e as telas sem o selo "Pré-temporada", e o card (Telão, Só o placar e Pôster) sem o aviso no rodapé.
+- **Zerar da pré-temporada:** quarta 02/12/2026, antes das 20h (o balanço roda antes). **Depois do zerar, no `#admin` só a 38ª:** confirmar, corrigir ou anular jogo das rodadas 32 a 37 devolve os pontos da rodada inteira para a semana que já vale (backlog D15). Depois, no celular: a Home, o resultado e as telas sem o selo "Pré-temporada", e o card (Telão, Só o placar e Pôster) sem o aviso no rodapé.
 - **Perguntas:** importar as 2 de `dados/perguntas/lote-02.csv` e dizer se tema de guerra entra na lista de proibidos (`dados/perguntas/piloto-lote-02.md`).
 - **`#admin`:** apagar o apelido já gravado que bate com a lista de jogadores famosos (1 em 06/11). Depois da migração do sobrenome (10/11), a lista do `#admin` só mostra o que ainda é barrado (só o nome do jogador ou o nome completo).
 - **Funil do desafio:** decidir as propostas que sobraram de `docs/propostas/funil-do-desafio.md` (o C01 conta o funil e o C06 já encurtou o caminho).
@@ -78,7 +83,7 @@ Nada disso tem lembrete automático.
 
 ## Em andamento
 
-- **Dezembro, em paralelo (merge do TIMES-2027 primeiro):** TIMES-2027 (jogo com 24 times, escolhíveis e valendo no Palpite antes de 27/01/2027) e PALPITE-2027 (temporada 2027 separada da de 2026). Depois, a revisão de segurança dos dois antes de publicar.
+- **Dezembro:** TIMES-2027 (24 times, os 4 novos na Série B em 01/02/2027) e PALPITE-2027 (temporada 2027 separada da de 2026) prontos e revisados (REVISAO-2027, 01/12). Falta publicar, na ordem do item 6 de "Conferir".
 - **Estaduais (D08):** a lista semanal dos especiais, nas segundas de 04/01 a 01/03/2027 (Chat), e o Kauê cadastra no `#admin`; os Estaduais vão de 10/01 a 07/03.
 - **Janeiro:** conteúdo dos 4 times de 2027 (Casa, Prova, Seja sócio e lances), pelo pipeline.
 - **Perguntas até 800:** perguntas nascidas de páginas reais, pelo pipeline do Gemini com revisão (`docs/orquestracao.md`, seção 6).

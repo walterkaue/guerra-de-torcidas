@@ -46,8 +46,9 @@ Minigames de futebol de 30 segundos em que **cada ponto que você faz vai para o
 
 ## 4. Torcidas (times)
 
-### Times oficiais
-- Os 20 clubes da Série A 2026, mais "Outro time".
+### Times do jogo
+- **24 times:** os 20 clubes da Série A 2026 e os 4 que subiram para a Série A 2027 (Novorizontino, Juventude, Vila Nova e Fortaleza), mais "Outro time". **Quem entra não sai:** um time que cai na Série A de verdade segue no jogo. A lista de 2028 se decide no fim de 2027.
+- Os 4 de 2027 valem em tudo desde a publicação (escolha, ranking da semana, Palpite) e entram nas divisões das torcidas em 01/02/2027, na Série B (`jogos/rankings.md`). Casa do [time] e perguntas da Prova deles chegam em janeiro; até lá, a Casa não lista o clube e a Prova sorteia só entre clubes com perguntas.
 - **Só nome, cores e artigo (o/a).** Nada de escudo, uniforme oficial, mascote, hino ou foto de jogador. O artigo serve para o narrador acertar "do"/"da", "pro"/"pra".
 - **Camiseta lisa:** batedores em camiseta lisa nas 2 cores do time, sem escudo, listras, patrocínio ou desenho que imite a camisa. **Uniforme 1** (cor 1) e **uniforme 2** (cores invertidas), sorteado a cada partida; se os dois times ficarem parecidos, o adversário troca.
 - **Goleiros:** camiseta lisa num tom forte (amarelo, verde-limão, ciano, rosa ou lilás), que contraste com os dois times e com o outro goleiro.
@@ -81,6 +82,10 @@ Minigames de futebol de 30 segundos em que **cada ponto que você faz vai para o
 | São Paulo | o | Palmeiras | preto |
 | Vasco | o | Flamengo | — |
 | Vitória | o | Bahia | — |
+| Novorizontino | o | sem clássico | — |
+| Juventude | o | sem clássico | — |
+| Vila Nova | o | sem clássico | — |
+| Fortaleza | o | sem clássico | branco |
 
 O rival não precisa ser recíproco: o Botafogo provoca o Flamengo, e o Flamengo provoca o Fluminense. Os dados ficam em `src/dados/times.ts`.
 
@@ -89,7 +94,7 @@ Os pontos somam também para a cidade e o estado do jogador, escolhidos depois d
 
 ### Apelido
 - Opcional, até 20 caracteres, só para quem marcou 16 ou mais na triagem, e fica no Perfil, fora da entrada do jogo. Quem tem menos de 16 joga sem apelido: o card e o desafio saem como "Torcedor do [time]". Passa por um filtro de palavras no servidor antes de ser gravado, e o servidor recusa apelido de quem tem menos de 16.
-- **Jogador famoso no apelido** (lista de Seleção, elencos da Série A e ídolos dos 20 clubes em `palavras_bloqueadas`): o apelido não pode ser **só** o nome de um jogador ("Neymar", "Ceni", "Gabigol"; número, sinal, letra repetida, letra solta, artigo e "Jr" não contam como outro nome, então "Ceni 01", "@neymar", "Neymarr", "O Ceni", "Neymar Júnior" e "CeniJr" também não passam, nem número ou sinal no lugar de uma letra: "C3ni", "Pe1é", "Cen!") nem trazer o **nome completo** de um ("Rogério Ceni", "Gabriel Barbosa", "Mané Garrincha", mesmo com número ou letra solta no meio: "Rogério M. Ceni"), porque "boneco + número + nome do jogador" imitaria uma pessoa real. **Sobrenome ou apelido de jogador junto com outro nome passa** ("Kauê Ceni", "Zé Gabigol"): é a homenagem que o torcedor faz, e o Kauê aceitou o risco em 10/11 (levar ao advogado no A02). Nome comum sozinho passa. O `#admin` apaga apelido já gravado.
+- **Jogador famoso no apelido** (lista de Seleção, elencos da Série A e ídolos dos times do jogo em `palavras_bloqueadas`): o apelido não pode ser **só** o nome de um jogador ("Neymar", "Ceni", "Gabigol"; número, sinal, letra repetida, letra solta, artigo e "Jr" não contam como outro nome, então "Ceni 01", "@neymar", "Neymarr", "O Ceni", "Neymar Júnior" e "CeniJr" também não passam, nem número ou sinal no lugar de uma letra: "C3ni", "Pe1é", "Cen!") nem trazer o **nome completo** de um ("Rogério Ceni", "Gabriel Barbosa", "Mané Garrincha", mesmo com número ou letra solta no meio: "Rogério M. Ceni"), porque "boneco + número + nome do jogador" imitaria uma pessoa real. **Sobrenome ou apelido de jogador junto com outro nome passa** ("Kauê Ceni", "Zé Gabigol"): é a homenagem que o torcedor faz, e o Kauê aceitou o risco em 10/11 (levar ao advogado no A02). Nome comum sozinho passa. O `#admin` apaga apelido já gravado.
 - O card só mostra o apelido **depois que o servidor o aceitou** (`apelidoConferido`, `src/jogo/apelidoConferido.ts`). Até lá, e sem internet, sai "Torcedor do [time]".
 - **Nenhum ranking público mostra apelido.** Ele aparece só no card que o próprio jogador compartilha e no desafio que ele manda. Ranking individual só depois da moderação da fase 2.
 
@@ -196,11 +201,11 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
 
 ## 11. Casa do [time]
 
-- Uma página por clube da Série A 2026 (`#casa/<id>`): estádio, sala de troféus, livro de recordes, cores e manto. Só fatos com fonte, revisados por uma segunda sessão.
+- Uma página por time do jogo (`#casa/<id>`; os 4 de 2027 em janeiro): estádio, sala de troféus, livro de recordes, cores e manto. Só fatos com fonte, revisados por uma segunda sessão.
 - **Vitrine, não minigame:** não dá pontos, XP nem selo. Entra pela Home, pela Tabela (tocar numa torcida) e pelo fim do Time do Dia (depois que o dia termina).
 - Competições pelo nome real da entidade, **sem patrocinador**. Títulos: na Casa vale o lado da torcida (com nota neutra do que a entidade reconhece); fora da Casa, a lista oficial.
 - Estático, fora do bundle inicial, sem servidor (exceto a contagem de cliques do "Seja sócio").
-- **"Seja sócio":** link direto para o programa oficial de sócio torcedor, igual para os 20 clubes, só texto, com aviso de saída e `utm_source=guerradetorcidas`; cliques contados por clube e dia, sem dado pessoal; sem afiliado ou comissão; se a página promover aposta, o clube fica sem o bloco. **Só 18+.**
+- **"Seja sócio":** link direto para o programa oficial de sócio torcedor, igual para todos os clubes com Casa, só texto, com aviso de saída e `utm_source=guerradetorcidas`; cliques contados por clube e dia, sem dado pessoal; sem afiliado ou comissão; se a página promover aposta, o clube fica sem o bloco. **Só 18+.**
 - Detalhe: `docs/casa.md`.
 
 ## 12. Fase 2: comunidade

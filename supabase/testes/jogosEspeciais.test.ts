@@ -149,11 +149,19 @@ describe('formato', () => {
     expect(await motivo(db.query('insert into public.rodadas (numero, especial) values (20, true)'))).toMatch(/rodadas_numero_check/);
   });
 
+  it('os 4 de 2027 são time do jogo: entram pela lista e não como time de fora', async () => {
+    const j = await criar({ m: { id: 'vila-nova' }, v: { id: 'novorizontino' }, inicio: daquiA(50) });
+    expect(j).toBeTruthy();
+    expect(await motivo(criar({ v: { fora: 'Vila Nova' } }))).toBe('fora_e_time_do_jogo');
+    expect(await motivo(criar({ v: { fora: 'Fortaleza' } }))).toBe('fora_e_time_do_jogo');
+    expect(await motivo(criar({ m: { id: 'juventude' }, v: { fora: 'Caxias' }, inicio: daquiA(60) }))).toBe('passou');
+  });
+
   it('recusa o que não é jogo especial de verdade', async () => {
-    expect(await motivo(criar({ m: { fora: 'Toluca' }, v: { fora: 'PSG' } }))).toBe('sem_time_dos_20');
+    expect(await motivo(criar({ m: { fora: 'Toluca' }, v: { fora: 'PSG' } }))).toBe('sem_time_do_jogo');
     expect(await motivo(criar({ m: { id: 'outro' } }))).toBe('time_invalido');
     expect(await motivo(criar({ m: { id: 'gremio' }, v: { id: 'gremio' } }))).toBe('mesmo_time');
-    expect(await motivo(criar({ v: { fora: 'São  Paulo' } }))).toBe('fora_e_dos_20');
+    expect(await motivo(criar({ v: { fora: 'São  Paulo' } }))).toBe('fora_e_time_do_jogo');
     expect(await motivo(criar({ v: { fora: 'x'.repeat(31) } }))).toBe('nome_longo');
     expect(await motivo(criar({ competicao: 'y'.repeat(41) }))).toBe('titulo_longo');
     expect(await motivo(criar({ competicao: '   ' }))).toBe('sem_titulo');
@@ -248,7 +256,7 @@ describe('formato', () => {
     expect(await motivo(criar({ v: { fora: "Newell's Old Boys" } }))).toBe('passou');
     expect(await motivo(criar({ v: { fora: 'Fenerbahçe' }, fase: 'Semifinal · volta' }))).toBe('passou');
     // "São Paulo" com o til solto também é um dos 20 escrito à mão.
-    expect(await motivo(criar({ v: { fora: 'Sa\u0303o Paulo' } }))).toBe('fora_e_dos_20');
+    expect(await motivo(criar({ v: { fora: 'Sa\u0303o Paulo' } }))).toBe('fora_e_time_do_jogo');
   });
 
   it('a trava do banco confere o texto também de quem grava direto na tabela', async () => {
@@ -312,7 +320,7 @@ describe('formato', () => {
     ).toBe('especial_um_jogo');
     expect(
       await motivo(db.query(`insert into public.jogos (rodada, mandante_id, mandante_fora, visitante_id, inicio) values (38, null, 'Toluca', 'remo', now())`)),
-    ).toBe('brasileirao_so_com_os_20');
+    ).toBe('brasileirao_so_com_times_do_jogo');
     // A trava vale também fora do especial_criar.
     await db.query('insert into public.rodadas (numero, especial) values (1999, true)');
     expect(
@@ -516,7 +524,7 @@ describe('palpite, pontos e rankings', () => {
     expect(await crava()).toBe(20);
     await valendoDesde(38);
     expect(await crava()).toBe(20);
-    await valendoDesde(99); // ensaio ligado: nada soma, nem o especial
+    await valendoDesde(9999); // ensaio ligado: nada soma, nem o especial
     expect(await crava()).toBeNull();
     await valendoDesde(32);
     await servidor('select public.recalcular_ranking($1)', [semana]);

@@ -165,7 +165,7 @@ const ehWikipedia = (dominio) => dominio === 'wikipedia.org' || dominio.endsWith
 export function validarPergunta(p) {
   const erros = [];
   const clubeOk = p.clube === 'geral' || CLUBES.includes(p.clube);
-  if (!clubeOk) erros.push(`clube "${p.clube}" não é um dos 20 nem "geral"`);
+  if (!clubeOk) erros.push(`clube "${p.clube}" não é um time do jogo nem "geral"`);
   if (!(p.degrau in DEGRAUS)) erros.push(`degrau "${p.degrau}" (use facil, media, dificil ou craque)`);
   if (!/^[a-z0-9-]+-[fmdc]-\d{2,3}$/.test(p.id)) erros.push(`id "${p.id}" fora do formato clube-f-01`);
   else if (clubeOk && !p.id.startsWith(`${p.clube}-`)) {

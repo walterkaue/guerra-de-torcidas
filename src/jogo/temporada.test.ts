@@ -185,7 +185,7 @@ describe('selo e explicação', () => {
     expect(textoDoSelo(t({ fechada_em: 'x', campeao_estreia_id: 'cha' }), 'unica', cha).trofeu).toBe('Campeão da estreia: a Chapecoense.');
   });
   it('explica', () => {
-    expect(textoExplica('unica')).toContain('entre os 20: 25, 20, 17, 15, 14');
+    expect(textoExplica('unica')).toContain('na série única: 25, 20, 17, 15, 14');
     expect(textoExplica('ab')).toContain('na série: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1');
   });
 });
