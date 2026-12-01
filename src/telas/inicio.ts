@@ -57,7 +57,8 @@ import { depoisDoConvite } from './primeiraTela';
 import * as realCidade from '../servidor/rankingCidades';
 import { acimaNaUltimaVisita, guardarCidadeVista, linhaDaCidadeNaHome, type CidadeVista, type MinhaCidade } from '../jogo/rankingCidades';
 import { fraseDaCidade } from '../narrador/cidade';
-import { seloPre, faixa, numero as numeroBloco, posicaoHtml } from './blocos';
+import { seloPre, preencherSelosPre, faixa, numero as numeroBloco, posicaoHtml } from './blocos';
+import { lerTemporadas } from '../servidor/temporadas';
 import { arteEscada, arteGrade, htmlDaCasa, htmlDoLanceDoDia, htmlDosCards } from './cardsJogos';
 import { registrarAviso } from './avisosDoAparelho';
 import { pintarAvatar } from './bonecoDoAparelho';
@@ -316,6 +317,13 @@ export function telaInicio(root: HTMLElement, _rota: Rota): () => void {
   });
   ligarBotaoApoio(root);
   ligarBarraNavegacao(root);
+  // Selo da pré-temporada: a leitura das temporadas (a mesma do bloco das divisões) decide se ele aparece.
+  void naHome()
+    .then(lerTemporadas)
+    .then(() => {
+      if (!saiu) preencherSelosPre(root);
+    })
+    .catch(() => {});
 
   // Sininho: a caixa de avisos do jogo (jogo/avisosCaixa.ts), para todo mundo. O número é o de avisos novos; a folha
   // (telas/centralAvisos.ts) baixa só no toque.

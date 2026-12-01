@@ -184,7 +184,7 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
 - **Ranking ao vivo:** quem fecha partida anota a semana numa fila; uma rotina por minuto refaz o ranking com a mesma conta e avisa as telas (`jogos/rankings.md`).
 - **Contas paradas:** conta anônima sem jogar por 6 meses é apagada pela rotina mensal, guardando os pontos da semana em `pontos_apagados`.
 - **Supabase acordado:** `.github/workflows/manter-supabase.yml` lê 1 linha do ranking a cada 2 dias, para o plano Free não pausar. O GitHub desliga agendamento sem commit por 60 dias; se acontecer, reativar.
-- **Zerar pré-temporada:** `npm run zerar-pre-temporada` apaga partidas, desafios e ranking (mantém times e torcedores; recordes zeram junto; medalhas ficam). Lembra de rodar o balanço antes e só apaga depois de digitar ZERAR.
+- **Zerar pré-temporada:** `npm run zerar-pre-temporada` apaga partidas, desafios e ranking (mantém times e torcedores; recordes zeram junto; medalhas ficam). Lembra de rodar o balanço antes e só apaga depois de digitar ZERAR. Também pode rodar `scripts/zerar-pre-temporada.sql` pelo conector do Supabase, com o ok do Kauê e o retrato salvo antes.
 - **Sessão de usuário apagado:** se o login salvo não existir mais no servidor, o aparelho que tinha torcedor esquece time, apelido e faixa e volta à escolha do time, com aviso.
 - **Contas e aparelhos:** uma carreira em vários aparelhos pelo código do torcedor, sem login (`jogos/contas.md`).
 - **Cidades:** municípios do IBGE num arquivo estático, carregado só na tela de escolha.

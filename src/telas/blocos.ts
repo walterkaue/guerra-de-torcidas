@@ -5,14 +5,31 @@
 import { esc } from '../app';
 import { NOME_DA_MEDALHA, type Trilha } from '../jogo/lancesTextos';
 import { AVISO_PRE_TEMPORADA } from '../jogo/posicao';
+import { emPreTemporada, preTemporadaConhecida } from '../jogo/preTemporada';
 import { icone, type NomeIcone } from './icones';
 
-/** Selo único da pré-temporada: o toque abre a explicação (details, sem JS). */
-export function seloPre(): string {
-  return `<details class="selo-pre">
+const htmlDoSelo = (): string => `<details class="selo-pre">
       <summary aria-label="Pré-temporada: o que é">${icone('info')} <span class="sp-cheio">Pré-temporada</span><span class="sp-curto">Pré</span></summary>
       <p role="note">${esc(AVISO_PRE_TEMPORADA)}</p>
     </details>`;
+
+/**
+ * Selo único da pré-temporada (o toque abre a explicação, details sem JS). Segue o banco (jogo/preTemporada.ts): fora
+ * da pré-temporada, nada; enquanto o banco não respondeu, uma vaga vazia que `preencherSelosPre` troca depois.
+ */
+export function seloPre(): string {
+  if (!preTemporadaConhecida()) return '<span data-selo-pre hidden></span>';
+  return emPreTemporada() ? htmlDoSelo() : '';
+}
+
+/**
+ * Quando o banco responde: em pré-temporada, as vagas da tela aberta viram selo; fora dela, vagas e selos somem (a
+ * tela desenhada antes do zerar não fica mentindo).
+ */
+export function preencherSelosPre(raiz: ParentNode = document): void {
+  if (!preTemporadaConhecida()) return;
+  if (emPreTemporada()) raiz.querySelectorAll('[data-selo-pre]').forEach((vaga) => (vaga.outerHTML = htmlDoSelo()));
+  else raiz.querySelectorAll('[data-selo-pre], .selo-pre').forEach((el) => el.remove());
 }
 
 /** Cabeçalho padrão: voltar (opcional), título em Anton, selo da pré-temporada e um extra à direita. */
