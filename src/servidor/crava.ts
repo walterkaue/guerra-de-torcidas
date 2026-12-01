@@ -2,6 +2,7 @@
 // gravar antes do início, pela hora do servidor), os próprios pontos e as leituras agregadas.
 
 import type { Placar } from '../jogo/crava';
+import { posicaoDoBrasileirao } from '../jogo/cravaTela';
 import type { Resultado } from '../jogo/tabela';
 import { comTempoLimite, ErroServidor, garantirSessao, supabase } from './api';
 
@@ -142,28 +143,45 @@ export async function comoCravaram(rodada: number): Promise<ComoCravaram[]> {
   return (data ?? []) as ComoCravaram[];
 }
 
-/** Ranking das torcidas no palpite: da rodada, ou do Brasileirão inteiro (rodada null). */
-export async function rankingCrava(rodada: number | null): Promise<LinhaRankingCrava[]> {
+/**
+ * Chama a função do banco com `p_ano` quando é o Brasileirão (rodada null) e o ano é conhecido; sem rodada e sem ano,
+ * ou com rodada, só `p_rodada`. O site entra no ar antes da migração: banco antigo responde PGRST202 (função não
+ * encontrada com esses parâmetros) e a chamada se repete sem `p_ano`.
+ */
+async function rpcDoCrava(nome: string, rodada: number | null, ano: number | undefined) {
   const sb = await supabase();
-  const { data, error } = await comTempoLimite(sb.rpc('ranking_crava', { p_rodada: rodada }));
+  if (rodada === null && ano !== undefined) {
+    const r = await comTempoLimite(sb.rpc(nome, { p_rodada: null, p_ano: ano }));
+    if (r.error?.code !== 'PGRST202') return r;
+  }
+  return comTempoLimite(sb.rpc(nome, { p_rodada: rodada }));
+}
+
+/** Ranking das torcidas no palpite: da rodada, ou do Brasileirão do ano (rodada null). */
+export async function rankingCrava(rodada: number | null, ano?: number): Promise<LinhaRankingCrava[]> {
+  const { data, error } = await rpcDoCrava('ranking_crava', rodada, ano);
   if (error) falhou(error);
   return ((data ?? []) as LinhaRankingCrava[]).map((l) => ({ ...l, media30: Number(l.media30) }));
 }
 
-export async function minhaPosicaoCrava(rodada: number | null): Promise<MinhaPosicao | null> {
+/** Minha posição na rodada, ou no Brasileirão do ano (rodada null; com 0 ponto, sem posição). */
+export async function minhaPosicaoCrava(rodada: number | null, ano?: number): Promise<MinhaPosicao | null> {
   await garantirSessao();
-  const sb = await supabase();
-  const { data, error } = await comTempoLimite(sb.rpc('minha_posicao_crava', { p_rodada: rodada }));
+  const { data, error } = await rpcDoCrava('minha_posicao_crava', rodada, ano);
   if (error) falhou(error);
-  return ((data ?? []) as MinhaPosicao[])[0] ?? null;
+  const pos = ((data ?? []) as MinhaPosicao[])[0] ?? null;
+  // O banco antigo ainda devolve posição para quem tem 0 ponto no Brasileirão.
+  return rodada === null ? posicaoDoBrasileirao(pos) : pos;
 }
 
-/** Resultados da temporada inteira (placar da API), para a tabela e os indicadores dos cartões. */
-export async function resultadosDaTemporada(): Promise<Resultado[]> {
+/** Resultados da temporada do ano (placar da API), para a tabela e os indicadores dos cartões. */
+export async function resultadosDaTemporada(ano?: number): Promise<Resultado[]> {
   const sb = await supabase();
-  const { data, error } = await comTempoLimite(
-    sb.from('resultados_temporada').select('rodada, mandante_id, visitante_id, inicio, gols_mandante, gols_visitante').order('inicio'),
-  );
-  if (error) falhou(error);
-  return (data ?? []) as Resultado[];
+  const consulta = () =>
+    sb.from('resultados_temporada').select('rodada, mandante_id, visitante_id, inicio, gols_mandante, gols_visitante').order('inicio');
+  let r = await comTempoLimite(ano === undefined ? consulta() : consulta().eq('ano', ano));
+  // Banco antigo: a coluna `ano` não existe (42703) e todas as linhas são de 2026; repete sem o filtro.
+  if (r.error?.code === '42703') r = await comTempoLimite(consulta());
+  if (r.error) falhou(r.error);
+  return (r.data ?? []) as Resultado[];
 }

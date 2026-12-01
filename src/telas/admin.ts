@@ -7,8 +7,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { esc } from '../app';
 import { TIMES, timePorId } from '../dados/times';
-import { ordinalRodada } from '../jogo/crava';
+import { anoDaRodada, ENSAIO, ordinalRodada } from '../jogo/crava';
 import { horaDoJogo, rodadaEmFoco } from '../jogo/cravaTela';
+import { avisoDaPrimeiraRodada } from '../jogo/statusJogos';
 import type { Jogo } from '../servidor/crava';
 import { opcoesComCaptcha, tokenCaptcha } from '../servidor/captcha';
 import '../estilos/admin.css';
@@ -220,7 +221,7 @@ export function telaAdmin(root: HTMLElement): () => void {
   }
 
   async function carregar(): Promise<void> {
-    const [j, s, c, f, cob] = await Promise.all([
+    const [j, s, c, f, cob, a] = await Promise.all([
       sb
         .from('jogos')
         .select('id, rodada, mandante_id, visitante_id, mandante_fora, visitante_fora, competicao, fase, inicio, status_api, gols_api_mandante, gols_api_visitante, gols_mandante, gols_visitante, confirmado_em, corrigido_em, anulado')
@@ -229,12 +230,16 @@ export function telaAdmin(root: HTMLElement): () => void {
       sb.from('config_crava').select('valor').eq('chave', 'valendo_desde_rodada').maybeSingle(),
       sb.from('feedbacks').select('id, tipo, texto, tela, aparelho, lido, criado_em').order('criado_em', { ascending: false }).limit(50),
       sb.rpc('cobertura_perguntas'),
+      // No banco antigo a chave não existe: sem linha, sem aviso.
+      sb.from('config_crava').select('valor').eq('chave', 'ano_brasileirao').maybeSingle(),
     ]);
     if (saiu) return;
     jogos = (j.data ?? []) as Jogo[];
     const doBrasileirao = jogos.filter((x) => x.competicao === null);
     if (rodada === null || !doBrasileirao.some((x) => x.rodada === rodada)) rodada = rodadaEmFoco(doBrasileirao, new Date());
 
+    const anoConfig = a.data ? Number(a.data.valor) : null;
+    const aviso = anoConfig ? avisoDaPrimeiraRodada(doBrasileirao, anoConfig, new Date()) : null;
     const ultima = ((s.data ?? []) as Sincronizacao[])[0];
     const elSinc = root.querySelector<HTMLElement>('[data-sinc]')!;
     elSinc.innerHTML = !ultima
@@ -243,11 +248,12 @@ export function telaAdmin(root: HTMLElement): () => void {
         <p class="nota">Última sincronização: ${new Date(ultima.quando).toLocaleString('pt-BR')} (${esc(ultima.origem)}) ·
           ${ultima.ok ? `${ultima.jogos} jogos` : `falhou${ultima.mensagem ? `: ${esc(ultima.mensagem)}` : ''}`}</p>
         ${ultima.sem_par.length ? `<p class="admin-alerta"><strong>Time sem par na API:</strong> ${ultima.sem_par.map(esc).join(', ')}. Os jogos desses times não entraram. Peça o ajuste em src/jogo/footballData.ts.</p>` : ''}`;
-    const valendo = c.data ? Number(c.data.valor) : 99;
+    if (aviso) elSinc.insertAdjacentHTML('beforeend', `<p class="admin-alerta">${esc(aviso)}</p>`);
+    const valendo = c.data ? Number(c.data.valor) : ENSAIO;
     root.querySelector('[data-ensaio]')!.textContent =
-      valendo >= 99
-        ? 'Modo ensaio ligado: nenhuma rodada soma no ranking da semana (config_crava.valendo_desde_rodada = 99).'
-        : `Somam no ranking da semana as rodadas a partir da ${ordinalRodada(valendo)}.`;
+      valendo >= ENSAIO
+        ? `Modo ensaio ligado: nenhuma rodada soma no ranking da semana (config_crava.valendo_desde_rodada = ${ENSAIO}).`
+        : `Somam no ranking da semana os jogos especiais e as rodadas do Brasileirão a partir da ${ordinalRodada(valendo)} de ${anoDaRodada(valendo) ?? ''}.`;
     desenharFeedbacks((f.data ?? []) as Feedback[], !!f.error);
     desenharCobertura((cob.data ?? []) as Cobertura[], !!cob.error);
     desenhar();
@@ -378,7 +384,7 @@ export function telaAdmin(root: HTMLElement): () => void {
     const elRodada = root.querySelector<HTMLElement>('[data-rodada]');
     const elJogos = root.querySelector<HTMLElement>('[data-jogos]');
     if (!elRodada || !elJogos) return;
-    elRodada.textContent = rodada === null ? 'Sem jogos' : `${ordinalRodada(rodada)} rodada`;
+    elRodada.textContent = rodada === null ? 'Sem jogos' : `${ordinalRodada(rodada)} rodada de ${anoDaRodada(rodada)}`;
     const agora = Date.now();
     elJogos.innerHTML =
       jogos
