@@ -106,7 +106,8 @@ describe('novembro em série única', () => {
 
   beforeAll(async () => {
     db = await bancoDeTeste();
-    todos = await times(db);
+    // Os 20 da série de novembro (os 4 de 2027 são times do jogo, mas só entram nas divisões em fevereiro).
+    todos = Object.keys(await series(db, NOVEMBRO)).sort();
   }, TEMPO);
 
   it('a migração abre novembro com os 20 times, como teste da pré-temporada', async () => {
@@ -323,7 +324,7 @@ describe('caminho de verdade', () => {
       `select semana::text, count(*)::integer as n, count(confirmada_em)::integer as travadas
        from public.fechamento_semana group by 1 order by 1`,
     );
-    expect(linhas).toEqual(SEMANAS_NOVEMBRO.map((semana) => ({ semana, n: 20, travadas: 20 })));
+    expect(linhas).toEqual(SEMANAS_NOVEMBRO.map((semana) => ({ semana, n: 24, travadas: 24 })));
     expect((await series(db, NOVEMBRO)).remo.posicao_final).toBe(1);
     expect((await classificacao(db, NOVEMBRO)).remo.pontos).toBe(25);
   }, TEMPO);
@@ -352,7 +353,7 @@ describe('zerar da pré-temporada', () => {
     return (await db.query<{ mes: string }>('select mes::text from public.temporada')).rows.map((r) => r.mes);
   };
 
-  it('leva as temporadas de teste e abre a estreia na mesma hora, com os 20 times', async () => {
+  it('leva as temporadas de teste e abre a estreia na mesma hora, em série única', async () => {
     const db = await bancoDeTeste();
     await semana(db, SEMANAS_NOVEMBRO[4], ['bahia']);
     await fechar(db, '2026-12-07T12:01:00-03:00');
@@ -385,7 +386,8 @@ describe('zerar da pré-temporada', () => {
     expect((await temporada(db, JANEIRO)).campeao_estreia_id).toBe('remo');
     const fevereiro = await series(db, '2027-02-01');
     expect(fevereiro.remo.serie).toBe('a');
-    expect(Object.values(fevereiro).filter((l) => l.serie === 'b')).toHaveLength(10);
+    // A B de fevereiro tem os 10 de baixo e os 4 de 2027 (times2027.test.ts).
+    expect(Object.values(fevereiro).filter((l) => l.serie === 'b')).toHaveLength(14);
     expect((await temporada(db, '2027-02-01')).pre_temporada).toBe(false);
   }, TEMPO);
 });

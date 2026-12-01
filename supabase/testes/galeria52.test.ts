@@ -6,7 +6,8 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { bancoDeTeste } from './banco';
 
 const TEMPO = 60_000;
-const PONTOS = [25, 20, 17, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0];
+// Tabela de 20 posições: do 19º em diante vale 0, então as posições 21 a 24 (os 24 times do jogo) também.
+const PONTOS = [25, 20, 17, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0];
 
 let db: PGlite;
 let todos: string[];
@@ -131,11 +132,11 @@ beforeEach(async () => {
 });
 
 describe('ranking_52_semanas', () => {
-  it('sem semana travada: os 20 times com 0 ponto, em ordem de time_id, sem janela', async () => {
+  it('sem semana travada: os 24 times com 0 ponto, em ordem de time_id, sem janela', async () => {
     const r = await ranking();
-    expect(r).toHaveLength(20);
+    expect(r).toHaveLength(24);
     expect(r.map((l) => l.time_id)).toEqual(todos);
-    expect(r.map((l) => l.posicao)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(r.map((l) => l.posicao)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
     for (const l of r) {
       expect(l.pontos).toBe(0);
       expect(l.vitorias).toBe(0);
@@ -152,7 +153,7 @@ describe('ranking_52_semanas', () => {
     expect(r.every((l) => l.pontos === 0 && l.semanas === 0)).toBe(true);
   }, TEMPO);
 
-  it('pontos pela posição geral (1º 25 … 19º e 20º 0), vitória só para o 1º', async () => {
+  it('pontos pela posição geral (1º 25 … do 19º ao 24º, 0), vitória só para o 1º', async () => {
     const ordem = [...todos].reverse();
     await semana('2027-01-04', ordem);
     const r = Object.fromEntries((await ranking()).map((l) => [l.time_id, l]));
@@ -275,7 +276,7 @@ describe('ranking_52_semanas', () => {
     const lista = await ranking();
     expect(lista.every((l) => l.pontos === 0 && l.vitorias === 0)).toBe(true);
     expect(lista.map((l) => l.time_id)).toEqual(ordem);
-    expect(lista.map((l) => l.ultima_posicao)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(lista.map((l) => l.ultima_posicao)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
   }, TEMPO);
 
   it('não depende de pré-temporada: conta qualquer semana travada', async () => {
@@ -717,6 +718,6 @@ describe('permissões', () => {
       await db.exec('rollback');
     }
     const { rows } = await db.query<{ n: number }>('select count(*)::int as n from public.fechamento_semana');
-    expect(rows[0].n).toBe(20);
+    expect(rows[0].n).toBe(24);
   }, TEMPO);
 });

@@ -138,12 +138,12 @@ const REFERENCIA = `
 const lerRanking = async (db: PGlite, semana: string) =>
   (await db.query<Linha>(`select ${COLUNAS} from public.ranking_semana where semana = $1 order by time_id`, [semana])).rows;
 
-/** Roda a rotina e confere os 20 times contra a conta completa. Devolve as linhas do ranking. */
+/** Roda a rotina e confere os 24 times do jogo contra a conta completa. Devolve as linhas do ranking. */
 async function confere(db: PGlite, semana = SEMANA): Promise<Linha[]> {
   await rotina(db);
   const ref = (await db.query<Linha>(REFERENCIA, [semana])).rows;
   const atual = await lerRanking(db, semana);
-  expect(ref).toHaveLength(20);
+  expect(ref).toHaveLength(24);
   expect(atual).toEqual(ref);
   return atual;
 }
@@ -159,6 +159,8 @@ describe('mesma conta do recálculo completo', () => {
 
   beforeAll(async () => {
     db = await bancoDeTeste();
+    // A migração dos times de 2027 anota na fila a semana aberta do relógio de verdade; aqui a fila começa vazia.
+    await db.query('delete from public.ranking_fila');
     await cortarLancesNoFuturo(db); // regra antiga dos Lances, seja qual for o dia de hoje
     admin = uuid();
     await db.query('insert into auth.users (id) values ($1)', [admin]);
@@ -275,6 +277,8 @@ describe('semana virando, rotina vazia e fila', () => {
 
   beforeAll(async () => {
     db = await bancoDeTeste();
+    // A migração dos times de 2027 anota na fila a semana aberta do relógio de verdade; aqui a fila começa vazia.
+    await db.query('delete from public.ranking_fila');
     await cortarLancesNoFuturo(db); // regra antiga dos Lances, seja qual for o dia de hoje
   }, TEMPO);
 
