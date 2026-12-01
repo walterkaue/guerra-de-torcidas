@@ -9,6 +9,7 @@ import {
   pontosDosPassos,
   calcularPontos,
   escadaEmoji,
+  clubesSorteaveis,
   escolherPergunta,
   fimDosPassos,
   levar,
@@ -139,7 +140,7 @@ describe('sorteio da escada', () => {
     }
   });
 
-  it('todo clube tem a mesma chance (uniforme entre os 20)', () => {
+  it('todo clube tem a mesma chance (uniforme entre os clubes com perguntas)', () => {
     const contagem = new Map<string, number>();
     const sortear = sorteioDe(7);
     const N = 20000;
@@ -150,6 +151,18 @@ describe('sorteio da escada', () => {
     }
     const esperado = (N * 4) / 20;
     for (const c of clubes) expect(Math.abs((contagem.get(c) ?? 0) - esperado) / esperado).toBeLessThan(0.05);
+  });
+
+  it('clube sem pergunta (os times novos) nunca é sorteado; os 20 de antes sorteiam igual', () => {
+    const novos = ['novorizontino', 'juventude', 'vila-nova', 'fortaleza'];
+    const todos = [...clubes, ...novos];
+    const sorteaveis = clubesSorteaveis(todos, new Set(clubes));
+    expect(sorteaveis).toEqual(clubes);
+    for (let s = 1; s < 200; s++) {
+      const e = montarEscada(sorteaveis, sorteioDe(s));
+      expect(e.some((v) => novos.includes(v.origem))).toBe(false);
+      expect(e).toEqual(montarEscada(clubes, sorteioDe(s)));
+    }
   });
 
   it('prefere pergunta não vista em 30 dias; esgotou, volta a mais antiga', () => {

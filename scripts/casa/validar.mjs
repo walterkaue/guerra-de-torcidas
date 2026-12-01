@@ -60,9 +60,15 @@ export function idsDeTimes(textoTs) {
   return [...textoTs.matchAll(/\{\s*id:\s*'([a-z0-9-]+)'/g)].map((m) => m[1]).filter((id) => id !== 'outro');
 }
 
+/** Ids da lista SEM_CASA_AINDA de src/dados/casa/semCasa.ts (clubes sem página até as páginas chegarem). */
+export function idsSemCasa(textoTs) {
+  const m = /SEM_CASA_AINDA[^=]*=\s*\[([^\]]*)\]/.exec(textoTs);
+  return m ? [...m[1].matchAll(/'([a-z0-9-]+)'/g)].map((x) => x[1]) : [];
+}
+
 /**
  * Valida tudo. `tabelas`: { arquivo: { cab, linhas } }.
- * `ctx`: { times: string[] de ids, idsCompeticao: string[], clubesDoDia: {id: {fundacao, titulos_brasileirao}} }.
+ * `ctx`: { times: string[] de ids dos clubes COM Casa (sem os de SEM_CASA_AINDA), semCasa?: string[], idsCompeticao: string[], clubesDoDia: {id: {fundacao, titulos_brasileirao}} }.
  * Devolve { erros, avisos }, cada item um texto "arquivo chave: mensagem".
  */
 export function validarCasa(tabelas, ctx) {
@@ -94,7 +100,7 @@ export function validarCasa(tabelas, ctx) {
   for (const arq of ARQUIVOS) {
     for (const l of tabelas[arq].linhas) {
       const clube = l[colunaClube(arq)];
-      if (!ctx.times.includes(clube)) erro(arq, l, `clube desconhecido: ${clube}`);
+      if (!ctx.times.includes(clube)) erro(arq, l, ctx.semCasa?.includes(clube) ? `clube ${clube} está em SEM_CASA_AINDA (src/dados/casa/semCasa.ts): tire de lá ao pôr a página` : `clube desconhecido: ${clube}`);
       if (!STATUS.includes(l.status)) erro(arq, l, `status inválido: ${l.status}`);
       if (!DATA.test(l.verificada_em)) erro(arq, l, `verificada_em inválida: ${l.verificada_em}`);
       // textos: palavras, temas e marcas proibidas (links e observação ficam de fora)

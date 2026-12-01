@@ -84,7 +84,7 @@ export const NOME_DO_TROFEU: Record<TipoDeTrofeu, string> = {
 /** Chave única de um troféu (o que o aparelho guarda como "já anunciado"). */
 export const chaveDoTrofeu = (t: Trofeu): string => `${t.trofeu}|${t.semana ?? t.mes ?? ''}|${t.serie ?? ''}|${t.time_id}`;
 
-/** "Série A", "Série B" ou "Série única"; nulo para a vitrine (vale para os 20 juntos). */
+/** "Série A", "Série B" ou "Série única"; nulo para a vitrine (vale para os times juntos). */
 export function serieDoTrofeu(t: Trofeu): string | null {
   if (t.trofeu === 'maior_torcida') return null;
   if (t.trofeu === 'acesso') return 'Série B → Série A';
@@ -106,7 +106,7 @@ export const EXPLICACAO_DO_TROFEU: Record<TipoDeTrofeu, string> = {
   campeao_serie_b: 'O 1º da Série B na soma das semanas do mês, pelos pontos de campeonato.',
   acesso: 'Um dos 2 primeiros da Série B no fim do mês: sobe pra Série A.',
   rebaixamento: 'Um dos 2 últimos da Série A no fim do mês: desce pra Série B.',
-  campeao_estreia: 'O 1º do mês de estreia, com os 20 times juntos, antes da Série A e B.',
+  campeao_estreia: 'O 1º do mês de estreia, com os times juntos, antes da Série A e B.',
 };
 
 // ---------- estante ----------

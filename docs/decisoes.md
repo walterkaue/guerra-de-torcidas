@@ -6,6 +6,7 @@
 
 | Data | Decisão ou mudança |
 |---|---|
+| 01/12/2026 | TIMES-2027 no código: a entrada nas divisões é por time (`times.entra_nas_divisoes`, 01/02/2027 para os 4); time fora das séries não disputa o Campeão da semana na Galeria, nem nas semanas sem temporada antes de entrar (a Maior torcida vale); a Prova sorteia só entre clubes com pergunta ativa; a Casa não lista clube sem página. Regra em `jogo.md`, seção 4, e `jogos/rankings.md`. |
 | 01/12/2026 | Zerar da pré-temporada na quarta 02/12/2026, antes das 20h (a 38ª é às 21h30): estreia em dezembro, série única; Séries A e B em janeiro. Decidido pelo Kauê (A03). |
 | 01/12/2026 | Natal da Torcida (J02) fora do jogo em 2026: o Natal aparece só nas redes. O J02 volta em novembro de 2027; o motor de eventos (J01) nasce com o Carnaval (J03), com desenho em janeiro. Decidido pelo Kauê. |
 | 01/12/2026 | Palpite em 2027, rota 1: temporada nova com as regras de hoje (rodadas 1 a 38 de 2027 separadas das de 2026, Palpiteiro do Brasileirão 2027 do zero, 2026 no histórico), construída em dezembro (PALPITE-2027), com revisão de segurança antes de publicar. Decidido pelo Kauê. |

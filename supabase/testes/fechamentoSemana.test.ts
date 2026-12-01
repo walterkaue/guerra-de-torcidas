@@ -88,10 +88,10 @@ describe('segunda-feira da virada', () => {
     await partida(db, b, 60);
   }, TEMPO);
 
-  it('00h05: grava os 20 times como provisória', async () => {
+  it('00h05: grava os 24 times do jogo como provisória', async () => {
     await fechar(db, VIRADA);
     const linhas = await fechamento(db);
-    expect(Object.keys(linhas)).toHaveLength(20);
+    expect(Object.keys(linhas)).toHaveLength(24);
     expect(linhas.outro).toBeUndefined();
     expect(linhas.bahia.soma).toBe(100);
     expect(linhas.bahia.posicao_campeao).toBe(1);
@@ -189,19 +189,20 @@ describe('o que entra na conta', () => {
 describe('desempate entre torcidas sem ninguém', () => {
   it('sai pela posição da semana anterior; na primeira, pela ordem da tabela', async () => {
     const db = await bancoDeTeste();
-    // 1ª semana: só o Vitória joga. Os outros 19 ficam na ordem da tabela, e o Athletico-PR é o 2º.
+    // 1ª semana: só o Vitória joga. Os outros 23 ficam na ordem da tabela, e o Athletico-PR é o 2º.
     await partida(db, await torcedor(db, 'vitoria'), 80);
     await fechar(db, AS_12);
     const primeira = await fechamento(db);
     expect(primeira.vitoria.posicao_campeao).toBe(1);
     expect(primeira['athletico-pr'].posicao_campeao).toBe(2);
-    expect(primeira.vasco.posicao_campeao).toBe(20);
+    expect(primeira.vasco.posicao_campeao).toBe(23);
+    expect(primeira['vila-nova'].posicao_campeao).toBe(24);
 
     // 2ª semana: ninguém joga. Quem estava na frente segue na frente.
     await fechar(db, '2026-11-02T00:05:00-03:00');
     await fechar(db, '2026-11-02T12:00:00-03:00');
     const segunda = await fechamento(db, '2026-10-26');
-    expect(Object.keys(segunda)).toHaveLength(20);
+    expect(Object.keys(segunda)).toHaveLength(24);
     expect(segunda.vitoria.ativos).toBe(0);
     expect(segunda.vitoria.posicao_campeao).toBe(1);
     expect(segunda['athletico-pr'].posicao_campeao).toBe(2);
@@ -255,7 +256,7 @@ describe('permissões', () => {
   }
 
   it('todo mundo lê: só tem torcidas', async () => {
-    expect(await como('anon', 'select * from public.fechamento_semana')).toHaveLength(20);
+    expect(await como('anon', 'select * from public.fechamento_semana')).toHaveLength(24);
     const { rows } = await db.query<{ c: string }>(
       `select column_name as c from information_schema.columns where table_schema = 'public' and table_name = 'fechamento_semana'`,
     );

@@ -605,7 +605,7 @@ export function telaInicio(root: HTMLElement, _rota: Rota): () => void {
         falhouCarreira = true;
       })
       .finally(pintarBarra);
-    // O mês aberto (só os 20 times): sem mês ou sem tabela, a barra cai para a semana.
+    // O mês aberto (só os times do jogo): sem mês ou sem tabela, a barra cai para a semana.
     if (time.id !== ID_OUTRO) {
       void naHome()
         .then(() => import('./blocoDivisoes'))

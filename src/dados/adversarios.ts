@@ -1,5 +1,5 @@
 // Quem joga contra os clubes do jogo nos Lances e nas disputas históricas: só nome, artigo e cores
-// (nunca escudo nem a camisa do dia). Clube da Série A vem de times.ts; os outros ficam aqui.
+// (nunca escudo nem a camisa do dia). Time do jogo vem de times.ts (uma cor só por clube); os outros ficam aqui.
 
 import { TIMES, type Artigo } from './times';
 
@@ -33,7 +33,6 @@ const OUTROS_ADVERSARIOS: Record<string, Adversario> = {
   'Deportivo Cali': { artigo: 'o', cores: ['#00843d', '#ffffff'] },
   Estudiantes: { artigo: 'o', cores: ['#c8102e', '#ffffff'] },
   França: { artigo: 'a', cores: ['#002395', '#ffffff'] },
-  Fortaleza: { artigo: 'o', cores: ['#c8102e', '#0b3d91'] },
   Goiás: { artigo: 'o', cores: ['#00843d', '#ffffff'] },
   Guarani: { artigo: 'o', cores: ['#00843d', '#ffffff'] },
   Hamburgo: { artigo: 'o', cores: ['#0a3d91', '#ffffff'] },
@@ -48,7 +47,6 @@ const OUTROS_ADVERSARIOS: Record<string, Adversario> = {
   Libertad: { artigo: 'o', cores: ['#111111', '#ffffff'] },
   Liverpool: { artigo: 'o', cores: ['#c8102e', '#ffffff'] },
   "Newell's Old Boys": { artigo: 'o', cores: ['#c8102e', '#111111'] },
-  Novorizontino: { artigo: 'o', cores: ['#ffd200', '#111111'] },
   Olimpia: { artigo: 'o', cores: ['#ffffff', '#111111'] },
   Paysandu: { artigo: 'o', cores: ['#6cc4ee', '#ffffff'] },
   Peñarol: { artigo: 'o', cores: ['#ffd200', '#111111'] },
@@ -60,7 +58,6 @@ const OUTROS_ADVERSARIOS: Record<string, Adversario> = {
   'São José-RS': { artigo: 'o', cores: ['#0b2a5b', '#ffffff'] },
   Sousa: { artigo: 'o', cores: ['#005833', '#ffffff'] },
   'Sporting Cristal': { artigo: 'o', cores: ['#6cc4ee', '#ffffff'] },
-  'Vila Nova': { artigo: 'o', cores: ['#c8102e', '#ffffff'] },
   'Vélez Sarsfield': { artigo: 'o', cores: ['#ffffff', '#0b3d91'] },
   'Águilas Doradas': { artigo: 'o', cores: ['#d4a017', '#111111'] },
 };

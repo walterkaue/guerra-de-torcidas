@@ -53,7 +53,7 @@ export function svgTaca(taca: Taca, c1: string, c2: string): string {
   </svg>`;
 }
 
-/** Silhueta da camisa (corte único para os 20 clubes): gola redonda simples, manga curta. */
+/** Silhueta da camisa (corte único para todos os clubes): gola redonda simples, manga curta. */
 const CAMISA = 'M32 8 C38 13 62 13 68 8 L92 20 L84 40 L74 35 L74 92 L26 92 L26 35 L16 40 L8 20 Z';
 
 /** O manto: padrão e cores na silhueta nossa. Sem escudo, símbolo, número, patrocínio ou fornecedor. */

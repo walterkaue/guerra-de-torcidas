@@ -234,8 +234,8 @@ export function textoExplica(modo: 'unica' | 'ab'): string {
   const fim =
     'Torcida sem ninguém jogando na semana não pontua. Empate no mês: mais vitórias de semana, depois a melhor última semana.';
   return modo === 'unica'
-    ? `${base} entre os 20: 25, 20, 17, 15, 14 e depois um a menos até o 18º. ${fim}`
-    : `${base} na série: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1. ${fim}`;
+    ? `${base} na série única: 25, 20, 17, 15, 14 e depois um a menos até o 18º. ${fim}`
+    : `${base} na série: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1; do 11º em diante, 0. ${fim}`;
 }
 
 // ---------- Pontos de campeonato (igual a public.pontos_campeonato, migração 20261101000000) ----------
@@ -260,7 +260,7 @@ export interface LinhaDaSemanaAoVivo {
 }
 
 export interface SemanaNaSerie {
-  /** Posição na série nesta semana (entre os 10 da série, ou entre os 20 na série única). */
+  /** Posição na série nesta semana (entre os 10 da série, ou na série única). */
   posicao: number;
   /** Pontos de campeonato que essa posição daria; 0 se ninguém do time jogou (docs/jogo.md seção 5). */
   pontos: number;
@@ -334,7 +334,7 @@ const contracaoPor = (artigo: 'o' | 'a') => (artigo === 'a' ? 'pela' : 'pelo');
 export function linhaDaProjecao(p: Projecao, serie: Serie, time: TimeDaFrase): string {
   const onde =
     p.semana.ativos > 0
-      ? `${p.semana.posicao}º ${serie === 'unica' ? 'entre os 20' : 'na série'} esta semana`
+      ? `${p.semana.posicao}º ${serie === 'unica' ? 'na série única' : 'na série'} esta semana`
       : `ninguém jogou ${contracaoPor(time.artigo)} ${time.nome} esta semana`;
   const rumo =
     p.agora === null
@@ -379,7 +379,7 @@ export interface EntradaDoBloco {
   agora: Date;
 }
 
-/** Textos do bloco das divisões da Home. Só para os 20 times; a pré-temporada só põe o selo de sempre na tela. */
+/** Textos do bloco das divisões da Home. Só para os times do jogo; a pré-temporada só põe o selo de sempre na tela. */
 export function blocoDasDivisoes(e: EntradaDoBloco): BlocoDasDivisoes {
   const { linha } = e;
   const nomeSerie = nomeDaSerie(linha.serie);
