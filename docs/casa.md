@@ -15,7 +15,7 @@ Por que existe: os minigames dão motivo para jogar 30 segundos; a Casa dá orgu
 | Tema | Decisão |
 |---|---|
 | Nome | **Casa do [time]**, com o artigo do `src/dados/times.ts`. O nome "Galeria" fica para a **Galeria de Troféus** da torcida no jogo (`jogo.md` seção 5), que já existia no plano |
-| Clubes | **Só os 20 da Série A 2026.** Para 2027, atualização completa (clubes que sobem e descem, títulos de 2026) |
+| Clubes | **Os times do jogo.** Os 20 da Série A 2026 no ar; Novorizontino, Juventude, Vila Nova e Fortaleza chegam em janeiro de 2027 (até lá ficam em `SEM_CASA_AINDA`, `src/dados/casa/semCasa.ts`: fora da grade, sem atalho para `#casa/<id>`, e o validador não pede as linhas deles). Para 2027, atualização dos títulos de 2026 |
 | Nomes reais | **Liberados nas fichas factuais da Casa** (artilheiros, recordistas), só nome + número + fonte. Regra de nomes reais ampliada no `jogo.md` seção 8 |
 | Competições | **Nome real, sem patrocinador**, padronizado pela entidade organizadora (FIFA, CONMEBOL, CBF, federação). Nada de "Taça Nacional" (seção 6) |
 | Títulos que geram discussão | **Na Casa do clube, vale o lado da torcida** (decidido em 21/10): o título que o clube reivindica aparece na prateleira normal e conta no total daquele clube, com nota neutra dizendo o que a entidade reconhece (seção 6). Fora da Casa, vale a lista oficial |
@@ -26,7 +26,7 @@ Por que existe: os minigames dão motivo para jogar 30 segundos; a Casa dá orgu
 ## 3. Onde entra
 
 - **Rota:** `#casa/<id do time>` (ex.: `#casa/sao-paulo`), com os mesmos ids do `src/dados/times.ts`.
-- **Índice:** grade dos 20 clubes com o card "faixa de placar" (`#casa`).
+- **Índice:** grade dos clubes com Casa, com o card "faixa de placar" (`#casa`).
 - **Ganchos (só navegação):**
   - **Home:** seção com o estádio e os troféus (`docs/visual.md`, seção 3); tocar abre a Casa do seu time.
   - **Tabela:** tocar numa torcida abre a Casa dela.
@@ -79,7 +79,7 @@ Cabeçalho na **faixa de placar** do time: "CASA DO FLAMENGO", fundação e cida
 Critério (decidido em 21/10): **padrão de cores sim, identidade gráfica não.** Listras, aros, faixas e cores combinadas são padrões genéricos, usados por centenas de clubes há mais de um século; o que é protegido é o escudo (marca registrada), os símbolos, as marcas de patrocinador e fornecedor e o desenho de cada modelo lançado.
 
 **Pode:**
-- Silhueta de camisa **desenhada por nós**, com o mesmo corte para os 20 clubes (gola redonda simples, manga curta).
+- Silhueta de camisa **desenhada por nós**, com o mesmo corte para todos os clubes (gola redonda simples, manga curta).
 - O **padrão tradicional do uniforme 1**: lisa, listras verticais, aros horizontais, faixa diagonal, faixa(s) horizontal(is) no peito, com as cores em proporções aproximadas.
 - Cor diferente em gola e punho, se for parte da tradição.
 - Padrões históricos com fonte, no varal.
@@ -161,7 +161,7 @@ Só entra na tela a linha `revisada` com `aposta_na_pagina` = `não` (`ativa` n�
 **Fontes aceitas:** as do quiz (CBF, FIFA, CONMEBOL, federações, site oficial do clube, imprensa esportiva, ogol.com.br), mais o cadastro de estádios da CBF. Wikipédia só como `fonte2`.
 
 ### Validador (`scripts/casa/validar.mjs`, testado no `npm test`; importador: `npm run importar-casa`)
-- Colunas, ids de clube (os 20 do `times.ts`) e de competição (seção 6), datas e números válidos.
+- Colunas, ids de clube (os do `times.ts` com Casa) e de competição (seção 6), datas e números válidos.
 - Toda linha revisada tem fonte de domínio aceito.
 - Recordes: posições 1–3 sem buraco e valores em ordem decrescente (empate repete a posição: 1, 2, 3, 3).
 - Títulos: sem ano repetido na mesma competição (salvo os dois Brasileiros de 1967 do Palmeiras, Taça Brasil e Robertão, marcados na nota).

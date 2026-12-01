@@ -77,6 +77,9 @@ export const MARCAS_BLOQUEADAS: ReadonlySet<string> = new Set([
   '9:0ubgtmy1u738j4', '9:0z9jff41447478', '9:0zhbw0f0nu9tvl', '9:13mxyld0oez29f', '9:1751u7k0iiku22', '9:17qi30u0iecbh8',
   '9:1a8z18e1syno88', '9:1eep3mk1ihgcww', '9:1eztp9m1uxisj0', '9:1fjawo80ixoxn8', '9:1gzctda0g15200', '9:1jt18cd15ved4r',
   '9:1lnp79l1fz6b8t', '9:1me0htb0awz69l', '9:1oy3tix1y64fj5', '9:1rzmzhb1gqpkv1',
+  // Ídolos dos 4 times de 2027 (20261201100000_apelidos_times_2027.sql).
+  '15:09em7vk0alfn20', '13:0pytdk21xyf6v4', '8:16m3p5s0qdubqy', '6:0oogc7p03eq7e7', '16:02xgey01tvbhhk', '17:1oaid2j1ovoj6j',
+  '12:0jf87sh0ks2rap', '15:039ig2p1p57bej', '14:0qka3az15qg1pj', '14:1p5hhp908wxfwl', '9:162kser1eyxkxl',
 ]);
 
 /** As palavras proibidas da seção 7 que faltam na lista do apelido: só bloqueiam inteiras ("bancada" passa). */

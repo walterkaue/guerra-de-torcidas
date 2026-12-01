@@ -7,6 +7,7 @@ import { ANO_INICIAL, anoDaRodada, numeroDaRodada, primeiraRodada, ULTIMA_RODADA
 /**
  * Palavras que identificam cada time no nome da API (sem acento, minúsculas).
  * Um nome casa com um time se contém todas as palavras de alguma das opções, e só de um time.
+ * Palavra com "!" na frente não pode estar no nome: o Grêmio não casa com "Grêmio Novorizontino".
  * "atletico" sozinho não serve (Athletico-PR e Atlético-MG).
  */
 export const CHAVES_API: Record<string, readonly string[][]> = {
@@ -21,14 +22,18 @@ export const CHAVES_API: Record<string, readonly string[][]> = {
   cruzeiro: [['cruzeiro']],
   flamengo: [['flamengo']],
   fluminense: [['fluminense']],
-  gremio: [['gremio']],
+  fortaleza: [['fortaleza']],
+  gremio: [['gremio', '!novorizontino']],
   internacional: [['internacional']],
+  juventude: [['juventude']],
   mirassol: [['mirassol']],
+  novorizontino: [['novorizontino']],
   palmeiras: [['palmeiras']],
   remo: [['remo']],
   santos: [['santos']],
   'sao-paulo': [['sao', 'paulo']],
   vasco: [['vasco']],
+  'vila-nova': [['vila', 'nova']],
   vitoria: [['vitoria']],
 };
 
@@ -45,7 +50,7 @@ export function palavras(nome: string): string[] {
 export function timeDoNome(nome: string): string | null {
   const ps = new Set(palavras(nome));
   const achados = Object.entries(CHAVES_API)
-    .filter(([, opcoes]) => opcoes.some((op) => op.every((p) => ps.has(p))))
+    .filter(([, opcoes]) => opcoes.some((op) => op.every((p) => (p.startsWith('!') ? !ps.has(p.slice(1)) : ps.has(p)))))
     .map(([id]) => id);
   return achados.length === 1 ? achados[0] : null;
 }

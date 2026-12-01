@@ -6,7 +6,7 @@ export type LadoEspecial = { id: string } | { fora: string };
 export interface FormEspecial {
   competicao: string;
   fase: string;
-  /** Id de um dos 20, ou FORA para "Time de fora". */
+  /** Id de um time do jogo, ou FORA para "Time de fora". */
   mandante: string;
   mandanteFora: string;
   visitante: string;
@@ -28,10 +28,14 @@ const MOTIVOS: Record<string, string> = {
   titulo_longo: `Competição e fase aceitam até ${MAX_TITULO} caracteres.`,
   nome_longo: `O nome do time de fora aceita até ${MAX_NOME} caracteres.`,
   lado_invalido: 'Escolha o time ou o nome do time de fora.',
-  sem_time_dos_20: 'Pelo menos um dos times tem de ser um dos 20.',
+  sem_time_do_jogo: 'Pelo menos um dos times tem de ser um time do jogo.',
+  sem_time_dos_20: 'Pelo menos um dos times tem de ser um time do jogo.',
+  brasileirao_so_com_times_do_jogo: 'Jogo do Brasileirão só com dois times do jogo.',
+  brasileirao_so_com_os_20: 'Jogo do Brasileirão só com dois times do jogo.',
   mesmo_time: 'Mandante e visitante não podem ser o mesmo time.',
   time_invalido: 'Time inválido: escolha na lista.',
-  fora_e_dos_20: 'Esse é um dos 20: escolha na lista.',
+  fora_e_time_do_jogo: 'Esse é um time do jogo: escolha na lista.',
+  fora_e_dos_20: 'Esse é um time do jogo: escolha na lista.',
   texto_proibido: 'Texto com palavra proibida ou nome de patrocinador. Troque o texto.',
   texto_invalido: 'Texto inválido: use só letras, números e pontuação simples.',
   inicio_no_passado: 'O horário tem de ser no futuro.',
@@ -79,7 +83,7 @@ export function validarForm(f: FormEspecial): string | null {
   if (!f.mandante || !f.visitante) return MOTIVOS.lado_invalido;
   if (f.mandante === FORA && !f.mandanteFora.trim()) return 'Falta o nome do mandante.';
   if (f.visitante === FORA && !f.visitanteFora.trim()) return 'Falta o nome do visitante.';
-  if (f.mandante === FORA && f.visitante === FORA) return MOTIVOS.sem_time_dos_20;
+  if (f.mandante === FORA && f.visitante === FORA) return MOTIVOS.sem_time_do_jogo;
   if (f.mandante !== FORA && f.mandante === f.visitante) return MOTIVOS.mesmo_time;
   if ((f.mandante === FORA && f.mandanteFora.trim().length > MAX_NOME) || (f.visitante === FORA && f.visitanteFora.trim().length > MAX_NOME)) {
     return MOTIVOS.nome_longo;

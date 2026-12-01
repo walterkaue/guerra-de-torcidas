@@ -9,10 +9,10 @@ import { comTempoLimite, ErroServidor, garantirSessao, supabase } from './api';
 export interface Jogo {
   id: string;
   rodada: number;
-  /** Um dos 20 times. Null só em jogo especial com time de fora (o nome vem em `mandante_fora`). */
+  /** Um time do jogo. Null só em jogo especial com time de fora (o nome vem em `mandante_fora`). */
   mandante_id: string | null;
   visitante_id: string | null;
-  /** Time de fora (jogo especial): só o nome, sem cor nem escudo. Null nos 20. */
+  /** Time de fora (jogo especial): só o nome, sem cor nem escudo. Null nos times do jogo. */
   mandante_fora: string | null;
   visitante_fora: string | null;
   /** Jogo especial (rodada de um jogo só): competição e fase, sem patrocinador. Null nas rodadas do Brasileirão. */

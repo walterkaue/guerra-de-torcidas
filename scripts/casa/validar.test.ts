@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { IDS_COMPETICAO } from '../../src/dados/competicoes';
+import { SEM_CASA_AINDA } from '../../src/dados/casa/semCasa';
 import { TIMES } from '../../src/dados/times';
 import { gerarModulo, lerEntradas, montarCasas, montarSocios } from './importar.mjs';
 import { idsDeTimes, validarCasa } from './validar.mjs';
@@ -22,9 +23,11 @@ describe('dados/casa/', () => {
 
   it('os ids de times e de competições lidos dos arquivos batem com os módulos', () => {
     const e = lerEntradas();
-    expect(e.ctx.times).toEqual(TIMES.filter((t) => t.id !== 'outro').map((t) => t.id));
+    expect(e.ctx.times).toEqual(TIMES.filter((t) => t.id !== 'outro' && !SEM_CASA_AINDA.includes(t.id)).map((t) => t.id));
+    expect(e.ctx.semCasa).toEqual([...SEM_CASA_AINDA]);
     expect(e.ctx.idsCompeticao).toEqual([...IDS_COMPETICAO]);
     expect(e.ctx.times).toHaveLength(20);
+    expect(TIMES.filter((t) => t.id !== 'outro')).toHaveLength(e.ctx.times.length + SEM_CASA_AINDA.length);
   });
 
   it('src/dados/casa/dados.gerado.ts está em dia com os CSVs (rode npm run importar-casa)', () => {
@@ -147,11 +150,17 @@ describe('socios.csv', () => {
   const socio = (e: ReturnType<typeof copia>, id: string) => linha(e, 'socios', (l) => l.id === id);
   const revisar = (l: Linha) => Object.assign(l, { status: 'revisada', aposta_na_pagina: 'não', programa: 'Programa', url: 'https://socio.exemplo.com.br/planos' });
 
-  it('tem uma linha para cada um dos 20 clubes', () => {
+  it('tem uma linha para cada clube com Casa (os de SEM_CASA_AINDA ficam de fora)', () => {
     const e = copia();
     expect((e.tabelas.socios.linhas as Linha[]).map((l) => l.id)).toEqual(e.ctx.times);
     e.tabelas.socios.linhas = (e.tabelas.socios.linhas as Linha[]).filter((l) => l.id !== 'vasco');
     expect(erros(e).join('\n')).toMatch(/socios: falta o clube vasco/);
+  });
+
+  it('clube de SEM_CASA_AINDA com linha no CSV é barrado com aviso claro', () => {
+    const e = copia();
+    (e.tabelas.socios.linhas as Linha[]).push({ ...(e.tabelas.socios.linhas as Linha[])[0], id: 'fortaleza' });
+    expect(erros(e).join('\n')).toMatch(/fortaleza está em SEM_CASA_AINDA/);
   });
 
   it('só entra linha revisada com aposta_na_pagina = não', () => {

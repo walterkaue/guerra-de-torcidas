@@ -10,7 +10,7 @@ import { textoDeMandarTemporada, type DestinoDoMes, type LinhaTemporada, type Te
 export interface EntradaDoCardDoMes {
   /** O mês fechado. */
   temporada: Temporada;
-  /** Todas as linhas do mês (as 20), com `posicao_final` e `destino`. */
+  /** Todas as linhas do mês (as duas séries, ou a série única), com `posicao_final` e `destino`. */
   linhas: readonly LinhaTemporada[];
   /** O time do coração (nunca "Outro time"). */
   time: Time;

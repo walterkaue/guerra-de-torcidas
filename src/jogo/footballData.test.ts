@@ -25,6 +25,11 @@ const NOMES_DA_API: [nome: string, curto: string, id: string][] = [
   ['São Paulo FC', 'São Paulo', 'sao-paulo'],
   ['CR Vasco da Gama', 'Vasco da Gama', 'vasco'],
   ['EC Vitória', 'Vitória', 'vitoria'],
+  // Os 4 de 2027: nomes prováveis (a API pede chave; confira no "Time sem par" do #admin na 1ª sincronização de 2027).
+  ['Grêmio Novorizontino', 'Novorizontino', 'novorizontino'],
+  ['EC Juventude', 'Juventude', 'juventude'],
+  ['Vila Nova FC', 'Vila Nova', 'vila-nova'],
+  ['Fortaleza EC', 'Fortaleza', 'fortaleza'],
 ];
 
 const oficiais = TIMES.filter((t) => t.id !== ID_OUTRO).map((t) => t.id);
@@ -34,7 +39,7 @@ describe('times da API', () => {
     expect(Object.keys(CHAVES_API).sort()).toEqual([...oficiais].sort());
     const achados = NOMES_DA_API.map(([nome]) => timeDoNome(nome));
     expect(achados.filter((id) => id === null)).toEqual([]);
-    expect(new Set(achados).size).toBe(20);
+    expect(new Set(achados).size).toBe(oficiais.length);
     expect([...achados].sort()).toEqual([...oficiais].sort());
   });
 
@@ -47,6 +52,24 @@ describe('times da API', () => {
 
   it('o nome do próprio jogo também casa', () => {
     for (const t of TIMES.filter((x) => x.id !== ID_OUTRO)) expect(timeDoNome(t.nome), t.nome).toBe(t.id);
+  });
+
+  it('o Grêmio e o Grêmio Novorizontino casam cada um com um time só', () => {
+    for (const nome of ['Grêmio Novorizontino', 'Gremio Novorizontino', 'GRÊMIO NOVORIZONTINO', 'Novorizontino', 'G. Novorizontino']) {
+      expect(timeDoNome(nome), nome).toBe('novorizontino');
+    }
+    for (const nome of ['Grêmio', 'Grêmio FBPA', 'Grêmio Foot-Ball Porto Alegrense', 'Gremio']) expect(timeDoNome(nome), nome).toBe('gremio');
+    expect(timeDaApi({ name: 'Grêmio Novorizontino', shortName: 'Grêmio Novorizontino' })).toBe('novorizontino');
+  });
+
+  it('Juventude, Vila Nova e Fortaleza nas variantes prováveis', () => {
+    for (const [nome, id] of [
+      ['Esporte Clube Juventude', 'juventude'], ['Juventude RS', 'juventude'],
+      ['Vila Nova Futebol Clube', 'vila-nova'], ['Vila Nova GO', 'vila-nova'], ['Vila Nova-GO', 'vila-nova'],
+      ['Fortaleza Esporte Clube', 'fortaleza'], ['Fortaleza CE', 'fortaleza'],
+    ]) expect(timeDoNome(nome), nome).toBe(id);
+    // "Nova" ou "Vila" sozinho não é o Vila Nova.
+    expect(timeDoNome('Nova Iguaçu')).toBeNull();
   });
 
   it('nome ambíguo ou desconhecido fica sem par', () => {

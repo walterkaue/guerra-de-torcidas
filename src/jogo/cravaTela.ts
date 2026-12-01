@@ -63,13 +63,13 @@ export function rotuloDoPalpite(jogos: readonly JogoComTitulo[], rodada: number)
 export const FAIXA_DE_FORA = { fundo: '#2b2f36', texto: '#f2f3f5' } as const;
 
 export interface LadoDoJogo {
-  /** Id de um dos 20 times; null no time de fora. */
+  /** Id de um time do jogo; null no time de fora. */
   id: string | null;
   nome: string;
   fora: boolean;
 }
 
-/** Um lado do jogo: um dos 20 (nome pelo `nomeDoTime`) ou o time de fora, só com o nome vindo do servidor. */
+/** Um lado do jogo: um time do jogo (nome pelo `nomeDoTime`) ou o time de fora, só com o nome vindo do servidor. */
 export function ladoDoJogo(
   j: { mandante_id: string | null; visitante_id: string | null; mandante_fora?: string | null; visitante_fora?: string | null },
   lado: 'm' | 'v',
