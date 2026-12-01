@@ -10,8 +10,9 @@
 --     entraram no mês dela. Zerando até 06/12, a estreia é dezembro; de 07/12 em diante, janeiro. Nas duas, 20 times.
 --   - fechar_temporada: ao abrir o mês seguinte, time do jogo que não estava em série nenhuma e já pode entrar entra na
 --     Série B. Em 01/02/2027 (com a estreia em dezembro ou em janeiro) a A fica com 10 e a B com 14.
--- E uma correção que os 4 tornariam visível: na Galeria, num mês com temporada, time fora das séries não disputa o
--- campeão da semana (sem isso, em janeiro os 4 formariam uma "série única" só deles, com troféu).
+-- E uma correção que os 4 tornariam visível: na Galeria, time fora das séries não disputa o campeão da semana (sem
+-- isso, em janeiro os 4 formariam uma "série única" só deles, com troféu). Vale também nas semanas sem temporada (entre
+-- o zerar e a estreia): só disputa quem já pode entrar nas divisões, para a regra não depender do dia do zerar.
 --
 -- Os pontos não mudam: a tabela de 20 posições ('unica') já dá 0 do 19º em diante, então as posições 21 a 24 das 52
 -- semanas valem 0; na Série B, do 11º em diante vale 0, como já era.
@@ -129,9 +130,9 @@ $$;
 -- ---------------------------------------------------------------------------
 -- 4. Galeria: campeão da semana só entre quem está na série do mês
 -- ---------------------------------------------------------------------------
--- Igual à de 20261106000000_galeria_52_semanas.sql, com uma mudança em "semanas": num mês com temporada, o time sem
--- série naquele mês (os 4 de 2027 até janeiro) fica fora do campeão da semana. Mês sem temporada (as semanas entre o
--- zerar e a estreia) segue com todo mundo numa série única, como antes. A Maior torcida (soma geral) não muda.
+-- Igual à de 20261106000000_galeria_52_semanas.sql, com uma mudança em "semanas": o time sem série no mês (os 4 de 2027
+-- até janeiro) fica fora do campeão da semana. Mês sem temporada (as semanas entre o zerar e a estreia) segue numa
+-- série única, só com quem já pode entrar nas divisões naquele mês. A Maior torcida (soma geral) não muda.
 create or replace function public.galeria_trofeus(p_time_id text default null)
 returns table (trofeu text, prateleira text, time_id text, semana date, mes date, serie text)
 language sql
@@ -142,8 +143,10 @@ as $$
   with semanas as (
     select f.semana, f.time_id, f.ativos, f.soma, f.posicao_campeao, f.posicao_soma,
       coalesce(s.serie, 'unica') as serie,
-      (s.time_id is null and m.mes is not null) as fora_da_serie
+      (s.time_id is null and (m.mes is not null
+        or coalesce(t.entra_nas_divisoes > date_trunc('month', f.semana::timestamp)::date, false))) as fora_da_serie
     from public.fechamento_semana f
+    join public.times t on t.id = f.time_id
     left join public.temporada_serie s
       on s.mes = date_trunc('month', f.semana::timestamp)::date and s.time_id = f.time_id
     left join public.temporada m on m.mes = date_trunc('month', f.semana::timestamp)::date

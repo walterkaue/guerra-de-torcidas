@@ -377,7 +377,9 @@ async function nova(sb: SupabaseClient, uid: string, corpo: Record<string, unkno
     // Clube sem pergunta ativa (time novo, até as perguntas chegarem) nunca é sorteado. Uma leitura só.
     const { data: comPerguntas, error: eC } = await sb.rpc('prova_clubes_com_perguntas');
     if (eC) throw eC;
-    const clubes = clubesSorteaveis(oficiais, new Set((comPerguntas ?? []) as string[]));
+    const sorteaveis = clubesSorteaveis(oficiais, new Set((comPerguntas ?? []) as string[]));
+    // Menos de 4 clubes com pergunta (banco quase vazio): sorteia entre todos e a troca por outro clube ou geral resolve.
+    const clubes = sorteaveis.length >= 4 ? sorteaveis : oficiais;
     const vagas = montarEscada(clubes, sorteio);
     const usadas = new Set<string>();
     const clubesNaEscada = new Set(vagas.filter((v) => v.origem !== GERAL).map((v) => v.origem));

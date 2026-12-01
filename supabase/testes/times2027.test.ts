@@ -260,13 +260,22 @@ describe('ranking da semana, 52 semanas e Galeria com os 24', () => {
     expect(rows.find((r) => r.trofeu === 'maior_torcida')?.time_id).toBe('novorizontino');
   }, TEMPO);
 
-  it('semana sem temporada (entre o zerar e a estreia): os 24 disputam o Campeão da semana', async () => {
+  it('semana sem temporada (entre o zerar e a estreia): os 20 disputam; os 4 só depois de 01/02', async () => {
     const db = await depoisDoZerar('2026-12-16T15:00:00-03:00');
     await semana(db, '2026-12-14', ['juventude', 'bahia']);
-    const { rows } = await db.query<{ time_id: string; serie: string }>(
-      `select time_id, serie from public.galeria_trofeus() where trofeu = 'campeao_semana' and semana = '2026-12-14'`,
+    const campeao = async (s: string) =>
+      (await db.query<{ time_id: string; serie: string }>(
+        `select time_id, serie from public.galeria_trofeus() where trofeu = 'campeao_semana' and semana = $1`,
+        [s],
+      )).rows;
+    expect(await campeao('2026-12-14')).toEqual([{ time_id: 'bahia', serie: 'unica' }]);
+    // Mesma regra com a estreia em dezembro: a semana de dezembro não dá troféu aos 4.
+    const dez = await depoisDoZerar('2026-12-06T20:00:00-03:00');
+    await semana(dez, '2026-12-14', ['juventude', 'bahia']);
+    const { rows } = await dez.query<{ time_id: string }>(
+      `select time_id from public.galeria_trofeus() where trofeu = 'campeao_semana' and semana = '2026-12-14'`,
     );
-    expect(rows).toEqual([{ time_id: 'juventude', serie: 'unica' }]);
+    expect(rows).toEqual([{ time_id: 'bahia' }]);
   }, TEMPO);
 });
 
