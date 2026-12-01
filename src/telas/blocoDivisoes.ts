@@ -22,32 +22,8 @@ import {
 } from '../jogo/temporada';
 import { fraseDaTemporada } from '../narrador/temporada';
 import { seloPre } from './blocos';
-
-type Servidor = Pick<typeof import('../servidor/api'), 'temporadasRecentes' | 'classificacaoDoMes' | 'semanasFechadasDoMes'>;
-
-// Em desenvolvimento, ?temporadaFalsa=... troca o servidor por um de mentira (src/dev/temporadaFalsa.ts).
-const FALSA = import.meta.env.DEV && new URLSearchParams(location.search).has('temporadaFalsa');
-export const servidorDaTemporada = async (): Promise<Servidor> => (FALSA ? import('../dev/temporadaFalsa') : import('../servidor/api'));
-export const temporadaFalsaLigada = (): boolean => FALSA;
-
-/**
- * Quanto tempo uma leitura vale. O app pode ficar aberto dias (PWA, aba restaurada): a semana trava na segunda 12h e o
- * mês fecha às 12h01, e a Home que volta depois disso tem de ler de novo (revisão de 07/11/2026).
- */
-const VALIDADE_DA_LEITURA_MS = 10 * 60_000;
-
-/** As temporadas recentes, lidas uma vez a cada 10 min (o bloco e a placa de fim do mês usam a mesma). */
-let leituraDasTemporadas: { em: number; p: Promise<Temporada[]> } | null = null;
-export function lerTemporadas(): Promise<Temporada[]> {
-  if (!leituraDasTemporadas || Date.now() - leituraDasTemporadas.em > VALIDADE_DA_LEITURA_MS) {
-    const p = servidorDaTemporada().then((s) => s.temporadasRecentes());
-    leituraDasTemporadas = { em: Date.now(), p };
-    p.catch(() => {
-      if (leituraDasTemporadas?.p === p) leituraDasTemporadas = null; // sem internet: a próxima Home tenta de novo
-    });
-  }
-  return leituraDasTemporadas.p;
-}
+// A leitura das temporadas é a mesma do selo da pré-temporada.
+import { lerTemporadas, servidorDaTemporada, VALIDADE_DA_LEITURA_MS } from '../servidor/temporadas';
 
 interface TabelaDoMes {
   temporada: Temporada;
