@@ -974,3 +974,11 @@ Textos da caixa do sininho (`docs/visual.md`, "Central de avisos"). Texto fixo e
 | Aquecimento | Conheça os outros jogos | Um aquecimento de 1 minuto pelos jogos. | Abrir |
 
 Fixos: título "Avisos"; grupo "Já vistos"; "Dispensar"; caixa vazia "Tudo em dia" e "Quando o jogo tiver novidade pra você, ela aparece aqui."; rótulo do sininho "Avisos" ou "Avisos, N novos".
+
+## 18. Conquistas no Perfil
+
+Texto fixo do bloco Conquistas do Perfil (`docs/visual.md`, seção 3.1), em `src/jogo/conquistasPerfil.ts`, sem sorteio e fora deste banco: o `npm run frases` não lê esta seção. Passa pelo checklist da seção 1, sem urgência, contagem ou "falta pouco"; o número sai da régua dos Lances (bronze com 5 gols no mesmo lance).
+
+- Sem nenhuma medalha: "Medalheiro vazio por enquanto. 5 gols valendo no mesmo lance e o bronze é seu."
+- Com medalha, a linha é a do resultado (`docs/jogos/lances.md`, "Medalhas e Conquistas"): "Rumo ao ouro · 24/50", com o título do lance embaixo.
+- Troféus: "N troféus do [time]" (com o artigo); sem troféu, "Ainda não".

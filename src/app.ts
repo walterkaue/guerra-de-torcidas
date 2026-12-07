@@ -31,7 +31,7 @@ export interface DadosResultado {
 
 export type Rota =
   | { tela: 'inicio' }
-  /** `aba`: abre direto numa aba do Ranking (o atalho do Perfil leva às Conquistas). */
+  /** `aba`: abre direto numa aba do Ranking; `sub`, na sub-aba (o bloco Conquistas do Perfil abre Medalhas ou Galeria). */
   | { tela: 'ranking'; aba?: 'conquistas' | 'cidades' | 'temporada'; sub?: 'galeria' | 'campeas' | '52semanas' }
   | { tela: 'palpites' }
   | { tela: 'perfil' }

@@ -54,6 +54,7 @@ Nada disso tem lembrete automático.
 - **Aquecimento:** de ponta a ponta num aparelho limpo; o palpite da estação 5 em Palpites e os +20 XP; não testadas à mão: as dicas de morte súbita, cavadinha pega no meio, altura errada e 3 cobranças sem efeito.
 - **Cidade:** escolher pelo convite do resultado e pelo Perfil; tocar duas vezes no lembrete da central de avisos; a aba Cidades.
 - **Troféus:** papel picado e vibração ao subir de medalha; a ⭐ continua depois de fechar o site.
+- **Conquistas no Perfil (07/12), depois de publicar, no Android e no iPhone:** a Carreira inteira sem rolar e a faixa "Conquistas" na primeira tela; as medalhas batem com Tabela > Conquistas e o "N troféus" com o topo da Galeria; tocar em "Ver medalhas" e "Ver galeria" abre a sub-aba certa; em modo avião, o "Tentar de novo" sem nada pular; com "Remover animações", o ouro sem brilho.
 
 ## Só o Kauê faz
 

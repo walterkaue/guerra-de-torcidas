@@ -6,6 +6,7 @@
 
 | Data | Decisão ou mudança |
 |---|---|
+| 07/12/2026 | Bloco Conquistas no Perfil, abaixo da Carreira: medalhas da pessoa (três totais e a mais perto de sair) e troféus da torcida no jogo ("N troféus do [time]"), cada metade abrindo sua sub-aba de Tabela > Conquistas; sai o atalho de texto "Conquistas". Só leitura, nada novo no servidor. Decidido pelo Kauê (`docs/visual.md` 3.1). |
 | 01/12/2026 | Zerar da pré-temporada na quarta 02/12/2026, antes das 20h (a 38ª é às 21h30): estreia em dezembro, série única; Séries A e B em janeiro. Decidido pelo Kauê (A03). |
 | 01/12/2026 | Natal da Torcida (J02) fora do jogo em 2026: o Natal aparece só nas redes. O J02 volta em novembro de 2027; o motor de eventos (J01) nasce com o Carnaval (J03), com desenho em janeiro. Decidido pelo Kauê. |
 | 01/12/2026 | Palpite em 2027, rota 1: temporada nova com as regras de hoje (rodadas 1 a 38 de 2027 separadas das de 2026, Palpiteiro do Brasileirão 2027 do zero, 2026 no histórico), construída em dezembro (PALPITE-2027), com revisão de segurança antes de publicar. Decidido pelo Kauê. |

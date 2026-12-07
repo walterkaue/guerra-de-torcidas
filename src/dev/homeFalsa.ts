@@ -12,6 +12,8 @@
 //   &x1NaoExiste      o resumo vem null (o código não existe)
 //   &x1SemGols, &x1SemTentativas   as tentativas de quem chamou nos Lances (src/dev/tentativasFalsas.ts)
 //   &chamouSemApelido  quem chamou nos Lances não tem apelido (menos de 16 ou sem apelido): "de quem te chamou"
+// Bloco Conquistas do Perfil: &conquistas= cheia (o padrão: ouro, prata e bronze e 1 flâmula do time), vazia (nenhuma
+//   medalha e nenhum troféu), semTrofeu (medalhas, Galeria vazia), pre (Galeria em pré-temporada), carregando ou erro.
 
 import { ID_OUTRO, TIMES } from '../dados/times';
 import { bonecoFalsoDeQuemChamou, timeFalsoDeQuemChamou } from './bonecoDeCampoFalso'; // o boneco falso em campo (&boneco=, &semBoneco, &emCampo=0, &chamouBoneco=, &chamouSemBoneco)
@@ -195,3 +197,41 @@ export async function salvarEmCampo(ligado: boolean): Promise<{ emCampo: boolean
   if (params.has('emCampoFalha')) throw new ErroServidor('limite');
   return { emCampo: ligado };
 }
+
+// ---------- bloco Conquistas do Perfil (&conquistas=) ----------
+
+const conquistas = params.get('conquistas') ?? 'cheia';
+const lerConquistas = async <T>(v: () => Promise<T>): Promise<T> => {
+  if (conquistas === 'carregando') return new Promise<T>(() => {});
+  if (conquistas === 'erro') {
+    await espera(null);
+    throw new ErroServidor('falha');
+  }
+  return v();
+};
+
+/** Medalhas da pessoa: um ouro, uma prata (rumo ao ouro · 24/50), um bronze (rumo à prata · 7/20) e uma disputa de pênaltis com bronze. */
+export const minhasMedalhas = () =>
+  lerConquistas(async () => {
+    if (conquistas === 'vazia') return espera([]);
+    const [{ LANCES }, { DISPUTAS }, { itemPenaltis }] = await Promise.all([import('../dados/lances'), import('../dados/disputas'), import('../jogo/regraLances')]);
+    return espera([
+      { lance_id: LANCES[0].id, gols: 52, recriados: 11, vitorias: 0, medalha: 'ouro' as const },
+      { lance_id: LANCES[1].id, gols: 24, recriados: 3, vitorias: 0, medalha: 'prata' as const },
+      { lance_id: LANCES[2].id, gols: 7, recriados: 0, vitorias: 0, medalha: 'bronze' as const },
+      { lance_id: itemPenaltis(DISPUTAS[0].id), gols: 12, recriados: 0, vitorias: 2, medalha: 'bronze' as const },
+    ]);
+  });
+
+export const temporadas = () =>
+  lerConquistas(() => espera([{ mes: '2026-12-01', pre_temporada: conquistas === 'pre' }]));
+
+/** Troféus do time: 1 flâmula (campeão da semana de 30/11), ou nenhum em &conquistas=vazia e semTrofeu. */
+export const trofeusDoTime = (timeId: string) =>
+  lerConquistas(() =>
+    espera(
+      conquistas === 'vazia' || conquistas === 'semTrofeu'
+        ? []
+        : [{ trofeu: 'campeao_semana' as const, prateleira: 'trofeus' as const, time_id: timeId, semana: '2026-11-30', mes: null, serie: null }],
+    ),
+  );
