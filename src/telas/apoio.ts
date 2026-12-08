@@ -125,7 +125,7 @@ function desenharApoio(root: HTMLElement, sair: () => void): void {
       ${
         pix
           ? `<section class="apoio-pix" aria-label="Pix">
-              <p class="rotulo">Ou manda um Pix</p>
+              <p class="rotulo">${link ? 'Ou manda um Pix' : 'Manda um Pix'}</p>
               <code class="apoio-chave">${esc(pix)}</code>
               <button class="botao botao-sec" type="button" data-acao="copiar">Copiar</button>
               <p class="nota">O Pix cai na conta do Kauê Sevilhano Walter, que faz o jogo.</p>

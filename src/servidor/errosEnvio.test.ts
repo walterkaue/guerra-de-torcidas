@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { conferirErro } from '../jogo/erros';
 import { montar } from './errosEnvio';
 
@@ -15,5 +15,41 @@ describe('envio do registro de erros', () => {
 
   it('antes da 1ª tela, "carregando"', () => {
     expect(montar({ tipo: 'erro', mensagem: 'boom', erro: null, tela: null }).tela).toBe('carregando');
+  });
+});
+
+// Só no site publicado, como o funil: gravação de vídeo e teste local não sujam a placa "Erros" do #admin.
+describe('envio do registro de erros: só no site publicado', () => {
+  let fetches: string[];
+
+  async function mandarDe(hostname: string): Promise<void> {
+    vi.resetModules();
+    vi.stubGlobal('location', { hostname });
+    const { mandar } = await import('./errosEnvio');
+    mandar({ tipo: 'erro', mensagem: 'boom', erro: null, tela: null });
+  }
+
+  beforeEach(() => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://abcdef.supabase.co');
+    fetches = [];
+    vi.stubGlobal('localStorage', { getItem: () => null });
+    vi.stubGlobal('fetch', (url: string) => {
+      fetches.push(url);
+      return Promise.resolve(new Response());
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it.each(['localhost', '127.0.0.1', '[::1]', 'jogo.localhost', 'LOCALHOST'])('em %s não manda nada', async (h) => {
+    await mandarDe(h);
+    expect(fetches).toEqual([]);
+  });
+
+  it.each(['torcida.kauewalter.com.br', 'localhost.com.br'])('em %s manda', async (h) => {
+    await mandarDe(h);
+    expect(fetches).toEqual(['https://abcdef.supabase.co/functions/v1/erro']);
   });
 });

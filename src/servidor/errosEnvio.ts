@@ -6,6 +6,7 @@ import { limparMensagem, motivoDoErro, nomeDaTela, versaoDoScript, type ErroDoNa
 import { qualidade } from '../telas/qualidade';
 import type { ErroCru } from './erros';
 import { token } from './funilEnvio';
+import { emSiteLocal } from './siteLocal';
 
 const BASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 
@@ -38,7 +39,7 @@ export function montar(e: ErroCru): ErroDoNavegador {
 
 export function mandar(e: ErroCru): void {
   try {
-    if (!BASE) return;
+    if (!BASE || emSiteLocal()) return;
     const body = JSON.stringify({ t: token(), e: montar(e) });
     fetch(`${BASE}/functions/v1/erro`, { method: 'POST', body, keepalive: true, mode: 'no-cors' }).catch(() => undefined);
   } catch {
