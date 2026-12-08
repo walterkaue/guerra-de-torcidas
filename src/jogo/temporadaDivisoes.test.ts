@@ -119,12 +119,12 @@ describe('se a semana fechasse agora', () => {
     expect(linhaDaProjecao(p, 'a', cha)).toContain('ninguém jogou pela Chapecoense');
   });
 
-  it('série única fala "entre os 20"; sem semana travada, sem o rumo', () => {
+  it('série única fala "na série única"; sem semana travada, sem o rumo', () => {
     const unica = serie('unica', Array(20).fill(0)).map((l) => ({ ...l, ultima_posicao: null }));
     const ids = unica.map((l) => l.time_id);
     const p = projetarSemana(unica, aoVivo([...ids.slice(3), ...ids.slice(0, 3)]), 't4')!;
     expect(p).toMatchObject({ agora: null, depois: 1, seta: null });
-    expect(linhaDaProjecao(p, 'unica', cru)).toBe('Se a semana fechasse agora: 1º entre os 20 esta semana, +25');
+    expect(linhaDaProjecao(p, 'unica', cru)).toBe('Se a semana fechasse agora: 1º na série única esta semana, +25');
   });
 
   it('ranking vazio: sem projeção (nada de descia inventado)', () => {

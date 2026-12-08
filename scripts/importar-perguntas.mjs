@@ -54,7 +54,7 @@ console.log(
   `Perguntas: ${todas.length} · revisadas: ${porStatus('revisada').length} · aposentadas: ${porStatus('aposentada').length} · rascunho (ignoradas): ${porStatus('rascunho').length}`,
 );
 
-// Cobertura das revisadas (mesma cota para os 20 clubes).
+// Cobertura das revisadas (mesma cota para todos os clubes).
 const revisadas = porStatus('revisada');
 if (revisadas.length) {
   console.log('\nRevisadas por clube (fácil/média/difícil/craque):');

@@ -26,7 +26,7 @@ import type { NumeroDaFicha } from './galeria';
 
 export interface EntradaDosDadosDoMes {
   temporada: Temporada;
-  /** Todas as linhas do mês (as 20), com `posicao_final` e `destino`. */
+  /** Todas as linhas do mês (as duas séries, ou a série única), com `posicao_final` e `destino`. */
   linhas: readonly LinhaTemporada[];
   /** A linha do meu time. */
   linha: LinhaTemporada;

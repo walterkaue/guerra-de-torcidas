@@ -8,7 +8,7 @@ export const COLUNAS = [
   'placar_disputa', 'fonte', 'fonte2', 'verificada_em', 'status', 'observacao',
 ];
 
-/** Os 20 clubes e a Seleção, aberta a todos. */
+/** Os clubes do jogo e a Seleção, aberta a todos. */
 export const CLUBES_DISPUTA = [...CLUBES, 'selecao'];
 export const STATUS = ['rascunho', 'revisada', 'ativa', 'aposentada'];
 /** A fase vira a frase do jogo: "Final de 2018: foi 4 x 3." */
@@ -68,7 +68,7 @@ function errosDoPlacar(placar) {
 export function validarDisputa(d) {
   const erros = [];
   const clubeOk = CLUBES_DISPUTA.includes(d.clube);
-  if (!clubeOk) erros.push(`clube "${d.clube}" não é um dos 20 nem "selecao"`);
+  if (!clubeOk) erros.push(`clube "${d.clube}" não é um time do jogo nem "selecao"`);
 
   const ano = /^\d{4}-\d{2}-\d{2}$/.test(d.data) && !Number.isNaN(Date.parse(d.data)) ? d.data.slice(0, 4) : null;
   if (!ano) erros.push(`data "${d.data}" (use AAAA-MM-DD)`);

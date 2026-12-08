@@ -113,7 +113,7 @@ export function resumoDaProva(passos: readonly Passo[], fim: Fim): string {
 }
 
 // ---------------------------------------------------------------------------
-// Sorteio da escada: 4 clubes diferentes, sorteados de forma uniforme entre os 20
+// Sorteio da escada: 4 clubes diferentes, sorteados de forma uniforme entre os clubes com perguntas
 // (nunca pelo tamanho da torcida), e 4 gerais. Cada degrau tem 1 de clube e 1 geral.
 // ---------------------------------------------------------------------------
 
@@ -135,6 +135,14 @@ export function embaralhar<T>(lista: readonly T[], sortear: Sorteio): T[] {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+/**
+ * Só entram no sorteio os clubes que têm pergunta ativa (os times novos ficam de fora até o banco chegar).
+ * Mantém a ordem de `clubes`: com todos presentes, a mesma semente dá o mesmo sorteio de sempre.
+ */
+export function clubesSorteaveis(clubes: readonly string[], comPerguntas: ReadonlySet<string>): string[] {
+  return clubes.filter((c) => comPerguntas.has(c));
 }
 
 export function montarEscada(clubes: readonly string[], sortear: Sorteio): Vaga[] {

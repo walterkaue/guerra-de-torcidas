@@ -44,14 +44,14 @@ Inspirada no formato de escada e "parar ou seguir" dos programas de perguntas da
 - Risco aceito: busca no Google em outro aparelho. Defesa: 20 s, perguntas que não se resolvem com uma busca simples, banco grande e sem repetição.
 
 ### Banco de perguntas
-- **Cada pergunta guarda:** texto, 4 alternativas, a certa, degrau, clube (um dos 20 ou "geral"), tema, **fonte (link)**, data da verificação, status (rascunho, revisada, ativa, aposentada).
+- **Cada pergunta guarda:** texto, 4 alternativas, a certa, degrau, clube (um time do jogo ou "geral"), tema, **fonte (link)**, data da verificação, status (rascunho, revisada, ativa, aposentada).
 - **Fontes aceitas:** CBF, site oficial do clube ou da federação, veículo de imprensa esportiva, ogol.com.br. Wikipédia só junto com outra fonte.
 - **Fatos fechados:** sempre com data ("Em 2019, quem…"). Nada que muda com o tempo ("quem é o técnico atual?").
 - **Pode:** títulos, gols, artilheiros, recordes, estádios, fundação, apelidos de clubes, transferências, escalações históricas, regras do jogo.
 - **Não pode:** além do que "Nomes reais" proíbe (vida pessoal, polêmica, processo, crime, saúde, religião, política, menores de idade): **tragédias, mortes e acidentes**; **guerra**, nem como contexto (o validador barra "guerra", "bombardeio", "ditadura", "óbito" e "assassinato"; "Guerra de Torcidas" passa por ser o nome do jogo, e apelido de jogo de futebol, como "Batalha dos Aflitos", não é tema de guerra); rebaixamentos, goleadas sofridas e vexames (a pergunta celebra o clube; a zoeira é do narrador); qualquer tema de aposta.
-- **Equilíbrio entre os 20 clubes:**
+- **Equilíbrio entre os clubes:**
   - **Mesma cota para todos.** Meta do lançamento público: 30 por clube (9 fáceis, 9 médias, 6 difíceis, 6 de craque) + 200 gerais = **800**, depois ~100 novas por semana, sempre repondo por igual. Pergunta válida não é aposentada por um clube ter mais que a cota.
-  - **Cada partida:** 4 perguntas de 4 clubes diferentes, sorteados de forma uniforme entre os 20 (nunca pelo tamanho da torcida), e 4 gerais.
+  - **Cada partida:** 4 perguntas de 4 clubes diferentes, sorteados de forma uniforme entre os clubes que têm pergunta ativa (nunca pelo tamanho da torcida), e 4 gerais. Os 4 de 2027 entram no sorteio quando as perguntas deles chegarem (janeiro); a lista sai de `prova_clubes_com_perguntas()`.
   - Clubes com menos história nacional (Mirassol, Remo, Bragantino, Chapecoense) têm a mesma cota; as difíceis podem vir de campanhas recentes, estádio, fundação e acessos.
   - **Fácil de clube** não pede final antiga, estádio, nome de fundação, ano do título anterior nem artilheiro de campanha (isso é média); cada clube mantém 3 fáceis.
   - **Painel de cobertura** (consulta no banco): perguntas ativas por clube × degrau e acerto médio por clube. Clube com acerto muito fora da média tem as perguntas recalibradas.

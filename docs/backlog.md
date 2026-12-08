@@ -99,7 +99,7 @@
 | D08 | ~~Palpite nos Estaduais~~ | C | **Decidido em 01/12:** rota 1, especiais cadastrados à mão no `#admin` (`jogos/crava.md`). Fica de ideia: D10 e D11. | P1 | P | Chat |
 | D10 | Juntar os especiais do mesmo fim de semana | C | Numa tela só; avaliar depois do 1º fim de semana dos Estaduais. | P2 | P | Chat |
 | D11 | Estaduais automáticos em 2028 | C | API paga com todos os jogos dos times do jogo, no lugar do cadastro à mão. | P3 | G | Chat |
-| D12 | Times de 2027 (24) e Palpite 2027 | C | **Dezembro:** TIMES-2027 (24 times, merge primeiro) e PALPITE-2027 (temporada nova), em paralelo, com revisão de segurança dos dois antes de publicar (antes de 27/01/2027). | P0 | G | Claude |
+| D12 | Times de 2027 (24) e Palpite 2027 | C | TIMES-2027 feito (24 times; os 4 novos na Série B em 01/02/2027); falta a revisão de segurança. PALPITE-2027 (temporada nova) em dezembro; os dois publicam depois da revisão, antes de 27/01/2027. | P0 | G | Claude |
 | D13 | Conteúdo dos 4 times de 2027: Casa, Prova, Seja sócio e lances | C | Janeiro, pelo pipeline do Gemini com revisão (`orquestracao.md`, seção 6). | P1 | M | Chat → Claude |
 | D14 | Regra da lista de times para 2028 | C | Decidir no fim de 2027. | P2 | P | Chat |
 

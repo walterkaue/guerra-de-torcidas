@@ -125,6 +125,24 @@ describe('tela única: favoritos, seu time, Seleção e outros', () => {
   });
 });
 
+describe('tela única com seu time sem lances próprios (os times de 2027)', () => {
+  const itens = [
+    { id: 'outro-1', clube: 'santos' },
+    { id: 'sel-1', clube: 'selecao' },
+    { id: 'outro-2', clube: 'bahia' },
+    { id: itemPenaltis('disputa-1'), clube: 'flamengo' },
+  ];
+  const ids = (filtro: 'todos' | 'meus' | 'perto', favs: string[] = []) =>
+    ordenarTelaUnica(itens, new Map(), filtro, new Set(favs), 'novorizontino').map((i) => i.id);
+
+  it('o grupo "seu time" fica vazio: Seleção primeiro, depois os outros, na ordem de chegada', () => {
+    expect(ids('todos')).toEqual(['sel-1', 'outro-1', 'outro-2', itemPenaltis('disputa-1')]);
+    expect(ids('todos', ['outro-2'])).toEqual(['outro-2', 'sel-1', 'outro-1', itemPenaltis('disputa-1')]);
+    expect(ids('perto')).toHaveLength(4);
+    expect(ids('meus')).toEqual([]);
+  });
+});
+
 describe('textos da regra nova', () => {
   it('limite do dia: 10 somando pênaltis e Lances, e a partida vira treino', () => {
     expect(AVISO_LIMITE_DO_DIA).toBe('Já jogou as 10 valendo de hoje. Agora é treino, pra calibrar o pé: sem ponto nem medalha.');
