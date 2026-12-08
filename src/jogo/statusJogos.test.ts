@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { JogoBasico } from './cravaTela';
 import {
+  avisoDaPrimeiraRodada,
   brasileiraoEncerrado,
   faltamDosLances,
   formatarFecha,
@@ -144,5 +145,46 @@ describe('depois da 38ª e jogos especiais', () => {
     expect(proximoEspecial(jogos, agora)?.id).toBe('perto');
     expect(linhaDoProximoEspecial(fim38, agora)).toBe('Sem jogo para palpitar agora. Volta em janeiro.');
     expect(proximoEspecial([...fim38, final('velho', -24 * 30, { confirmado_em: '2026-09-22T12:00:00Z' })], agora)).toBeNull();
+  });
+});
+
+describe('1ª rodada do ano novo', () => {
+  const utc = (s: string) => new Date(`${s}Z`);
+  const j = (id: string, rodada: number, inicio: string, extra: Partial<JogoBasico> = {}): JogoBasico => ({
+    id,
+    rodada,
+    inicio: `${inicio}Z`,
+    status_api: 'TIMED',
+    confirmado_em: null,
+    anulado: false,
+    ...extra,
+  });
+  const fim38 = j('a', 38, '2026-12-02T22:00:00', { confirmado_em: '2026-12-03T00:30:00Z' });
+  const r1 = j('r1', 2701, '2027-01-27T22:00:00');
+
+  it('próximo: a 1ª rodada do Brasileirão quando não há especial aberto', () => {
+    expect(linhaDoProximoEspecial([fim38, r1], utc('2026-12-10T12:00:00'))).toBe('Próximo: 1ª rodada do Brasileirão · qua 27/01 · 19h');
+  });
+  it('próximo: com especial aberto, vale o que começa mais cedo', () => {
+    const cedo = j('e1', 1500, '2027-01-24T21:00:00', { competicao: 'Supercopa Rei' });
+    expect(linhaDoProximoEspecial([fim38, r1, cedo], utc('2026-12-10T12:00:00'))).toBe('Próximo: Supercopa Rei · dom 24/01 · 18h');
+    const tarde = j('e2', 1501, '2027-02-10T21:00:00', { competicao: 'Paulistão' });
+    expect(linhaDoProximoEspecial([fim38, r1, tarde], utc('2026-12-10T12:00:00'))).toBe('Próximo: 1ª rodada do Brasileirão · qua 27/01 · 19h');
+  });
+  it('encerramento de 2026 sai quando a 1ª de 2027 entra em foco', () => {
+    expect(brasileiraoEncerrado([fim38, r1], utc('2026-12-10T12:00:00'))).toBe(true);
+    expect(brasileiraoEncerrado([fim38, r1], utc('2027-01-21T12:00:00'))).toBe(false);
+  });
+  it('aviso do #admin: só a partir de 20/01 e sem a 1ª rodada do ano', () => {
+    expect(avisoDaPrimeiraRodada([fim38], 2027, utc('2027-01-19T23:00:00'))).toBeNull(); // 20h59 de Brasília do dia 19
+    expect(avisoDaPrimeiraRodada([fim38], 2027, utc('2027-01-20T02:59:00'))).toBeNull();
+    expect(avisoDaPrimeiraRodada([fim38], 2027, utc('2027-01-20T03:00:00'))).toBe('A API ainda não trouxe a 1ª rodada de 2027.');
+    expect(avisoDaPrimeiraRodada([fim38, r1], 2027, utc('2027-01-25T12:00:00'))).toBeNull();
+    // a 2ª sozinha não basta
+    expect(avisoDaPrimeiraRodada([fim38, j('x', 2702, '2027-02-03T22:00:00')], 2027, utc('2027-01-25T12:00:00'))).not.toBeNull();
+  });
+  it('aviso em 2026 olha a 32ª', () => {
+    expect(avisoDaPrimeiraRodada([], 2026, utc('2026-10-01T12:00:00'))).toBe('A API ainda não trouxe a 32ª rodada de 2026.');
+    expect(avisoDaPrimeiraRodada([j('x', 32, '2026-10-30T22:00:00')], 2026, utc('2026-10-01T12:00:00'))).toBeNull();
   });
 });

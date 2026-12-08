@@ -2,7 +2,7 @@
 // Leitura dos jogos da API v4 do football-data.org (competição BSA). Puro: a função
 // sincronizar-jogos usa uma cópia deste arquivo; o teste garante que nenhum time fica sem par.
 
-import { PRIMEIRA_RODADA, ULTIMA_RODADA } from './crava.ts';
+import { ANO_INICIAL, anoDaRodada, numeroDaRodada, primeiraRodada, ULTIMA_RODADA } from './crava.ts';
 
 /**
  * Palavras que identificam cada time no nome da API (sem acento, minúsculas).
@@ -76,6 +76,8 @@ export interface PartidaApi {
   utcDate: string;
   status: string;
   matchday: number | null;
+  /** Temporada da partida na API; `startDate` é "AAAA-MM-DD". */
+  season?: { startDate?: string | null } | null;
   homeTeam: TimeApi;
   awayTeam: TimeApi;
   score?: { fullTime?: { home: number | null; away: number | null } | null } | null;
@@ -98,13 +100,66 @@ export interface LeituraDaApi {
   semPar: string[];
 }
 
-/** Converte as partidas da API nos jogos das rodadas 32 a 38. Jogo com time sem par fica de fora. */
-export function lerPartidas(partidas: readonly PartidaApi[]): LeituraDaApi {
+/** No máximo este tanto de anos por sincronização (uma chamada à API por ano; o plano permite 10 por minuto). */
+export const MAX_ANOS_POR_SINCRONIZACAO = 3;
+
+/**
+ * Anos a buscar na API: o da configuração e cada ano anterior que ainda tenha jogo pendente (adiado e não
+ * disputado). `rodada` é o número (chave) da rodada do jogo; jogo especial (sem ano) é ignorado.
+ * Sem repetir, em ordem crescente; passando do máximo, ficam o ano da configuração e os mais antigos.
+ */
+export function anosParaBuscar(anoConfig: number, pendentes: readonly { rodada: number }[]): number[] {
+  const anteriores = new Set<number>();
+  for (const j of pendentes) {
+    const ano = anoDaRodada(j.rodada);
+    if (ano !== null && ano < anoConfig) anteriores.add(ano);
+  }
+  const lista = [...anteriores].sort((a, b) => a - b).slice(0, MAX_ANOS_POR_SINCRONIZACAO - 1);
+  return [...lista, anoConfig];
+}
+
+/**
+ * Como a sincronização fecha o registro: deu certo se algum ano respondeu. A mensagem leva a falha de cada ano
+ * ("API 2027 respondeu 404") e o "Time sem par", mesmo quando deu certo: o #admin mostra a mensagem nos dois casos.
+ */
+export function fechoDaSincronizacao(
+  respondeu: number,
+  falhas: readonly string[],
+  semPar: readonly string[],
+): { ok: boolean; mensagem: string | null } {
+  const mensagem = [...falhas, ...(semPar.length ? ['Time sem par'] : [])].join('; ') || null;
+  return { ok: respondeu > 0, mensagem };
+}
+
+/** Valor de `config_crava.ano_brasileirao` como ano; ausente ou inválido vira o ano inicial (2026). */
+export function anoDaConfig(valor: unknown): number {
+  const n = Number(valor);
+  return Number.isInteger(n) && n >= ANO_INICIAL && n <= 2099 ? n : ANO_INICIAL;
+}
+
+/**
+ * A partida é mesmo do ano pedido? Trava contra a API responder outra temporada (a atual, por exemplo, quando a
+ * pedida ainda não existe): sem ela, os jogos de um ano seriam regravados nas rodadas do outro. Vale o início da
+ * temporada que a API informa; sem ele, o ano do jogo (o Brasileirão começa e acaba no mesmo ano).
+ */
+export function partidaDoAno(p: PartidaApi, ano: number): boolean {
+  const inicio = p.season?.startDate;
+  if (inicio) return Number(inicio.slice(0, 4)) === ano;
+  const quando = Date.parse(p.utcDate);
+  return !Number.isNaN(quando) && new Date(quando - 3 * 3600_000).getUTCFullYear() === ano;
+}
+
+/**
+ * Converte as partidas da API de um ano nos jogos das rodadas que o Palpite cobre (em 2026, 32 a 38; depois, 1 a 38),
+ * com o número (chave) da rodada já com o ano. Jogo com time sem par fica de fora.
+ */
+export function lerPartidas(partidas: readonly PartidaApi[], ano: number): LeituraDaApi {
   const jogos: JogoSincronizado[] = [];
   const semPar = new Set<string>();
   for (const p of partidas) {
-    const rodada = p.matchday ?? 0;
-    if (rodada < PRIMEIRA_RODADA || rodada > ULTIMA_RODADA) continue;
+    const matchday = p.matchday ?? 0;
+    if (matchday < primeiraRodada(ano) || matchday > ULTIMA_RODADA || !partidaDoAno(p, ano)) continue;
+    const rodada = numeroDaRodada(ano, matchday);
     const mandante = timeDaApi(p.homeTeam);
     const visitante = timeDaApi(p.awayTeam);
     if (!mandante) semPar.add(p.homeTeam.name ?? p.homeTeam.shortName ?? `id ${p.homeTeam.id}`);
@@ -130,6 +185,9 @@ export const STATUS_ADIADO = ['POSTPONED', 'SUSPENDED', 'CANCELLED'];
 
 export interface ResultadoTemporada {
   api_id: number;
+  /** Ano do campeonato. */
+  ano: number;
+  /** A rodada dentro do campeonato (1 a 38), sem o ano. */
   rodada: number;
   mandante_id: string;
   visitante_id: string;
@@ -139,16 +197,18 @@ export interface ResultadoTemporada {
 }
 
 /** Jogos já terminados da temporada inteira (qualquer rodada), para a tabela e os indicadores. */
-export function lerResultados(partidas: readonly PartidaApi[]): ResultadoTemporada[] {
+export function lerResultados(partidas: readonly PartidaApi[], ano: number): ResultadoTemporada[] {
   const lista: ResultadoTemporada[] = [];
   for (const p of partidas) {
     const gols = p.score?.fullTime;
     if ((p.status !== 'FINISHED' && p.status !== 'AWARDED') || gols?.home == null || gols?.away == null) continue;
+    if (!partidaDoAno(p, ano)) continue;
     const mandante = timeDaApi(p.homeTeam);
     const visitante = timeDaApi(p.awayTeam);
     if (!mandante || !visitante || !p.matchday || Number.isNaN(Date.parse(p.utcDate))) continue;
     lista.push({
       api_id: p.id,
+      ano,
       rodada: p.matchday,
       mandante_id: mandante,
       visitante_id: visitante,

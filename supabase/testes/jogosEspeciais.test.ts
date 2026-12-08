@@ -524,7 +524,7 @@ describe('palpite, pontos e rankings', () => {
     expect(await crava()).toBe(20);
     await valendoDesde(38);
     expect(await crava()).toBe(20);
-    await valendoDesde(99); // ensaio ligado: nada soma, nem o especial
+    await valendoDesde(9999); // ensaio ligado: nada soma, nem o especial
     expect(await crava()).toBeNull();
     await valendoDesde(32);
     await servidor('select public.recalcular_ranking($1)', [semana]);

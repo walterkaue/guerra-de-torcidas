@@ -6,7 +6,7 @@ import { LANCES_POR_CLUBE } from '../dados/lancesResumo';
 import { ID_OUTRO, TIMES, corDeTexto, corDoRivalNoDuelo, timePorId, type Time } from '../dados/times';
 import { prefs } from '../estado';
 import { fecharAbandonado, limparPendente } from '../jogo/aquecimento';
-import { AVISO_RESENHA, ehEspecial, linhaPosicaoFinal, torcidaQueMaisPontuou } from '../jogo/cravaTela';
+import { anoDaTemporada, AVISO_RESENHA, ehEspecial, linhaPosicaoFinal, rodadaEmFoco, torcidaQueMaisPontuou } from '../jogo/cravaTela';
 import { arrumar, avisosDaCaixa, idDoTermos, lerEstado, numeroDoSininho, rotuloDoSininho, type EntradaDaCaixa } from '../jogo/avisosCaixa';
 import { avisoDosTermos, DATA_DA_VERSAO } from '../jogo/termos';
 import { barraDoTime, TEXTO_SEM_REDE, type BarraDoTime, type LinhaDaSemana } from '../jogo/barraDoTime';
@@ -400,13 +400,16 @@ export function telaInicio(root: HTMLElement, _rota: Rota): () => void {
   const elSubtituloCrava = elCard('crava').querySelector<HTMLElement>('.o-que-e')!;
   const subtituloCrava = elSubtituloCrava.textContent ?? '';
 
-  function carregarFim(): void {
+  function carregarFim(jogosDoCrava: readonly Jogo[]): void {
     fimPedido = true;
+    // O encerramento é o do ano da temporada da rodada em foco.
+    const foco = rodadaEmFoco(jogosDoCrava, new Date());
+    const ano = (foco === null ? null : anoDaTemporada(jogosDoCrava, foco)) ?? undefined;
     servidor()
       .then(async (api) => {
         const [pos, ranking] = await Promise.all([
-          time ? api.minhaPosicaoCrava(null).catch(() => null) : Promise.resolve(null),
-          api.rankingCrava(null).catch(() => []),
+          time ? api.minhaPosicaoCrava(null, ano).catch(() => null) : Promise.resolve(null),
+          api.rankingCrava(null, ano).catch(() => []),
         ]);
         const lider = torcidaQueMaisPontuou(ranking);
         if (saiu) return;
@@ -426,7 +429,7 @@ export function telaInicio(root: HTMLElement, _rota: Rota): () => void {
       const s = statusCrava(crava.jogos, palpites, agora);
       elCard('crava').classList.toggle('encerrado', !!s?.encerrado);
       if (s?.encerrado) {
-        if (!fimPedido) carregarFim();
+        if (!fimPedido) carregarFim(crava.jogos);
         elSubtituloCrava.textContent = [
           'Brasileirão encerrado',
           fim?.posicao,

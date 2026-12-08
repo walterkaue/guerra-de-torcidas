@@ -14,9 +14,36 @@ export const GOLS_MAX = 9;
 export const PESO_TORCIDA = 2;
 /** …com teto de 300 por rodada (o mesmo que um dia de minigames). */
 export const TETO_RODADA = 300;
-/** Rodadas do Brasileirão 2026 cobertas pelo Crava. */
-export const PRIMEIRA_RODADA = 32;
+/** Última rodada do Brasileirão, em qualquer ano. */
 export const ULTIMA_RODADA = 38;
+/** Primeiro ano do Palpite. As rodadas de 2026 têm o número puro (32 a 38). */
+export const ANO_INICIAL = 2026;
+/** `config_crava.valendo_desde_rodada` com este valor (ou mais): modo ensaio, nada soma no ranking da semana. */
+export const ENSAIO = 9999;
+/** Faixa dos números (chaves) de jogo especial: de 1001 até aqui. */
+const ULTIMO_ESPECIAL = 2700;
+
+/**
+ * Rodadas do Brasileirão que o Palpite cobre em cada ano: 2026 entrou na 32ª; de 2027 em diante, a temporada inteira.
+ */
+export const primeiraRodada = (ano: number): number => (ano === ANO_INICIAL ? 32 : 1);
+
+/**
+ * O número (chave) da rodada no banco leva o ano de 2027 em diante: 2701 é a 1ª de 2027, 2838 a 38ª de 2028.
+ * As de 2026 ficam como nasceram (32 a 38). Os jogos especiais usam de 1001 a 2700. A ordem dos números é a
+ * do tempo. A mesma conta está nas colunas `ano` e `rodada_do_ano` de `rodadas` (20261201200000_palpite_2027.sql).
+ */
+export const numeroDaRodada = (ano: number, rodada: number): number =>
+  ano === ANO_INICIAL ? rodada : (ano - 2000) * 100 + rodada;
+
+/** O ano do Brasileirão de uma rodada pelo número dela; null no jogo especial. */
+export function anoDaRodada(numero: number): number | null {
+  if (numero <= ULTIMA_RODADA) return ANO_INICIAL;
+  return numero > ULTIMO_ESPECIAL ? 2000 + Math.floor(numero / 100) : null;
+}
+
+/** A rodada dentro do campeonato (1 a 38) pelo número (chave); o especial devolve o próprio número. */
+export const rodadaDoAno = (numero: number): number => (numero > ULTIMO_ESPECIAL ? numero % 100 : numero);
 
 export type Acerto = 'exato' | 'saldo' | 'vencedor' | 'errou';
 
@@ -169,5 +196,5 @@ export function linhaEmoji(resultados: readonly Pick<PontosDoJogo, 'acerto' | 'c
     .join('');
 }
 
-/** "34ª" */
-export const ordinalRodada = (n: number) => `${n}ª`;
+/** "34ª", pelo número (chave) da rodada: 2701 é a "1ª". */
+export const ordinalRodada = (numero: number) => `${rodadaDoAno(numero)}ª`;
