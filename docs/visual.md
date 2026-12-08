@@ -1,6 +1,7 @@
 # Revisão gráfica — direção "Transmissão de domingo"
 
-> Versão 1.18 · 29/11/2026 · **Direção aprovada em 18/10/2026; rota "Grafismo de TV" em 03/11/2026.** Mockups no canvas "Guerra de Torcidas — revisão gráfica" (Início, Partida, Resultado, Tabela, Palpite da Rodada).
+> Versão 1.19 · 07/12/2026 · **Direção aprovada em 18/10/2026; rota "Grafismo de TV" em 03/11/2026.** Mockups no canvas "Guerra de Torcidas — revisão gráfica" (Início, Partida, Resultado, Tabela, Palpite da Rodada).
+> Mudanças da 1.19: bloco Conquistas no Perfil, logo abaixo da Carreira, com as medalhas da pessoa e os troféus da torcida no jogo (seção 3.1).
 > Mudanças da 1.18: marca "Meio-Campo" no ícone do site, nos ícones de instalar, na prévia do link e nas redes (seção 4.8).
 > Mudanças da 1.17: barra do resultado opaca e barras de baixo com o espaço medido (seção 4, "Barras de baixo"); par principal × secundário em 1 : 1,4 também na barra do resultado; parcelas dos pênaltis com a quantidade no rótulo ("3 gols · +21"); placar da partida com siglas de 12 px em 2 linhas no celular estreito; "Escolher a cidade" no estilo claro; código do aviso de conexão com 12 px e 5,5:1.
 > Mudanças da 1.16: boneco em campo (o batedor da pessoa é o boneco montável, de costas e com o número) e bustos no desafio (seção 3, "Bonecos"; replay na 4.2).
@@ -174,7 +175,10 @@ Decidido em 31/10/2026. A aba "Carreira" da barra (que era "em breve") vira **Pe
 - **Crachá:** avatar, apelido (sem apelido: "Torcedor do [time]" com o artigo certo, e o botão "Escolher apelido", que leva ao campo e ao filtro de sempre, na escolha do time), time com "trocar", nível da Carreira com barra, quanto falta e quanto vale a próxima partida de hoje. Não mostra sequência de dias.
 - **Na semana:** posição geral e posição em cada minigame (pênaltis, Prova e Time do Dia pelo que o servidor já calcula; Palpite da Rodada pela rodada em foco).
 - **Recordes:** um por minigame.
-- **Conquistas:** atalho com selo "em breve" até o servidor dos Lances existir.
+- **Conquistas (07/12/2026):** placa com filete e faixa "Conquistas", logo abaixo da Carreira e acima de Na semana, só para quem tem time. A Carreira continua inteira sem rolar em 390 × 844, e a faixa "Conquistas" aparece na primeira tela. Duas metades que não se misturam, cada uma um botão de pelo menos 44 px:
+  - **Suas medalhas:** as três bolinhas das Conquistas (ouro, prata e bronze) com a contagem em número de bloco, a mesma leitura e a mesma soma de Tabela > Conquistas (`minhas_medalhas`). Embaixo, a medalha mais perto de sair, na linha do resultado ("Rumo à prata · 7/20") com o título do lance, pelo critério do "Perto do próximo". Sem nenhuma medalha, as três tracejadas e o convite do `docs/narrador.md` (seção 18). Um brilho curto no ouro, uma vez, fora do movimento reduzido e do modo Leve. "Ver medalhas" abre Tabela > Conquistas em Medalhas.
+  - **Troféus da torcida no jogo:** a taça, a flâmula (nas cores do time) ou o megafone da Galeria e "N troféus do [time]", a mesma conta do topo da Galeria (`galeria_trofeus`; na pré-temporada, 0). Sem troféu, a taça tracejada e "Ainda não". "Ver galeria" abre a sub-aba Galeria. Quem é de "Outro time" não vê esta metade (a Galeria não tem estante dessa torcida).
+  - **Carregando:** esqueleto parado com a mesma estrutura e altura. **Sem rede:** o estado de erro de sempre, com "Tentar de novo", na mesma altura. O código baixa sob demanda (`telas/conquistasPerfil.ts`); o esqueleto e o HTML ficam em `telas/conquistasPerfilHtml.ts`. Em dev, `?homeFalsa&conquistas=cheia|vazia|semTrofeu|pre|carregando|erro`.
 - **Ajustes:** Gráficos (toque troca automático → Alta → Média → Leve), Vibração (a preferência `semVibracao`), Mostrar meu nível nos cards, Aviso de domingo (só para quem marcou 18+ na triagem; abre o mesmo painel do fim da central de avisos), Termos e privacidade e Apagar meus dados.
 
 ## 4. Movimento e toque (regras)

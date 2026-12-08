@@ -36,7 +36,7 @@ Nada disso tem lembrete automático.
    - **Até 04/12:** o Kauê cadastra no `#admin` a final da Copa do Brasil (domingo 06/12, Grêmio x Palmeiras). Depois da 38ª, no celular: o encerramento na Home e na aba Palpites e o card "Resultado do Brasileirão".
 4. **Prova com três erros e fora:** jogar uma partida real errando de propósito (3º erro encerra e leva 75%).
 5. **Goleiro com alcance:** no ar desde 16/11 (as três funções dos pênaltis iguais à `main` no `npm run publicar:conferir` de 17/11; site da `main` `3d83c24`); o corte fica em segunda 23/11. **Segunda 23/11, depois da 0h:** a 1ª partida de pênaltis do dia tem `goleiroX` nas cobranças, e as de antes seguem iguais (`node scripts/balanco/simular-goleiro.mjs --antigas`).
-6. **Publicar Times e Palpite 2027 (REVISAO-2027): de quinta 03/12 em diante, com os placares da 38ª confirmados.** Nesta ordem: as 3 migrações de 01/12, na ordem do nome (`times_2027`, `apelidos_times_2027`, `palpite_2027`); as funções `jogos-especiais` e `prova`; o merge do #217; o merge do #218; por último a função `sincronizar-jogos` (sem JWT, como hoje); `npm run publicar:conferir`. No `#admin`, tocar em "Sincronizar agora" e ver: nenhum "Time sem par"; a linha "Somam no ranking da semana os jogos especiais e as rodadas do Brasileirão a partir da 32ª de 2026"; e, quando a API trouxer a tabela, a "1ª rodada de 2027" com os 10 jogos. Enquanto a API não tiver 2027, a sincronização mostra "API 2027 respondeu…": é esperado.
+6. **Times e Palpite 2027 no ar desde 07/12** (migrações, funções e os merges do #217 e do #218). No `#admin`, tocar em "Sincronizar agora" e ver: nenhum "Time sem par"; a linha "Somam no ranking da semana os jogos especiais e as rodadas do Brasileirão a partir da 32ª de 2026"; e, quando a API trouxer a tabela, a "1ª rodada de 2027" com os 10 jogos. Enquanto a API não tiver 2027, a sincronização mostra "API 2027 respondeu…": é esperado.
    - **Quarta 20/01/2027:** se a seção da sincronização mostrar "A API ainda não trouxe a 1ª rodada de 2027", avisar o Chat (a 1ª rodada é em 27/01).
    - **No celular, a partir de 20/01:** a 1ª rodada em foco na Home e na aba Palpites; o ‹ › volta até a 32ª de 2026, com o ranking do Brasileirão de 2026.
    - **Na virada para 2028:** trocar `ano_brasileirao` para 2028 em `config_crava` (Table Editor do Supabase).
@@ -59,6 +59,7 @@ Nada disso tem lembrete automático.
 - **Aquecimento:** de ponta a ponta num aparelho limpo; o palpite da estação 5 em Palpites e os +20 XP; não testadas à mão: as dicas de morte súbita, cavadinha pega no meio, altura errada e 3 cobranças sem efeito.
 - **Cidade:** escolher pelo convite do resultado e pelo Perfil; tocar duas vezes no lembrete da central de avisos; a aba Cidades.
 - **Troféus:** papel picado e vibração ao subir de medalha; a ⭐ continua depois de fechar o site.
+- **Conquistas no Perfil (07/12), depois de publicar, no Android e no iPhone:** a Carreira inteira sem rolar e a faixa "Conquistas" na primeira tela; as medalhas batem com Tabela > Conquistas e o "N troféus" com o topo da Galeria; tocar em "Ver medalhas" e "Ver galeria" abre a sub-aba certa; em modo avião, o "Tentar de novo" sem nada pular; com "Remover animações", o ouro sem brilho.
 
 ## Só o Kauê faz
 
@@ -83,7 +84,6 @@ Nada disso tem lembrete automático.
 
 ## Em andamento
 
-- **Dezembro:** TIMES-2027 (24 times, os 4 novos na Série B em 01/02/2027) e PALPITE-2027 (temporada 2027 separada da de 2026) prontos e revisados (REVISAO-2027, 01/12). Falta publicar, na ordem do item 6 de "Conferir".
 - **Estaduais (D08):** a lista semanal dos especiais, nas segundas de 04/01 a 01/03/2027 (Chat), e o Kauê cadastra no `#admin`; os Estaduais vão de 10/01 a 07/03.
 - **Janeiro:** conteúdo dos 4 times de 2027 (Casa, Prova, Seja sócio e lances), pelo pipeline.
 - **Perguntas até 800:** perguntas nascidas de páginas reais, pelo pipeline do Gemini com revisão (`docs/orquestracao.md`, seção 6).

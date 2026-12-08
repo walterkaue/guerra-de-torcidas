@@ -6,6 +6,7 @@
 
 | Data | Decisão ou mudança |
 |---|---|
+| 07/12/2026 | Bloco Conquistas no Perfil, abaixo da Carreira: medalhas da pessoa (três totais e a mais perto de sair) e troféus da torcida no jogo ("N troféus do [time]"), cada metade abrindo sua sub-aba de Tabela > Conquistas; sai o atalho de texto "Conquistas". Só leitura, nada novo no servidor. Decidido pelo Kauê (`docs/visual.md` 3.1). |
 | 01/12/2026 | Palpite 2027 (PALPITE-2027): as rodadas do Brasileirão de um ano novo só entram na conta da rodada em foco quando faltam até 7 dias para o 1º jogo do ano (como os especiais), para o encerramento do ano anterior e os especiais ficarem no topo até lá; a 1ª rodada aceita palpite antes, pelo ‹ › da aba. Decidido pelo Chat, com o aval do Kauê. Regra em `jogos/crava.md`, "Rodada em foco". |
 | 01/12/2026 | Palpite 2027 (PALPITE-2027): no Palpiteiro do Brasileirão, quem tem 0 ponto não ganha posição nem o card "Resultado do Brasileirão" (nada de 1º empatado com 0, como ficaria 2026 depois do zerar); se ninguém tem ponto, o encerramento aparece sem a torcida que mais pontuou. Decidido pelo Chat, com o aval do Kauê. Regra em `jogos/crava.md`, "Temporada". |
 | 01/12/2026 | Palpite 2027 (PALPITE-2027): o jogo especial soma no ranking da semana sempre que não for modo ensaio (antes, só com `valendo_desde_rodada` até 38); o modo ensaio passa a ser 9999; `valendo_desde_rodada` fica em 32, e depois do zerar tudo vale (a 38ª de 2026, os especiais, os Estaduais e 2027). Decidido pelo Chat, com o aval do Kauê. Regra em `jogos/crava.md`, "Como está no código". |

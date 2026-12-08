@@ -1,5 +1,5 @@
-// Aba Perfil (docs/visual.md, seção 3.1): crachá com a carreira, posição na semana, recordes, Conquistas e
-// ajustes. Só a própria pessoa vê: nenhuma lista de outras pessoas, e tudo vem do que o servidor já calcula.
+// Aba Perfil (docs/visual.md, seção 3.1): crachá com a carreira, Conquistas (medalhas e troféus da torcida), posição
+// na semana, recordes e ajustes. Só a própria pessoa vê: nenhuma lista de outras pessoas, e tudo vem do que o servidor já calcula.
 // Baixa sob demanda: não pesa no JS inicial da Home.
 
 import '../estilos/perfil.css';
@@ -22,7 +22,8 @@ import { pecaPorId } from '../jogo/vestiario';
 import { linhaDaProxima } from '../jogo/pecaNova';
 import { textoDoContador } from '../jogo/vestiarioTela';
 import { abrirVestiario } from './vestiario/abrir';
-import { aoTocarNoEstado, cabecalhoTela, estado, faixa, numero, placa, posicaoHtml, selo } from './blocos';
+import { aoTocarNoEstado, baixarPedaco, cabecalhoTela, estado, faixa, numero, placa, posicaoHtml, selo } from './blocos';
+import { htmlConquistasCarregando, type DestinoDasConquistas } from './conquistasPerfilHtml';
 import { carregarCarreiraPerfil } from './carreira';
 import { estadoDoAviso, painelDoAviso } from './convitePush';
 import { icone } from './icones';
@@ -110,6 +111,11 @@ export function telaPerfil(root: HTMLElement, _rota: Rota): () => void {
         time
           ? `<section class="placa" data-carreira aria-label="Sua carreira" hidden></section>
 
+      <section class="placa filete cperf" aria-label="Conquistas">
+        ${faixa('Conquistas')}
+        <div class="cperf-corpo" data-conquistas aria-busy="true" aria-live="polite">${htmlConquistasCarregando(time.id !== ID_OUTRO)}</div>
+      </section>
+
       <section class="placa" aria-label="Na semana">
         ${faixa('Na semana')}
         <div data-semana aria-live="polite">${estado('carregando', 'Buscando suas posições…')}</div>
@@ -135,8 +141,6 @@ export function telaPerfil(root: HTMLElement, _rota: Rota): () => void {
         ${prefs.get().aquecimento?.aquecido ? '<p class="perfil-selo">' + selo('Aquecido', 'ouro') + '</p>' : ''}
         <button class="ajuste" type="button" data-acao="aquecimento">Rever aquecimento</button>
       </section>
-
-      <button class="perfil-atalho" type="button" data-acao="conquistas">${icone('trofeu')} Conquistas</button>
 
       <section class="placa perfil-bloco" aria-label="Ajustes">
         ${faixa('Ajustes')}
@@ -199,7 +203,11 @@ export function telaPerfil(root: HTMLElement, _rota: Rota): () => void {
   const elAparelhos = root.querySelector<HTMLElement>('[data-aparelhos]');
   if (elAparelhos) montarAparelhos(elAparelhos, () => saiu);
   root.querySelector('[data-acao="aquecimento"]')?.addEventListener('click', () => irPara({ tela: 'aquecimento', depois: aqui }));
-  root.querySelector('[data-acao="conquistas"]')?.addEventListener('click', () => irPara({ tela: 'ranking', aba: 'conquistas' }));
+  // Bloco Conquistas: "Suas medalhas" abre Tabela > Conquistas em Medalhas; "Troféus da torcida", na Galeria.
+  root.querySelector('[data-conquistas]')?.addEventListener('click', (e) => {
+    const ir = (e.target as HTMLElement).closest<HTMLElement>('[data-conq-ir]')?.dataset.conqIr as DestinoDasConquistas | undefined;
+    if (ir) irPara({ tela: 'ranking', aba: 'conquistas', ...(ir === 'galeria' ? { sub: 'galeria' as const } : {}) });
+  });
   root.querySelector('[data-acao="termos"]')?.addEventListener('click', () => irPara({ tela: 'termos', de: aqui }));
   root.querySelector('[data-acao="ver-dados"]')?.addEventListener('click', () => irPara({ tela: 'termos', de: aqui, ver: true }));
   root.querySelector('[data-acao="apagar"]')?.addEventListener('click', () => irPara({ tela: 'termos', de: aqui, apagar: true }));
@@ -294,6 +302,9 @@ export function telaPerfil(root: HTMLElement, _rota: Rota): () => void {
       () => saiu,
       FALSA ? () => import('../dev/homeFalsa').then((m) => m.minhaCarreira()) : undefined,
     );
+    // O bloco Conquistas baixa sob demanda (catálogo dos lances e leitura da Galeria): não pesa no Perfil.
+    const elConquistas = root.querySelector<HTMLElement>('[data-conquistas]')!;
+    baixarPedaco(elConquistas, () => import('./conquistasPerfil'), (m) => m.carregarConquistasPerfil(elConquistas, () => saiu), () => !saiu);
     void carregarSemana(root.querySelector<HTMLElement>('[data-semana]')!);
     void carregarRecordes(root.querySelector<HTMLElement>('[data-recordes]')!);
   }

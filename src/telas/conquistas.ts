@@ -7,51 +7,35 @@
 import '../estilos/conquistas.css';
 import { esc, irPara } from '../app';
 import { SELECAO } from '../dados/coresDosLances';
-import { itemPenaltis } from '../jogo/regraLances';
-import { DISPUTAS } from '../dados/disputas';
-import { LANCES } from '../dados/lances';
 import { ID_OUTRO, timePorId } from '../dados/times';
 import { prefs } from '../estado';
 import {
   CONQUISTAS_VAZIO,
-  ehItemPenaltis,
   NOME_DA_MEDALHA,
-  montarMedalhas,
   trilhaDoItem,
   ordenarVitrine,
   type MedalhaDoLanceMontada,
   type MedalhasDoClube,
 } from '../jogo/lancesTextos';
 import type { Medalha } from '../jogo/lances';
+import { TIPOS_DE_MEDALHA, totaisDasMedalhas } from '../jogo/conquistasPerfil';
 import { textoDasMedalhasDosPenaltis } from '../jogo/regrasUnificadas';
 import * as real from '../servidor/api';
 import { htmlBotaoApoio, ligarBotaoApoio } from './apoio';
 import { abas, aoTocarNoEstado, baixarPedaco, estado, faixa, marcarAba, numero, trilha } from './blocos';
 import { icone } from './icones';
 import { ligarMandarMedalha } from './mandarMedalha';
+import { medalhasDaPessoa } from './medalhasDaPessoa';
 
 type Servidor = Pick<typeof real, 'minhasMedalhas' | 'vitrineMedalhas'>;
 // Em desenvolvimento, ?lancesFalsos troca o servidor por um de mentira (src/dev/lancesFalsos.ts).
 const FALSO = import.meta.env.DEV && new URLSearchParams(location.search).has('lancesFalsos');
 const servidor = async (): Promise<Servidor> => (FALSO ? import('../dev/lancesFalsos') : real);
 
-const TIPOS: Medalha[] = ['ouro', 'prata', 'bronze'];
+const TIPOS = TIPOS_DE_MEDALHA;
 
 /** Nome e cores do clube de um lance (id de times.ts ou "selecao"). */
 const clubeDoLance = (clube: string) => (clube === 'selecao' ? SELECAO : (timePorId(clube) ?? SELECAO));
-
-/**
- * Ficha de cada item da lista. Os itens de pênaltis (`penaltis:<disputa>`) entram antes e depois do corte
- * (docs/jogo.md, 14.7); disputa que saiu do catálogo fica de fora.
- */
-const ficha = (id: string) => {
-  if (ehItemPenaltis(id)) {
-    const d = DISPUTAS.find((x) => itemPenaltis(x.id) === id);
-    return d && { titulo: d.titulo, clube: d.clube };
-  }
-  const l = LANCES.find((x) => x.id === id);
-  return l && { titulo: l.titulo, clube: l.clube };
-};
 
 const bolinha = (m: Medalha) => `<span class="medalha ${m}" aria-hidden="true"></span>`;
 
@@ -93,13 +77,6 @@ function linhaDoLance(l: MedalhaDoLanceMontada): string {
   </li>`;
 }
 
-/** Soma das medalhas da pessoa, para os três números do topo da placa. */
-function totais(porClube: readonly MedalhasDoClube[]): Record<Medalha, number> {
-  const t: Record<Medalha, number> = { ouro: 0, prata: 0, bronze: 0 };
-  for (const c of porClube) for (const m of TIPOS) t[m] += c[m];
-  return t;
-}
-
 function desenharMedalhas(el: HTMLElement): () => void {
   let saiu = false;
   const meuTime = prefs.get().time;
@@ -129,12 +106,12 @@ function desenharMedalhas(el: HTMLElement): () => void {
       .then((api) => api.minhasMedalhas())
       .then((linhas) => {
         if (saiu) return;
-        const { porClube, porLance } = montarMedalhas(linhas, ficha);
+        const { porClube, porLance } = medalhasDaPessoa(linhas);
         if (!porLance.length) {
           pintar(minhas, 'Suas medalhas', estado('vazio', CONQUISTAS_VAZIO));
           return;
         }
-        const t = totais(porClube);
+        const t = totaisDasMedalhas(porClube);
         pintar(
           minhas,
           'Suas medalhas',

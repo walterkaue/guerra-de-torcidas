@@ -185,34 +185,180 @@ button.perfil-destaque .ico {
   margin-bottom: var(--e2);
 }
 
-.perfil-atalho {
+/* Bloco Conquistas (visual.md 3.1): duas metades, cada uma um botão de pelo menos 44 px. Altura igual no esqueleto. */
+.cperf-corpo {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 52px;
-  padding: 10px var(--e4);
-  border: 0;
-  border-radius: var(--raio);
-  background: var(--placa);
-  box-shadow: var(--sombra-placa);
-  color: var(--cal);
-  font: inherit;
-  font-weight: 700;
-  text-align: left;
-  touch-action: manipulation;
+  flex-direction: column;
+  gap: var(--e2);
 }
 
-.em-breve {
-  margin-left: auto;
-  padding: 2px 8px;
-  border-radius: 3px;
-  background: var(--amarelo);
-  color: var(--tinta);
+.cperf-corpo > .estado {
+  flex: 1;
+  justify-content: center;
+}
+
+.cperf-area {
+  display: grid;
+  gap: var(--e2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--e2);
+  border: 0;
+  border-radius: var(--raio-p);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--linha);
+  color: var(--cal);
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+  transition: transform var(--rapido) ease-out;
+}
+
+button.cperf-area:active {
+  transform: scale(0.98);
+}
+
+.cperf-rotulo {
   font-family: var(--fonte-rotulo);
+  font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.cperf-medalhas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+}
+
+.cperf-medalhas .numero {
+  padding: 8px var(--e2);
+}
+
+.cperf-medalhas .numero strong {
+  align-items: center;
+  gap: 6px;
+  font-size: 28px;
+}
+
+.medalha.vazia {
+  box-sizing: border-box;
+  border: 2px dashed var(--texto-suave);
+  background: none;
+  box-shadow: none;
+}
+
+/* Brilho curto no ouro, uma vez só; com movimento reduzido ou no modo Leve, nada (a classe nem entra no Leve). */
+@media (prefers-reduced-motion: no-preference) {
+  .cperf .medalha.brilha {
+    animation: cperf-brilho 1.1s ease-out 0.4s 1 both;
+  }
+}
+
+@keyframes cperf-brilho {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(255, 214, 90, 0);
+  }
+  40% {
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 12px 4px rgba(255, 214, 90, 0.75);
+  }
+}
+
+/* Duas linhas reservadas: a linha que chega depois não empurra nada. */
+.cperf-linha {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 40px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.cperf-linha small {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.cperf-linha.convite {
+  font-weight: 400;
+}
+
+.cperf-ver {
+  justify-self: end;
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cperf-torcida {
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--e3);
+}
+
+.cperf-torcida .cperf-ver {
+  grid-column: 1 / -1;
+}
+
+.cperf-desenho {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 56px;
+}
+
+.cperf-desenho svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cperf-desenho.vazio {
+  color: var(--texto-suave);
+}
+
+.cperf-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cperf-txt strong {
+  min-height: 26px;
+  font-family: var(--fonte-placar);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.15;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.cperf-txt strong.apagado {
+  color: var(--texto-suave);
+}
+
+.cperf-esq {
+  display: block;
+  width: 70%;
+  height: 16px;
+  border-radius: 6px;
+  background: var(--placa-alta);
+}
+
+.cperf-txt .cperf-esq {
+  height: 22px;
 }
 
 .ajuste {
