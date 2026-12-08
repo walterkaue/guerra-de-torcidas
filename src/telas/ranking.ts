@@ -5,6 +5,7 @@
 
 import { esc, irPara, type Rota } from '../app';
 import { ID_OUTRO, timePorId } from '../dados/times';
+import { temCasa } from '../dados/casa/semCasa';
 import { prefs } from '../estado';
 import { ouvirRanking, rankingDaSemana, type LinhaRanking } from '../servidor/api';
 import { semanaConfirmadaEm } from '../jogo/crava';
@@ -141,7 +142,7 @@ export function telaRanking(root: HTMLElement, rota: Rota): () => void {
         const classes = ['mini-linha'];
         if (pos(l) === 1 && l.ativos > 0) classes.push('lider');
         if (l.time_id === meuTime && meuTime !== ID_OUTRO) classes.push('meu');
-        const casa = l.time_id !== ID_OUTRO ? ` data-casa="${esc(l.time_id)}" role="link" tabindex="0"` : '';
+        const casa = temCasa(l.time_id) ? ` data-casa="${esc(l.time_id)}" role="link" tabindex="0"` : '';
         if (casa) classes.push('abre-casa');
         return `<div class="${classes.join(' ')}" data-id="${esc(l.time_id)}" data-valor="${valor}"${casa}>
           <span class="pos">${pos(l)}º</span><span class="seta" aria-hidden="true"></span>

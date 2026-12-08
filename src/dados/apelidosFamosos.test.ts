@@ -29,6 +29,8 @@ function palavrasDoInsert(sql: string): string[] {
 const SOBRENOME = lerMigracao('20261110100000_apelido_sobrenome.sql');
 /** Revisão de segurança de 29/11/2026: fecha truques e acrescenta nomes que faltavam. */
 const TRUQUES = lerMigracao('20261129300000_apelido_truques.sql');
+/** Ídolos dos 4 times de 2027 (01/12/2026). */
+const TIMES_2027 = lerMigracao('20261201100000_apelidos_times_2027.sql');
 
 type Famoso = 'palavra' | 'nome';
 
@@ -50,8 +52,9 @@ const ANTIGAS = palavrasDoInsert(BASE);
 const COMPLETOS = palavrasDoInsert(SOBRENOME);
 /** Nomes que a revisão de 29/11 acrescenta. */
 const DA_REVISAO = palavrasDoInsert(TRUQUES);
-const JOGADORES = [...NOVAS, ...COMPLETOS, ...DA_REVISAO];
-const MARCADAS = [...famosoDosUpdates(SOBRENOME), ...famosoDosUpdates(TRUQUES)];
+const DOS_TIMES_2027 = palavrasDoInsert(TIMES_2027);
+const JOGADORES = [...NOVAS, ...COMPLETOS, ...DA_REVISAO, ...DOS_TIMES_2027];
+const MARCADAS = [...famosoDosUpdates(SOBRENOME), ...famosoDosUpdates(TRUQUES), ...famosoDosUpdates(TIMES_2027)];
 const FAMOSO = new Map(MARCADAS);
 
 // normalizar_apelido: minúsculas, sem acento, números comuns viram letras, o resto vira espaço.
@@ -184,6 +187,7 @@ const NOMES_QUE_FALTAVAM = [
   'Gonzalo Mastriani', 'Víctor Aristizábal', 'Victor Aristizabal', 'Ricardo Kaká', 'Paulo Carpegiani', 'Paulo C Carpegiani',
   'Carlitos Tevez', 'Carlitos Tévez 10',
 ];
+const IDOLOS_2027 = ['Lucero', 'Juan Martín Lucero', 'Túlio Maravilha', 'Laurinho Guerreiro', 'Max Walef', 'Geraldino Saravá', 'Matheus Bianqui'];
 /** Tudo isto tem de continuar passando. */
 const CONTINUA_PASSANDO = [
   'Kauê Ceni Jr', 'Zé Pe1é', 'Kauê Cen!',
@@ -228,6 +232,7 @@ describe('lista de apelidos de jogadores famosos', () => {
     expect(NOVA).toMatch(/on conflict \(palavra\) do nothing/);
     expect(SOBRENOME).toMatch(/on conflict \(palavra\) do nothing/);
     expect(TRUQUES).toMatch(/on conflict \(palavra\) do nothing/);
+    expect(TIMES_2027).toMatch(/on conflict \(palavra\) do nothing/);
   });
 
   it('toda entrada de jogador tem famoso marcado, uma vez só, e nenhuma ofensa foi marcada', () => {
@@ -283,6 +288,12 @@ describe('lista de apelidos de jogadores famosos', () => {
 
   it('revisão de 29/11: apelido com número de camisa, nome de gente comum e Jr de gente comum continuam passando', () => {
     expect(CONTINUA_PASSANDO.filter((a) => bloqueado(a, TUDO))).toEqual([]);
+  });
+
+  it('bloqueia os ídolos dos times de 2027 e deixa passar nome comum e palavra do clube', () => {
+    for (const a of IDOLOS_2027) expect(bloqueado(a, TUDO), a).toBe(true);
+    for (const a of ['Fortaleza', 'Juventude', 'Vila', 'Nova', 'Vila Nova', 'Novorizontino', 'Leão do Pici', 'Clodoaldo', 'Rinaldo', 'Dude', 'Robson', 'Kauê Lucero', 'Kauê Maravilha'])
+      expect(bloqueado(a, TUDO), a).toBe(false);
   });
 
   it('deixa passar sobrenome ou apelido de jogador junto com outro nome', () => {

@@ -3,14 +3,14 @@
 // só da chave secreta): times, tamanhos, palavras proibidas, horário e palpites já feitos.
 // Confirmar, corrigir e anular o placar seguem pela confirmar-placar, com o mesmo cálculo das rodadas.
 // Corpo: { acao: 'criar' | 'editar' | 'apagar', jogoId?, competicao, fase, mandante, visitante, inicio }
-//   mandante e visitante: { id: '<um dos 20>' } ou { fora: '<nome do time de fora>' }; inicio em ISO.
+//   mandante e visitante: { id: '<id de um time do jogo>' } ou { fora: '<nome do time de fora>' }; inicio em ISO.
 
 import { admin, ErroHttp, lerCorpo, servir, usuario } from '../_shared/comum.ts';
 
-/** Os motivos que o banco devolve e que o #admin sabe explicar. */
+/** Os motivos que o banco devolve e que o #admin sabe explicar (sem_time_dos_20 e fora_e_dos_20 são os nomes de antes de 20261201000000). */
 const MOTIVOS = new Set([
-  'sem_titulo', 'titulo_longo', 'nome_longo', 'lado_invalido', 'sem_time_dos_20', 'mesmo_time', 'time_invalido',
-  'fora_e_dos_20', 'texto_proibido', 'texto_invalido', 'inicio_no_passado', 'especial_nao_encontrado', 'jogo_fechado',
+  'sem_titulo', 'titulo_longo', 'nome_longo', 'lado_invalido', 'sem_time_do_jogo', 'sem_time_dos_20', 'mesmo_time',
+  'time_invalido', 'fora_e_time_do_jogo', 'fora_e_dos_20', 'texto_proibido', 'texto_invalido', 'inicio_no_passado', 'especial_nao_encontrado', 'jogo_fechado',
   'ja_comecou', 'tem_palpite', 'ja_existe', 'inicio_longe',
 ]);
 

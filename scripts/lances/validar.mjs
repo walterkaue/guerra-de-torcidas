@@ -13,7 +13,7 @@ export const COLUNAS = [
 /** Colunas que podem faltar num arquivo antigo: `goleiro_x` = onde o goleiro começa, de -0,6 a 0,6 (vazio = o padrão do motor). */
 export const COLUNAS_OPCIONAIS = ['goleiro_x'];
 
-/** Os 20 clubes e a Seleção, coleção extra aberta a todos. */
+/** Os clubes do jogo e a Seleção, coleção extra aberta a todos. */
 export const CLUBES_LANCE = [...CLUBES, 'selecao'];
 export const TIPOS = ['falta', 'finalizacao'];
 export const FAIXAS = ['facil', 'media', 'dificil', 'craque'];
@@ -86,7 +86,7 @@ function pedacosDeNomes(pessoas) {
 export function validarLance(l) {
   const erros = [];
   const clubeOk = CLUBES_LANCE.includes(l.clube);
-  if (!clubeOk) erros.push(`clube "${l.clube}" não é um dos 20 nem "selecao"`);
+  if (!clubeOk) erros.push(`clube "${l.clube}" não é um time do jogo nem "selecao"`);
   if (!TIPOS.includes(l.tipo)) erros.push(`tipo "${l.tipo}" (use ${TIPOS.join(' ou ')})`);
 
   const ano = /^\d{4}-\d{2}-\d{2}$/.test(l.data) && !Number.isNaN(Date.parse(l.data)) ? l.data.slice(0, 4) : null;

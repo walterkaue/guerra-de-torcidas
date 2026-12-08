@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { lerCsv } from '../perguntas/validar.mjs';
 import { ARQUIVOS, lerTabela } from './tabela.mjs';
-import { PUBLICADOS, idsDeTimes, socioPublicado, validarCasa } from './validar.mjs';
+import { PUBLICADOS, idsDeTimes, idsSemCasa, socioPublicado, validarCasa } from './validar.mjs';
 
 const RAIZ = new URL('../../', import.meta.url);
 const PASTA = new URL('dados/casa/', RAIZ);
@@ -16,12 +16,14 @@ const DESTINO = new URL('src/dados/casa/dados.gerado.ts', RAIZ);
 /** Lê os CSVs da Casa, os ids de times, as competições e o clubes-do-dia. */
 export function lerEntradas() {
   const tabelas = Object.fromEntries(ARQUIVOS.map((a) => [a, lerTabela(readFileSync(new URL(`${a}.csv`, PASTA), 'utf8'))]));
-  const times = idsDeTimes(readFileSync(new URL('src/dados/times.ts', RAIZ), 'utf8'));
+  const semCasa = idsSemCasa(readFileSync(new URL('src/dados/casa/semCasa.ts', RAIZ), 'utf8'));
+  // Só os clubes com Casa precisam de linha nos CSVs; os de SEM_CASA_AINDA entram quando a página chegar.
+  const times = idsDeTimes(readFileSync(new URL('src/dados/times.ts', RAIZ), 'utf8')).filter((id) => !semCasa.includes(id));
   const comp = readFileSync(new URL('src/dados/competicoes.ts', RAIZ), 'utf8');
   const idsCompeticao = [...comp.matchAll(/\{\s*id:\s*'([a-z0-9-]+)'/g)].map((m) => m[1]);
   const [cab, ...resto] = lerCsv(readFileSync(new URL('dados/clubes-do-dia.csv', RAIZ), 'utf8'));
   const clubesDoDia = Object.fromEntries(resto.map((v) => { const o = Object.fromEntries(cab.map((c, i) => [c, v[i] ?? ''])); return [o.id, o]; }));
-  return { tabelas, ctx: { times, idsCompeticao, clubesDoDia } };
+  return { tabelas, ctx: { times, semCasa, idsCompeticao, clubesDoDia } };
 }
 
 const num = (v) => (v === '' ? null : Number(v));

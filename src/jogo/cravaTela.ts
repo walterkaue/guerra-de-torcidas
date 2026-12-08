@@ -1,6 +1,6 @@
 // Apoio puro da aba Palpites: rodada em foco, estado de cada jogo, horários e textos dos cards.
 
-import { linhaEmoji, ordinalRodada, palpiteContra, pontosDaRodada, type Acerto, type Placar, type PontosDoJogo } from './crava';
+import { anoDaRodada, linhaEmoji, ordinalRodada, palpiteContra, pontosDaRodada, type Acerto, type Placar, type PontosDoJogo } from './crava';
 import { STATUS_ADIADO } from './footballData';
 
 /** Aviso fixo do Crava (docs/jogo.md, seção 7): topo da tela e todo card. */
@@ -63,13 +63,13 @@ export function rotuloDoPalpite(jogos: readonly JogoComTitulo[], rodada: number)
 export const FAIXA_DE_FORA = { fundo: '#2b2f36', texto: '#f2f3f5' } as const;
 
 export interface LadoDoJogo {
-  /** Id de um dos 20 times; null no time de fora. */
+  /** Id de um time do jogo; null no time de fora. */
   id: string | null;
   nome: string;
   fora: boolean;
 }
 
-/** Um lado do jogo: um dos 20 (nome pelo `nomeDoTime`) ou o time de fora, só com o nome vindo do servidor. */
+/** Um lado do jogo: um time do jogo (nome pelo `nomeDoTime`) ou o time de fora, só com o nome vindo do servidor. */
 export function ladoDoJogo(
   j: { mandante_id: string | null; visitante_id: string | null; mandante_fora?: string | null; visitante_fora?: string | null },
   lado: 'm' | 'v',
@@ -111,9 +111,20 @@ function rodadasComData(jogos: readonly Pick<JogoBasico, 'rodada' | 'inicio' | '
 export const rodadasNoTempo = (jogos: readonly Pick<JogoBasico, 'rodada' | 'inicio' | 'competicao'>[]): number[] =>
   rodadasComData(jogos).map((r) => r.numero);
 
+/** O início do Brasileirão de cada ano: o menor `primeiro` entre as rodadas do Brasileirão daquele ano. */
+function inicioDosAnos(rodadas: readonly RodadaNoTempo[]): Map<number, number> {
+  const inicios = new Map<number, number>();
+  for (const r of rodadas) {
+    const ano = r.especial ? null : anoDaRodada(r.numero);
+    if (ano !== null) inicios.set(ano, Math.min(inicios.get(ano) ?? Infinity, r.primeiro));
+  }
+  return inicios;
+}
+
 /**
- * Rodada que a aba abre. Candidatas: todas as do Brasileirão e os jogos especiais que começam em até 7 dias.
- * Ordem do tempo (mediana dos inícios, depois o número); abre a primeira cuja data não ficou mais de 36 h
+ * Rodada que a aba abre. Candidatas: as do Brasileirão de um ano que já começou ou começa em até 7 dias (a tabela
+ * de 2027 chega em dezembro, mas a 1ª rodada só entra em foco em janeiro) e os jogos especiais que começam em até
+ * 7 dias. Ordem do tempo (mediana dos inícios, depois o número); abre a primeira cuja data não ficou mais de 36 h
  * para trás, ou a última candidata.
  */
 export function rodadaEmFoco(
@@ -121,10 +132,36 @@ export function rodadaEmFoco(
   agora: Date,
 ): number | null {
   const limiteEspecial = agora.getTime() + ANTECEDENCIA_ESPECIAL_MS;
-  const candidatas = rodadasComData(jogos).filter((c) => !c.especial || c.primeiro <= limiteEspecial);
+  const todas = rodadasComData(jogos);
+  const inicios = inicioDosAnos(todas);
+  const candidatas = todas.filter((c) => {
+    if (c.especial) return c.primeiro <= limiteEspecial;
+    const ano = anoDaRodada(c.numero);
+    return ano === null || (inicios.get(ano) ?? 0) <= limiteEspecial;
+  });
   if (!candidatas.length) return null;
   const limite = agora.getTime() - 36 * 3600_000;
   return (candidatas.find((c) => c.mediana >= limite) ?? candidatas[candidatas.length - 1]).numero;
+}
+
+/**
+ * O ano da temporada de uma rodada: o do Brasileirão (`anoDaRodada`) ou, no jogo especial, o da última rodada do
+ * Brasileirão que veio até a data dele (estadual de janeiro, antes da 1ª rodada de 2027, ainda é de 2026); sem
+ * nenhuma antes, o menor ano presente. Null sem jogo do Brasileirão nos dados.
+ */
+export function anoDaTemporada(
+  jogos: readonly Pick<JogoBasico, 'rodada' | 'inicio' | 'competicao'>[],
+  rodada: number,
+): number | null {
+  const todas = rodadasComData(jogos);
+  const alvo = todas.find((r) => r.numero === rodada);
+  if (!alvo?.especial) return anoDaRodada(rodada);
+  const doBrasileirao = todas.filter((r) => !r.especial);
+  if (!doBrasileirao.length) return null;
+  const antes = doBrasileirao.filter((r) => r.mediana <= alvo.mediana);
+  const ref = antes.length ? antes[antes.length - 1].numero : null;
+  if (ref !== null) return anoDaRodada(ref);
+  return Math.min(...doBrasileirao.map((r) => anoDaRodada(r.numero) ?? Infinity));
 }
 
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -246,11 +283,13 @@ export function resumoDoBrasileirao(
   palpites: ReadonlyMap<string, Placar>,
   certezas: ReadonlyMap<number, string>,
   posicao: { posicao: number; total: number; pontos: number } | null,
+  /** O ano do Brasileirão do card: só as rodadas dele contam. */
+  ano: number,
 ): ResumoDoBrasileirao | null {
   if (!posicao) return null;
   const porRodada = new Map<number, JogoComPlacar[]>();
   for (const j of jogos) {
-    if (ehEspecial(j)) continue;
+    if (ehEspecial(j) || anoDaRodada(j.rodada) !== ano) continue;
     if (!porRodada.has(j.rodada)) porRodada.set(j.rodada, []);
     porRodada.get(j.rodada)!.push(j);
   }
@@ -283,9 +322,16 @@ export function resumoDoBrasileirao(
 /** "Você foi o 37º de 412". */
 export const linhaPosicaoFinal = (p: { posicao: number; total: number }): string => `Você foi o ${p.posicao}º de ${p.total}`;
 
-/** A torcida que mais pontuou no Brasileirão: a 1ª do ranking com palpiteiros; null se ninguém pontuou. */
-export function torcidaQueMaisPontuou(ranking: readonly { time_id: string; palpiteiros: number; posicao: number }[]): string | null {
-  const lider = [...ranking].sort((a, b) => a.posicao - b.posicao).find((l) => l.palpiteiros > 0);
+/** Posição no Palpiteiro do Brasileirão: quem tem 0 ponto não tem posição (o banco antigo ainda devolve). */
+export function posicaoDoBrasileirao<P extends { pontos: number }>(p: P | null): P | null {
+  return p && p.pontos > 0 ? p : null;
+}
+
+/** A torcida que mais pontuou no Brasileirão: a 1ª do ranking com palpiteiros e pontos; null se ninguém pontuou. */
+export function torcidaQueMaisPontuou(
+  ranking: readonly { time_id: string; palpiteiros: number; media30: number; posicao: number }[],
+): string | null {
+  const lider = [...ranking].sort((a, b) => a.posicao - b.posicao).find((l) => l.palpiteiros > 0 && l.media30 > 0);
   return lider?.time_id ?? null;
 }
 

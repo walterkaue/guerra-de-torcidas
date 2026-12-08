@@ -3,7 +3,8 @@
 
 import { MELHORES_DO_DIA } from '../jogo/regraLances';
 import { esc, irPara, type Rota } from '../app';
-import { corDeTexto, ID_OUTRO, proTime, timePorId, TIMES, type Time } from '../dados/times';
+import { corDeTexto, proTime, timePorId, TIMES, type Time } from '../dados/times';
+import { temCasa } from '../dados/casa/semCasa';
 import { apelidoDoCard, prefs } from '../estado';
 import type { DadosDoCard } from '../jogo/cardPersonalizado';
 import { linhaDoTorcedor } from '../jogo/cardTextos';
@@ -382,10 +383,10 @@ export function telaTimeDoDia(root: HTMLElement, _rota: Rota): () => void {
     const linha = linhaDoCard(e.numero, placar, novoRecorde);
     const textoShare = textoShareDia(linha, grade, conviteDia(n, e.acertou), link);
     const paraTime = proTime(time);
-    // Casa do [time]: só depois que o dia termina (antes daria pista) e só para clube da Série A.
+    // Casa do [time]: só depois que o dia termina (antes daria pista) e só para clube que já tem página.
     const timeCasa = timePorId(e.secreto?.id);
     const casa =
-      timeCasa && timeCasa.id !== ID_OUTRO
+      timeCasa && temCasa(timeCasa.id)
         ? `<button class="link-casa" type="button" data-acao="casa">
             <span class="rotulo">Conheça a Casa ${timeCasa.artigo === 'a' ? 'da' : 'do'} ${esc(timeCasa.nome)}</span>
             <small>Estádio, troféus, recordes e cores</small>

@@ -54,7 +54,7 @@ describe('validarDisputa', () => {
     expect(validarDisputa({ ...boa, fonte: 'https://pt.wikipedia.org/wiki/x' }).join()).toMatch(/Wikipédia/);
     expect(validarDisputa({ ...boa, fonte: 'https://blog-qualquer.com/x' }).join()).toMatch(/domínio não aceito/);
     expect(validarDisputa({ ...boa, status: 'revisada' }).join()).toMatch(/verificada_em/);
-    expect(validarDisputa({ ...boa, clube: 'outro' }).join()).toMatch(/não é um dos 20/);
+    expect(validarDisputa({ ...boa, clube: 'outro' }).join()).toMatch(/não é um time do jogo/);
   });
 
   it('palavras, temas e marcas proibidos', () => {

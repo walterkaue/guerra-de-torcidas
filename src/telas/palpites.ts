@@ -9,6 +9,7 @@ import { apelidoDoCard, prefs } from '../estado';
 import type { DadosDoCard } from '../jogo/cardPersonalizado';
 import { linhaDoTorcedor } from '../jogo/cardTextos';
 import {
+  ANO_INICIAL,
   GOLS_MAX,
   EMOJI_ACERTO,
   linhaEmoji,
@@ -33,6 +34,7 @@ import {
   placarTexto,
   resumoDoBrasileirao,
   rodadaEmFoco,
+  anoDaTemporada,
   rodadasNoTempo,
   rotuloDePontos,
   tempoAte,
@@ -533,10 +535,12 @@ export function telaPalpites(root: HTMLElement, _rota: Rota): () => void {
     const elPos = $('[data-posicao]');
     try {
       // A posição da rodada também alimenta a placa "Sua rodada"; a do Brasileirão só aparece aqui embaixo.
+      // O ranking do Brasileirão é o do ano da temporada da rodada exibida (2027 separado de 2026).
+      const ano = anoDaTemporada(jogos, r) ?? undefined;
       const [linhas, posR, posT] = await Promise.all([
-        api.rankingCrava(alvo),
+        api.rankingCrava(alvo, ano),
         api.minhaPosicaoCrava(r).catch(() => null),
-        alvo === null ? api.minhaPosicaoCrava(null).catch(() => null) : Promise.resolve(null),
+        alvo === null ? api.minhaPosicaoCrava(null, ano).catch(() => null) : Promise.resolve(null),
       ]);
       if (saiu || r !== rodada) return;
       posRodada = posR;
@@ -798,15 +802,21 @@ export function telaPalpites(root: HTMLElement, _rota: Rota): () => void {
 
   // ---------- encerramento do Brasileirão ----------
   // Posição e ranking só são lidos quando o encerramento vale (a aba não pesa no resto do ano).
-  let fim: { pos: MinhaPosicao | null; lider: string | null } | undefined;
+  let fim: { pos: MinhaPosicao | null; lider: string | null; ano: number | undefined } | undefined;
   let fimPedido = false;
   let fimDesenhado = '';
 
-  async function carregarEncerramento(): Promise<void> {
-    const [pos, ranking] = await Promise.all([api.minhaPosicaoCrava(null).catch(() => null), api.rankingCrava(null).catch(() => [])]);
+  /** O ano da temporada da rodada em foco: o do encerramento, da tabela e dos indicadores. */
+  function anoEmFoco(): number | undefined {
+    const foco = rodadaEmFoco(jogos, new Date());
+    return (foco === null ? null : anoDaTemporada(jogos, foco)) ?? undefined;
+  }
+
+  async function carregarEncerramento(ano: number | undefined): Promise<void> {
+    const [pos, ranking] = await Promise.all([api.minhaPosicaoCrava(null, ano).catch(() => null), api.rankingCrava(null, ano).catch(() => [])]);
     if (saiu) return;
     const lider = torcidaQueMaisPontuou(ranking);
-    fim = { pos, lider: lider ? nomeDo(lider) : null };
+    fim = { pos, lider: lider ? nomeDo(lider) : null, ano };
     desenharEncerramento();
   }
 
@@ -816,9 +826,11 @@ export function telaPalpites(root: HTMLElement, _rota: Rota): () => void {
       elEncerra.hidden = true;
       return;
     }
-    if (!fimPedido) {
+    const ano = anoEmFoco();
+    if (!fimPedido || (fim && fim.ano !== ano)) {
       fimPedido = true;
-      void carregarEncerramento();
+      fim = undefined;
+      void carregarEncerramento(ano);
     }
     const html = `${faixa('Brasileirão encerrado')}
       ${fim?.pos ? `<p class="encerra-pos">${esc(linhaPosicaoFinal(fim.pos))}</p>` : ''}
@@ -834,7 +846,7 @@ export function telaPalpites(root: HTMLElement, _rota: Rota): () => void {
 
   elEncerra.addEventListener('click', (ev) => {
     if (!(ev.target as HTMLElement).closest('[data-acao="card-brasileirao"]')) return;
-    const resumo = resumoDoBrasileirao(jogos, meus.palpites, meus.certezas, fim?.pos ?? null);
+    const resumo = resumoDoBrasileirao(jogos, meus.palpites, meus.certezas, fim?.pos ?? null, fim?.ano ?? anoEmFoco() ?? ANO_INICIAL);
     if (!resumo) return;
     const apelido = apelidoDoCard();
     abrirCardPersonalizado({
@@ -886,7 +898,7 @@ export function telaPalpites(root: HTMLElement, _rota: Rota): () => void {
 
   async function carregarTemporada(): Promise<void> {
     try {
-      temporada = await api.resultadosDaTemporada();
+      temporada = await api.resultadosDaTemporada(anoEmFoco());
     } catch {
       return; // sem os dados de apoio, a aba funciona igual
     }

@@ -35,7 +35,7 @@ describe('jogos especiais do admin', () => {
     expect(validarForm(base)).toBeNull();
     expect(validarForm({ ...base, competicao: ' ' })).toMatch(/competição/);
     expect(validarForm({ ...base, visitante: 'flamengo' })).toMatch(/mesmo time/);
-    expect(validarForm({ ...base, mandante: FORA, mandanteFora: 'Y' })).toMatch(/20/);
+    expect(validarForm({ ...base, mandante: FORA, mandanteFora: 'Y' })).toMatch(/time do jogo/);
     expect(validarForm({ ...base, visitanteFora: '' })).toMatch(/nome/);
     expect(validarForm({ ...base, dia: '' })).toMatch(/inválidos/);
     expect(validarForm({ ...base, fase: 'x'.repeat(41) })).toMatch(/40/);
@@ -46,6 +46,9 @@ describe('jogos especiais do admin', () => {
     expect(textoDoErro('tem_palpite')).toMatch(/anule/);
     expect(textoDoErro('coisa_nova')).toContain('coisa_nova');
     expect(textoDoErro(null)).toMatch(/Tente/);
+    for (const m of ['sem_time_do_jogo', 'sem_time_dos_20', 'fora_e_time_do_jogo', 'fora_e_dos_20', 'brasileirao_so_com_times_do_jogo', 'brasileirao_so_com_os_20']) {
+      expect(textoDoErro(m)).toMatch(/time do jogo|times do jogo/);
+    }
   });
 
   it('título e formulário de um jogo cadastrado', () => {

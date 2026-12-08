@@ -111,7 +111,7 @@ export function barraDoTime(e: EntradaDaBarra): BarraDoTime | null {
   if (e.jogou === false) return semNumero(e);
   if (e.jogou === undefined && !e.semRede) return null;
 
-  // b. Os 20 times, com a tabela do mês (sem semana travada, a posição é "–": vale a da semana).
+  // b. Os times do jogo, com a tabela do mês (sem semana travada, a posição é "–": vale a da semana).
   if (e.mes === undefined && !e.semRede) return null;
   if (e.mes && e.mes.posicao !== '–') return doMes(e.mes);
 

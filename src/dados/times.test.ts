@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTRASTE_ENTRE_TIMES, ID_OUTRO, TIMES, corDoRivalNoDuelo, distanciaDeCor, proTime, rivalDe, timePorId } from './times';
 
-// Tabela da seção 3 do docs/jogo.md.
+// Tabela da seção 4 do docs/jogo.md.
 const TABELA: Record<string, [artigo: 'o' | 'a', rival: string | null]> = {
   'athletico-pr': ['o', 'coritiba'],
   'atletico-mg': ['o', 'cruzeiro'],
@@ -14,20 +14,24 @@ const TABELA: Record<string, [artigo: 'o' | 'a', rival: string | null]> = {
   cruzeiro: ['o', 'atletico-mg'],
   flamengo: ['o', 'fluminense'],
   fluminense: ['o', 'flamengo'],
+  fortaleza: ['o', null],
   gremio: ['o', 'internacional'],
   internacional: ['o', 'gremio'],
+  juventude: ['o', null],
   mirassol: ['o', null],
+  novorizontino: ['o', null],
   palmeiras: ['o', 'corinthians'],
   remo: ['o', null],
   santos: ['o', 'corinthians'],
   'sao-paulo': ['o', 'palmeiras'],
   vasco: ['o', 'flamengo'],
+  'vila-nova': ['o', null],
   vitoria: ['o', 'bahia'],
 };
 
 describe('times', () => {
-  it('3ª cor (filete do card) só nos clubes da tabela da seção 3', () => {
-    const esperado: Record<string, string> = { bahia: '#ffffff', fluminense: '#ffffff', gremio: '#ffffff', 'sao-paulo': '#111111' };
+  it('3ª cor (filete do card) só nos clubes da tabela da seção 4', () => {
+    const esperado: Record<string, string> = { bahia: '#ffffff', fluminense: '#ffffff', fortaleza: '#ffffff', gremio: '#ffffff', 'sao-paulo': '#111111' };
     for (const t of TIMES) expect(t.cor3, t.nome).toBe(esperado[t.id]);
   });
 
