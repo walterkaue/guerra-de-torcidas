@@ -40,6 +40,8 @@ interface Prefs {
   dicas?: EstadoDasDicas;
   /** Este aparelho perdeu a conta (desconectado em outro aparelho ou conta apagada): a escolha do time avisa uma vez. */
   saiuDaConta?: boolean;
+  /** Este aparelho já fechou uma partida de Lances: o "Jogar agora" do Início deixa de abrir a 1ª disputa do time. */
+  fechouLances?: boolean;
   /** Lances favoritos do álbum (jogo.md, 14.3): só neste aparelho, nunca vão para o servidor. */
   favoritosLances?: string[];
   /** Dia (AAAA-MM-DD) em que a Home lembrou da cidade pela última vez: no máximo 1 vez por semana. */

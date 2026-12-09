@@ -8,7 +8,7 @@ import { corDeTexto, timePorId, TIMES, type Time } from '../dados/times';
 import { prefs } from '../estado';
 import { sementeNova } from '../jogo/aleatorio';
 import { DISPUTAS } from '../dados/disputas';
-import { ID_SELECAO, chamadaDaDisputa, type Disputa } from '../jogo/disputas';
+import { ID_SELECAO, chamadaDaDisputa, primeiraDisputa, type Disputa } from '../jogo/disputas';
 import { etiquetasDaCobranca, etiquetasDaDefesa, etiquetasDoFim, eventoDaCobranca, eventoDaDefesa, eventosDoFim } from '../narrador/lance';
 import { criarNarrador } from '../narrador/sessao';
 import {
@@ -172,15 +172,17 @@ export const X1_EXPIROU = 'Apitou o fim: esse desafio valia 7 dias. Bora outro!'
 export function telaPartida(root: HTMLElement, rota: Rota): () => void {
   const time: Time = timePorId(prefs.get().time) ?? TIMES[TIMES.length - 1];
   const codigoDesafio = rota.tela === 'partida' ? rota.desafio : undefined;
+  // Disputa histórica: só cenário (adversário e chamada). O resto é a partida de sempre. No X1 recebido, quem aceita
+  // joga a disputa de quem chamou: ela vem pela rota (convite da Home) ou, no link direto, pela resposta da nova-partida.
+  // `primeira` (o "Jogar agora" de quem ainda não fechou partida de Lances): a 1ª disputa do time do aparelho.
+  let disputa: Disputa | undefined =
+    rota.tela !== 'partida' ? undefined : (rota.disputa ?? (rota.primeira && !codigoDesafio ? primeiraDisputa(DISPUTAS, time.id) : undefined));
   // Não há Disputa livre desde 08/11/2026 (seção 14.7): partida sem disputa nem X1 (um link ou atalho velho) vai para
   // a escolha, no filtro Pênaltis, em vez de virar treino com 400.
-  if (!codigoDesafio && !(rota.tela === 'partida' && rota.disputa)) {
+  if (!codigoDesafio && !disputa) {
     queueMicrotask(() => irPara({ tela: 'lances', aba: 'penaltis' }));
     return () => {};
   }
-  // Disputa histórica: só cenário (adversário e chamada). O resto é a partida de sempre. No X1 recebido, quem aceita
-  // joga a disputa de quem chamou: ela vem pela rota (convite da Home) ou, no link direto, pela resposta da nova-partida.
-  let disputa: Disputa | undefined = rota.tela === 'partida' ? rota.disputa : undefined;
   const pelaSelecao = disputa?.clube === ID_SELECAO;
   let nomeDoLado = pelaSelecao ? SELECAO.nome : time.nome;
   let coresDoLado: readonly [string, string] = pelaSelecao ? SELECAO.cores : time.cores;
@@ -905,6 +907,8 @@ export function telaPartida(root: HTMLElement, rota: Rota): () => void {
 
   async function encerrar(escolha?: EscolhaParOuImpar, parOuImpar?: ResultadoParOuImpar): Promise<void> {
     acabou = true;
+    // O aparelho fechou uma partida de Lances: o "Jogar agora" do Início volta à ordem de sempre.
+    prefs.set({ fechouLances: true });
     medicao.marcar('fim');
     medicao.parar();
     etapa(null);

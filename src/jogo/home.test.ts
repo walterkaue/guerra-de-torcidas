@@ -99,6 +99,27 @@ describe('Jogar agora', () => {
   it('o motivo dos Lances conta as 10 partidas valendo', () => {
     expect(motivoDoJogo('penaltis', { ...tudo, faltamPartidas: 7 })).toBe('Lances do Jogo: faltam 7 partidas valendo hoje');
   });
+
+  it('sem partida de Lances fechada no aparelho, vai à 1ª disputa do time, na frente de tudo', () => {
+    expect(proximoJogo({ ...tudo, novato: true })).toBe('primeiroLance');
+    expect(proximoJogo({ cravaFechaEm: null, chutesDoDia: null, faltamPartidas: null, novato: true })).toBe('primeiroLance');
+    expect(proximoJogo({ cravaFechaEm: null, chutesDoDia: null, faltamPartidas: 0, novato: true })).toBe('primeiroLance');
+  });
+
+  it('depois da 1ª partida fechada, volta a ordem de sempre', () => {
+    expect(proximoJogo({ ...tudo, novato: false })).toBe('crava');
+    expect(proximoJogo({ ...tudo, cravaFechaEm: null, novato: false })).toBe('dia');
+    expect(proximoJogo({ ...tudo, cravaFechaEm: null, chutesDoDia: null, novato: false })).toBe('penaltis');
+    expect(proximoJogo({ cravaFechaEm: null, chutesDoDia: null, faltamPartidas: 0, novato: false })).toBe('prova');
+  });
+
+  it('o motivo da 1ª disputa cita o time só quando a disputa é dele', () => {
+    const novato = { ...tudo, novato: true };
+    expect(motivoDoJogo('primeiroLance', { ...novato, timeDaDisputa: { nome: 'Flamengo', artigo: 'o' } })).toBe('Lances do Jogo: o 1º lance do Flamengo');
+    expect(motivoDoJogo('primeiroLance', { ...novato, timeDaDisputa: { nome: 'Chapecoense', artigo: 'a' } })).toBe('Lances do Jogo: o 1º lance da Chapecoense');
+    expect(motivoDoJogo('primeiroLance', { ...novato, timeDaDisputa: null })).toBe('Lances do Jogo: seu 1º lance, nos pênaltis');
+    expect(motivoDoJogo('primeiroLance', novato)).toBe('Lances do Jogo: seu 1º lance, nos pênaltis');
+  });
 });
 
 describe('Lance do Dia e convite do X1 dos Lances', () => {

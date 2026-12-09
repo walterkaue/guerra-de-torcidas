@@ -51,7 +51,7 @@ export type Rota =
   /** `primeira`: primeiro acesso (docs/jogo.md 14.8), a primeira tela de quem é novo: sem voltar, com "Bora pro jogo". */
   | {
       tela: 'times';
-      depois?: 'partida' | 'inicio' | 'palpites' | 'prova' | 'timeDoDia' | 'lances' | 'perfil';
+      depois?: 'partida' | 'primeiraDisputa' | 'inicio' | 'palpites' | 'prova' | 'timeDoDia' | 'lances' | 'perfil';
       desafio?: string;
       /** `lance`: id do item (link `#lance/…`/`#disputa/…`) que abre a ficha depois da escolha do time (com `depois: 'lances'`). */
       lance?: string;
@@ -61,7 +61,8 @@ export type Rota =
       convite?: boolean;
     }
   /** `disputa`: disputa histórica escolhida na aba Pênaltis (só cenário; sem ela, a Disputa livre até 07/11; desde 08/11 é obrigatória). */
-  | { tela: 'partida'; desafio?: string; disputa?: Disputa }
+  /** `primeira`: a "1ª disputa do time" (jogo/disputas.ts, primeiraDisputa), que a partida escolhe com o time do aparelho. */
+  | { tela: 'partida'; desafio?: string; disputa?: Disputa; primeira?: boolean }
   | { tela: 'resultado'; dados: DadosResultado }
   /** `contagem`: a Prova vinda do convite do desafio começa sozinha, com 3, 2, 1 no lugar do "Encarar o desafio". */
   | { tela: 'prova'; desafio?: string; contagem?: boolean }

@@ -21,6 +21,7 @@ import {
   type Estacao as NomeDaEstacao,
   type EstadoDoAquecimento, guardarPendente, limparPendente } from '../jogo/aquecimento';
 import { rodadaEmFoco } from '../jogo/cravaTela';
+import { PRIMEIRA_DISPUTA } from '../jogo/primeiroAcesso';
 import type { Placar } from '../jogo/crava';
 import { somTorcida } from '../jogo/som';
 import { registrarAquecimento } from '../servidor/api';
@@ -252,7 +253,8 @@ export function telaAquecimento(root: HTMLElement, rota: Rota): () => void {
         )}
         <button class="botao" type="button" data-jogar>Jogar agora</button>
       </main>`;
-    root.querySelector('[data-jogar]')!.addEventListener('click', () => irPara({ tela: 'lances', aba: 'penaltis' }));
+    // Um toque e joga: a 1ª disputa do time, sem lista nem ficha (as travas de sempre seguem no caminho).
+    root.querySelector('[data-jogar]')!.addEventListener('click', () => irPara(PRIMEIRA_DISPUTA));
     papelPicadoNaTela(root.querySelector('.aq-fim')!, cores);
     vibrar('gol');
     const xp = await enviar('completou', null);
