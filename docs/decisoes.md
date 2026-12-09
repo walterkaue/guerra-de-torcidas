@@ -6,6 +6,7 @@
 
 | Data | Decisão ou mudança |
 |---|---|
+| 09/12/2026 | Prova, pergunta `chapecoense-m-01`: "surgiu da união" no lugar de "nasceu da fusão" (o site oficial diz união dos clubes Atlético Chapecó e Independente). Banco corrigido pelo Chat em 09/12, 11h36; o CSV `dados/perguntas/lote-01.csv` ficou igual. Ok do Kauê. |
 | 09/12/2026 | O "Jogar agora" do novato abre a 1ª disputa do time, sem lista nem ficha: no fim do aquecimento e, no Início, enquanto o aparelho não fechou partida de Lances (marca local, sem servidor). Motivo: de 8 torcedores novos desde 02/12, 3 terminaram o aquecimento e não abriram partida (fonte: auditoria de conversão de 09/12, propostas A1.1 e A2.1). Decidido pelo Kauê (`jogos/aquecimento.md`, "Fim"; `visual.md`, Início, item 3). |
 | 07/12/2026 | Bloco Conquistas no Perfil, abaixo da Carreira: medalhas da pessoa (três totais e a mais perto de sair) e troféus da torcida no jogo ("N troféus do [time]"), cada metade abrindo sua sub-aba de Tabela > Conquistas; sai o atalho de texto "Conquistas". Só leitura, nada novo no servidor. Decidido pelo Kauê (`docs/visual.md` 3.1). |
 | 01/12/2026 | Palpite 2027 (PALPITE-2027): as rodadas do Brasileirão de um ano novo só entram na conta da rodada em foco quando faltam até 7 dias para o 1º jogo do ano (como os especiais), para o encerramento do ano anterior e os especiais ficarem no topo até lá; a 1ª rodada aceita palpite antes, pelo ‹ › da aba. Decidido pelo Chat, com o aval do Kauê. Regra em `jogos/crava.md`, "Rodada em foco". |
