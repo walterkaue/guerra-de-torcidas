@@ -59,6 +59,9 @@ export function luzDoHorario(hora: number): Luz {
 
 export type JogoDaHome = 'penaltis' | 'prova' | 'dia' | 'crava';
 
+/** Para onde o "Jogar agora" leva: um dos jogos ou, para quem ainda não fechou partida de Lances, a 1ª disputa do time. */
+export type DestinoDoBotao = JogoDaHome | 'primeiroLance';
+
 /** O que a Home sabe do dia da pessoa. Null = não sabe (ainda carregando ou sem conexão): pula para o próximo. */
 export interface SituacaoDoDia {
   /** Quanto falta para a rodada fechar, se a pessoa ainda não palpitou nela. */
@@ -67,12 +70,20 @@ export interface SituacaoDoDia {
   chutesDoDia: number | null;
   /** Partidas que ainda contam hoje. */
   faltamPartidas: number | null;
+  /** O aparelho ainda não fechou nenhuma partida de Lances: o botão vai à 1ª disputa do time. */
+  novato?: boolean;
+  /** O time, quando a 1ª disputa é dele (a linha diz "o 1º lance do [time]"); senão, a linha não cita time. */
+  timeDaDisputa?: Pick<Time, 'nome' | 'artigo'> | null;
 }
 
 const UM_DIA_MS = 24 * 3600_000;
 
-/** Crava perto de fechar → Time do Dia → Lances (se ainda contam partidas) → Prova. */
-export function proximoJogo(s: SituacaoDoDia): JogoDaHome {
+/**
+ * Quem ainda não fechou partida de Lances vai à 1ª disputa do time (um toque e joga). Depois:
+ * Crava perto de fechar → Time do Dia → Lances (se ainda contam partidas) → Prova.
+ */
+export function proximoJogo(s: SituacaoDoDia): DestinoDoBotao {
+  if (s.novato) return 'primeiroLance';
   if (s.cravaFechaEm !== null && s.cravaFechaEm < UM_DIA_MS) return 'crava';
   if (s.chutesDoDia !== null) return 'dia';
   if (s.faltamPartidas !== null && s.faltamPartidas > 0) return 'penaltis';
@@ -80,7 +91,11 @@ export function proximoJogo(s: SituacaoDoDia): JogoDaHome {
 }
 
 /** A linha de baixo do botão: só informa o motivo, sem pressa nem cobrança. */
-export function motivoDoJogo(jogo: JogoDaHome, s: SituacaoDoDia): string {
+export function motivoDoJogo(jogo: DestinoDoBotao, s: SituacaoDoDia): string {
+  if (jogo === 'primeiroLance') {
+    const t = s.timeDaDisputa;
+    return t ? `Lances do Jogo: o 1º lance ${t.artigo === 'a' ? 'da' : 'do'} ${t.nome}` : 'Lances do Jogo: seu 1º lance, nos pênaltis';
+  }
   if (jogo === 'crava') return `Palpite da Rodada: fecha em ${formatarFecha(s.cravaFechaEm ?? 0)}, sem palpite seu`;
   if (jogo === 'dia') {
     return s.chutesDoDia ? `Time do Dia: ${linhaChutes(s.chutesDoDia)}` : 'Time do Dia: ainda não jogou hoje';

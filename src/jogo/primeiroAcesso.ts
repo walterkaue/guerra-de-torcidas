@@ -8,6 +8,13 @@ import type { Rota } from '../app';
 type DepoisDoTime = Extract<Rota, { tela: 'times' }>['depois'];
 
 /**
+ * O "Jogar agora" de quem ainda não fechou partida de Lances (fim do aquecimento e Início): a partida da 1ª disputa
+ * do time (jogo/disputas.ts, primeiraDisputa), sem lista nem ficha. A triagem segura em irPara; o teto do dia e as
+ * partidas que contam, na própria partida.
+ */
+export const PRIMEIRA_DISPUTA: Rota = { tela: 'partida', primeira: true };
+
+/**
  * Para onde a escolha do time leva. O código do X1 (`desafio`) e o item do link do lance (`lance`) atravessam a
  * escolha e a triagem: sem eles, o link `#lance/…` abriria só a lista dos Lances e perderia a ficha. A Prova vinda do
  * convite (com `desafio`) começa sozinha, com a contagem 3, 2, 1.
@@ -15,6 +22,8 @@ type DepoisDoTime = Extract<Rota, { tela: 'times' }>['depois'];
 export function destinoDepoisDoTime(depois: DepoisDoTime, desafio?: string, lance?: string): Rota {
   const d = depois ?? 'partida';
   if (d === 'partida') return { tela: 'partida', desafio };
+  // O "Jogar agora" do Início de quem ainda não tinha time: a 1ª disputa do time que acabou de escolher.
+  if (d === 'primeiraDisputa') return PRIMEIRA_DISPUTA;
   if (d === 'prova') return desafio ? { tela: 'prova', desafio, contagem: true } : { tela: 'prova' };
   if (d === 'lances') return { tela: 'lances', desafio, lance };
   return { tela: d };

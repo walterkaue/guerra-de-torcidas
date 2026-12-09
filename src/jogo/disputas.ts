@@ -33,3 +33,12 @@ export function disputasDoTorcedor(catalogo: readonly Disputa[], timeId: string)
     daSelecao: catalogo.filter((d) => d.clube === ID_SELECAO).sort(maisNovas),
   };
 }
+
+/**
+ * A "1ª disputa do time", o destino do "Jogar agora" de quem ainda não fechou partida de Lances (fim do aquecimento
+ * e Início): a primeira disputa do time na ordem do catálogo, que é a da lista dos Lances. Sem disputa do time, ou em
+ * "Outro time", a primeira do catálogo. Undefined só com o catálogo vazio.
+ */
+export function primeiraDisputa<D extends Pick<Disputa, 'clube'>>(catalogo: readonly D[], timeId: string | undefined): D | undefined {
+  return catalogo.find((d) => d.clube === timeId) ?? catalogo[0];
+}

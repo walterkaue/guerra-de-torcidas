@@ -54,6 +54,8 @@ import { htmlBotaoApoio, ligarBotaoApoio } from './apoio';
 import { ligarArquibancada } from './arquibancada';
 import { anotarCarreira, xpGuardado } from './carreira';
 import { depoisDoConvite } from './primeiraTela';
+import { PRIMEIRA_DISPUTA } from '../jogo/primeiroAcesso';
+import { primeiraDisputa } from '../jogo/disputas';
 import * as realCidade from '../servidor/rankingCidades';
 import { acimaNaUltimaVisita, guardarCidadeVista, linhaDaCidadeNaHome, type CidadeVista, type MinhaCidade } from '../jogo/rankingCidades';
 import { fraseDaCidade } from '../narrador/cidade';
@@ -287,8 +289,10 @@ export function telaInicio(root: HTMLElement, _rota: Rota): () => void {
   );
   root.querySelector('[data-acao="jogar-agora"]')?.addEventListener('click', () => {
     const proximo = proximoJogo(situacao);
+    // Quem ainda não fechou partida de Lances joga com um toque: a 1ª disputa do time (sem time, escolhe antes).
+    if (proximo === 'primeiroLance') irPara(time ? PRIMEIRA_DISPUTA : { tela: 'times', depois: 'primeiraDisputa' });
     // "Jogar agora" nos Lances abre a tela única no filtro Pênaltis (não há Disputa livre).
-    if (proximo === 'penaltis') irPara(time ? { tela: 'lances', aba: 'penaltis' } : { tela: 'times', depois: 'lances' });
+    else if (proximo === 'penaltis') irPara(time ? { tela: 'lances', aba: 'penaltis' } : { tela: 'times', depois: 'lances' });
     else abrir[proximo]();
   });
   const botaoPerfil = root.querySelector<HTMLElement>('[data-acao="perfil"]');
@@ -376,13 +380,17 @@ export function telaInicio(root: HTMLElement, _rota: Rota): () => void {
   const arte = (jogo: JogoDaHome, html: string) => (elCard(jogo).querySelector<HTMLElement>('[data-arte]')!.innerHTML = html);
 
   // Sem time ainda, ninguém jogou nada: vale a ordem normal, com a escolha do time na frente.
+  // Enquanto o aparelho não fechou partida de Lances, o botão vai à 1ª disputa do time (marca local, sem servidor).
   const situacao: SituacaoDoDia = {
     cravaFechaEm: null,
     chutesDoDia: time ? null : 0,
     faltamPartidas: time ? null : LANCES_PARTIDAS_POR_DIA_UNIFICADO,
+    novato: !prefs.get().fechouLances,
+    timeDaDisputa: null,
   };
-  // A linha do botão só aparece com as respostas na mão, para não trocar de jogo diante dos olhos.
-  let respostas = time ? 3 : 0;
+  // A linha do botão só aparece com as respostas na mão, para não trocar de jogo diante dos olhos. O novato espera
+  // também o catálogo das disputas, que diz se a 1ª é do time dele.
+  let respostas = time ? (situacao.novato ? 4 : 3) : 0;
   const elMotivo = root.querySelector<HTMLElement>('[data-motivo]')!;
   const atualizarBotao = () => {
     if (respostas === 0) elMotivo.textContent = motivoDoJogo(proximoJogo(situacao), situacao);
@@ -469,6 +477,11 @@ export function telaInicio(root: HTMLElement, _rota: Rota): () => void {
         if (saiu || !h) return;
         const faltam = faltamDosLances(h);
         situacao.faltamPartidas = faltam;
+        // Já fechou partida de Lances hoje (noutro aparelho, ou antes da marca local existir): vale a ordem de sempre.
+        if (h.feitas > 0 && situacao.novato) {
+          situacao.novato = false;
+          prefs.set({ fechouLances: true });
+        }
         status('penaltis', linhaMelhoresDoDia(h.melhores) ?? linhaLancesUnificados(faltam, MELHORES_DO_DIA));
       })
       .catch(() => {
@@ -534,6 +547,14 @@ export function telaInicio(root: HTMLElement, _rota: Rota): () => void {
   const baixarCatalogo = () => Promise.all([import('../dados/lances'), import('../dados/adversarios'), import('../dados/disputas')]);
   const catalogoDosLances = naHome().then(baixarCatalogo);
   catalogoDosLances.catch(() => {}); // sem botão do Lance do Dia, ninguém mais olha a falha
+  // Novato: a linha do "Jogar agora" cita o time só se a 1ª disputa for dele (sem catálogo, a linha não cita time).
+  if (time && situacao.novato)
+    catalogoDosLances
+      .then(([, , { DISPUTAS }]) => {
+        situacao.timeDaDisputa = primeiraDisputa(DISPUTAS, time.id)?.clube === time.id ? time : null;
+      })
+      .catch(() => {})
+      .finally(() => !saiu && respondeu());
   if (botaoDoDia && catalogoDosLances) {
     catalogoDosLances
       .then(([{ LANCES }, { SELECAO }, { DISPUTAS }]) => {

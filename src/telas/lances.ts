@@ -559,6 +559,8 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
   ): void {
     limparJogo?.();
     limparJogo = null;
+    // O aparelho fechou uma partida de Lances: o "Jogar agora" do Início volta à ordem de sempre.
+    prefs.set({ fechouLances: true });
     const pontos = resultados.reduce((s, r) => s + r.pontos, 0);
     const valendo = !!fim;
     const outro = time.id === ID_OUTRO;

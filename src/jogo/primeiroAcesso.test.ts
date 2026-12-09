@@ -1,7 +1,8 @@
 // Primeiro acesso (docs/jogo.md 14.8): a escolha do time é a primeira tela de quem é novo.
 
 import { describe, expect, it } from 'vitest';
-import { comecaPelaEscolha, destinoDepoisDoTime } from './primeiroAcesso';
+import { readFileSync } from 'node:fs';
+import { comecaPelaEscolha, destinoDepoisDoTime, PRIMEIRA_DISPUTA } from './primeiroAcesso';
 
 describe('destino depois da escolha do time', () => {
   it('o item do link do lance atravessa a escolha e abre a ficha', () => {
@@ -25,6 +26,22 @@ describe('destino depois da escolha do time', () => {
     expect(destinoDepoisDoTime('prova')).toEqual({ tela: 'prova' });
     expect(destinoDepoisDoTime('timeDoDia')).toEqual({ tela: 'timeDoDia' });
     expect(destinoDepoisDoTime(undefined)).toEqual({ tela: 'partida', desafio: undefined });
+  });
+
+  it('o "Jogar agora" do Início sem time escolhe o time e abre a partida da 1ª disputa', () => {
+    expect(destinoDepoisDoTime('primeiraDisputa')).toEqual({ tela: 'partida', primeira: true });
+  });
+});
+
+describe('"Jogar agora" do novato', () => {
+  it('é a partida da 1ª disputa do time, sem lista nem ficha', () => {
+    expect(PRIMEIRA_DISPUTA).toEqual({ tela: 'partida', primeira: true });
+  });
+
+  it('o do fim do aquecimento abre essa partida (e não mais a lista dos Lances)', () => {
+    const tela = readFileSync(new URL('../telas/aquecimento.ts', import.meta.url), 'utf8');
+    const botao = tela.match(/querySelector\('\[data-jogar\]'\)!\.addEventListener\('click', \(\) => irPara\(([^)]*)\)\)/);
+    expect(botao?.[1]).toBe('PRIMEIRA_DISPUTA');
   });
 });
 

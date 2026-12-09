@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { chamadaDaDisputa, disputasDoTorcedor, lembrancaDaDisputa, type Disputa } from './disputas';
+import { DISPUTAS } from '../dados/disputas';
+import { ID_OUTRO } from '../dados/times';
+import { chamadaDaDisputa, disputasDoTorcedor, lembrancaDaDisputa, primeiraDisputa, type Disputa } from './disputas';
 
 const disputa = (id: string, clube: string, data: string): Disputa => ({
   id,
@@ -37,5 +39,35 @@ describe('disputas', () => {
     const { doTime, daSelecao } = disputasDoTorcedor([disputa('sel', 'selecao', '1994-07-17'), disputa('fla', 'flamengo', '2001-01-01')], 'outro');
     expect(doTime).toEqual([]);
     expect(daSelecao).toHaveLength(1);
+  });
+
+  describe('1ª disputa do time (o "Jogar agora" de quem ainda não fechou partida de Lances)', () => {
+    const catalogo = [
+      disputa('sel', 'selecao', '1994-07-17'),
+      disputa('fla-1', 'flamengo', '2001-01-01'),
+      disputa('fla-2', 'flamengo', '2022-01-01'),
+      disputa('vas', 'vasco', '2020-01-01'),
+    ];
+
+    it('é a primeira do time na ordem do catálogo (a da lista dos Lances), não a mais nova', () => {
+      expect(primeiraDisputa(catalogo, 'flamengo')?.id).toBe('fla-1');
+      expect(primeiraDisputa(catalogo, 'vasco')?.id).toBe('vas');
+    });
+
+    it('time sem disputa, "Outro time" ou sem time: a primeira do catálogo', () => {
+      expect(primeiraDisputa(catalogo, 'mirassol')?.id).toBe('sel');
+      expect(primeiraDisputa(catalogo, ID_OUTRO)?.id).toBe('sel');
+      expect(primeiraDisputa(catalogo, undefined)?.id).toBe('sel');
+    });
+
+    it('catálogo vazio: nenhuma (a partida cai na lista, como sem disputa)', () => {
+      expect(primeiraDisputa([], 'flamengo')).toBeUndefined();
+    });
+
+    it('no catálogo de verdade, todo time com disputa abre uma dele; os outros, a primeira do catálogo', () => {
+      for (const d of DISPUTAS) expect(primeiraDisputa(DISPUTAS, d.clube)?.clube).toBe(d.clube);
+      expect(primeiraDisputa(DISPUTAS, ID_OUTRO)).toBe(DISPUTAS[0]);
+      expect(primeiraDisputa(DISPUTAS, 'novorizontino')).toBe(DISPUTAS[0]);
+    });
   });
 });
