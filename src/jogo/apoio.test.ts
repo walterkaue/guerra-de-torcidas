@@ -120,4 +120,8 @@ describe('tela do apoio (src/telas/apoio.ts)', () => {
     expect(tela).toMatch(/O Pix cai na conta do Kauê Sevilhano Walter, que faz o jogo\./);
     expect(tela.indexOf('data-acao="copiar"')).toBeLessThan(tela.indexOf('O Pix cai na conta'));
   });
+
+  it('sem o link do apoio mensal o Pix é "Manda um Pix"; com o link, "Ou manda um Pix"', () => {
+    expect(tela).toContain("<p class=\"rotulo\">${link ? 'Ou manda um Pix' : 'Manda um Pix'}</p>");
+  });
 });

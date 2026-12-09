@@ -3,6 +3,7 @@
 // cabeçalho. Sem sessão vai sem token: a função conta igual, com o limite por minuto pelo IP.
 
 import type { EventoFunil } from '../jogo/funil';
+import { emSiteLocal } from './siteLocal';
 
 const BASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 
@@ -14,12 +15,6 @@ export function token(): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-/** A página roda no computador de quem desenvolve (localhost, 127.0.0.1, [::1] ou *.localhost)? O funil só conta no site publicado. */
-export function emSiteLocal(): boolean {
-  const h = (typeof location === 'undefined' ? '' : location.hostname).toLowerCase();
-  return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h.endsWith('.localhost');
 }
 
 /** Manda os eventos em lotes de 20. `saindo`: a página está indo embora, vai por sendBeacon. */
