@@ -21,7 +21,6 @@ const OUTROS_ADVERSARIOS: Record<string, Adversario> = {
   Argentina: { artigo: 'a', cores: ['#6cace4', '#ffffff'] },
   'Atlético Nacional': { artigo: 'o', cores: ['#00843d', '#ffffff'] },
   'Atlético-GO': { artigo: 'o', cores: ['#c8102e', '#111111'] },
-  Anápolis: { artigo: 'o', cores: ['#c8102e', '#ffffff'] },
   Bangu: { artigo: 'o', cores: ['#c8102e', '#ffffff'] },
   Barcelona: { artigo: 'o', cores: ['#a50044', '#004d98'] },
   'Botafogo-PB': { artigo: 'o', cores: ['#111111', '#ffffff'] },

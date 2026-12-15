@@ -49,6 +49,8 @@ export const DOMINIOS_ACEITOS = [
   'diariodovale.com.br',
   // conteúdo dos 4 de 2027 (CONTEUDO-4-TIMES, 15/12/2026): abriram (200); a confirmar pelo Kauê na conferência
   'rsssf.org', 'rsssfbrasil.com', 'ohoje.com',
+  // Federação Goiana de Futebol (o fgf.com.br da lista é a gaúcha)
+  'fgf.esp.br',
 ];
 
 /** Linhas do CSV como objetos, com o número da linha no arquivo (cabeçalho = 1). */

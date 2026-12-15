@@ -106,7 +106,7 @@ Um jogo só para faltas, cara a cara e disputas de pênaltis históricas: mesma 
 - **Só lances que celebram o clube:** nada de tragédia, morte ou acidente, vexame ou atleta menor de idade na data do lance. Nada de opinião sobre pessoas. **Exceção:** lances da campanha da Chapecoense na Sul-Americana de 2016, desde que a ficha, o título e o narrador não falem do acidente. Vale também para as disputas de pênaltis: a ficha pode citar o goleiro pelo nome, como fato, nas mesmas condições.
 - **Nomes reais** só na ficha factual, com fonte; nunca no título, card, narrador ou boneco (`jogo.md`, seção 8). Competição e estádio sem nome de patrocinador.
 - **Como nasce:** como o banco de perguntas (`jogos/conhecimento.md`): lote com busca na web e fonte, e uma segunda sessão que confere cada fonte.
-- **Os 4 de 2027:** 9 lances propostos em rascunho em `dados/lances/lote-04.csv` (15/12/2026), todos fora do ar; o Chat avalia quais seguem para a conferência. Título sem nome de pessoa nem de competição.
+- **Os 4 de 2027:** 7 lances propostos em rascunho em `dados/lances/lote-04.csv` (15/12/2026), todos fora do ar; o Chat avalia quais seguem para a conferência. Título sem nome de pessoa nem de competição.
 
 ## Como está no código
 
