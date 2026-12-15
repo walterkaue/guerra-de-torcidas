@@ -6,6 +6,14 @@
 import { CLUBES } from './validar.mjs';
 
 /**
+ * Clubes que o robô ainda não repõe: não têm página-semente em `staging_gt.fontes_semente`, e a vaga deles
+ * (a maior falta) travaria a reposição dos outros com "sem fonte-semente ativa". As perguntas deles nascem
+ * no CSV (dados/perguntas/); saem daqui quando as sementes forem cadastradas.
+ */
+export const SEM_SEMENTE_AINDA = ['novorizontino', 'juventude', 'vila-nova', 'fortaleza'];
+const CLUBES_NA_REPOSICAO = CLUBES.filter((c) => !SEM_SEMENTE_AINDA.includes(c));
+
+/**
  * Cota por clube: a meta do lançamento, 30 por clube (docs/jogo.md, 7.1). É só a mira do robô: pergunta válida
  * não é aposentada por o clube já ter passado dela (decidido em 06/11/2026).
  */
@@ -28,7 +36,7 @@ export function vagasEmAberto(ativas, pendentes = [], cota = COTA) {
     contagem.set(chave, (contagem.get(chave) ?? 0) + 1);
   }
   const vagas = [];
-  for (const clube of CLUBES) {
+  for (const clube of CLUBES_NA_REPOSICAO) {
     for (const degrau of ORDEM) {
       const falta = cota[degrau] - (contagem.get(`${clube}|${degrau}`) ?? 0);
       if (falta > 0) vagas.push({ clube, degrau, falta });

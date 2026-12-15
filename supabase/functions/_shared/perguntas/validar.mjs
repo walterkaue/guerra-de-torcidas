@@ -11,6 +11,8 @@ export const CLUBES = [
   'athletico-pr', 'atletico-mg', 'bahia', 'botafogo', 'bragantino', 'chapecoense', 'corinthians', 'coritiba',
   'cruzeiro', 'flamengo', 'fluminense', 'gremio', 'internacional', 'mirassol', 'palmeiras', 'remo',
   'santos', 'sao-paulo', 'vasco', 'vitoria',
+  // os 4 que subiram para a Série A 2027 (docs/jogo.md, seção 4)
+  'novorizontino', 'juventude', 'vila-nova', 'fortaleza',
 ];
 
 export const DEGRAUS = { facil: 1, media: 2, dificil: 3, craque: 4 };
@@ -34,6 +36,7 @@ export const DOMINIOS_ACEITOS = [
   'cruzeiro.com.br', 'flamengo.com.br', 'fluminense.com.br', 'gremio.net', 'internacional.com.br',
   'mirassolfc.com.br', 'palmeiras.com.br', 'clubedoremo.com.br', 'santosfc.com.br', 'saopaulofc.net',
   'vasco.com.br', 'ecvitoria.com.br',
+  'gremionovorizontino.com.br', 'juventude.com.br', 'vilanovafc.com.br', 'fortaleza1918.com.br',
   // estatística
   'ogol.com.br',
   // imprensa esportiva
