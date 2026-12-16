@@ -484,7 +484,7 @@ A tela que o link abre antes do primeiro chute. Mesmo tom de resenha, neutra de 
 - **Quem já joga:** "Você joga pelo {time}" / "pela {time}" e o botão "Encarar o desafio".
 - **Avisos no lugar da placa:** "Apitou o fim: esse desafio valia 7 dias. Bora outro!", "Esse desafio não existe mais. Bora outro!" e "Sem rede: o desafio não carregou." (com "Tentar de novo").
 - **Triagem vinda do convite:** "Desafio de {apelido} nos pênaltis / nos Lances / na Prova" e "Você entra pelo {time}. {pontos} pontos pra bater."
-- **Escolha do time sem convite:** "Sem cadastro: escolha o time e já entra jogando." (o apelido é só do Perfil).
+- **Escolha do time sem convite:** "Escolha o time e bata o 1º pênalti. Sem cadastro, sem baixar." (o apelido é só do Perfil).
 
 ### `desafio_vitoria` — você venceu quem te desafiou
 - Venceu o desafio! Agora o placar fala por você.

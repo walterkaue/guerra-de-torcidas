@@ -83,6 +83,8 @@ export interface PartesDoResultado {
   mandarCard?: boolean;
   /** Texto do botão principal. */
   maisUma: string;
+  /** Linha curta em cima dos botões do rodapé (1ª partida: o que tem amanhã). */
+  linhaDoRodape?: string;
 }
 
 /** Selos da posição naquele jogo (novo recorde, posição na semana, recorde). */
@@ -233,7 +235,8 @@ export function htmlResultado(p: PartesDoResultado): string {
         <div data-convite="curtiu"></div>
       </div>
 
-      <div class="res-acoes">
+      <div class="res-acoes${p.linhaDoRodape ? ' com-linha' : ''}">
+        ${p.linhaDoRodape ? `<p class="res-acoes-linha">${esc(p.linhaDoRodape)}</p>` : ''}
         <button class="botao botao-sec" type="button" data-acao="inicio">Início</button>
         <button class="botao" type="button" data-acao="mais-uma">${esc(p.maisUma)}</button>
       </div>
