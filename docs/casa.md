@@ -15,7 +15,7 @@ Por que existe: os minigames dão motivo para jogar 30 segundos; a Casa dá orgu
 | Tema | Decisão |
 |---|---|
 | Nome | **Casa do [time]**, com o artigo do `src/dados/times.ts`. O nome "Galeria" fica para a **Galeria de Troféus** da torcida no jogo (`jogo.md` seção 5), que já existia no plano |
-| Clubes | **Os times do jogo.** Os 20 da Série A 2026 no ar; Novorizontino, Juventude, Vila Nova e Fortaleza chegam em janeiro de 2027 (até lá ficam em `SEM_CASA_AINDA`, `src/dados/casa/semCasa.ts`: fora da grade, sem atalho para `#casa/<id>`, e o validador não pede as linhas deles). Para 2027, atualização dos títulos de 2026 |
+| Clubes | **Os times do jogo.** Os 20 da Série A 2026 no ar; Novorizontino, Juventude, Vila Nova e Fortaleza chegam em janeiro de 2027 (até lá ficam em `SEM_CASA_AINDA`, `src/dados/casa/semCasa.ts`: fora da grade, sem atalho para `#casa/<id>`; o validador não pede as linhas deles e só as aceita em `rascunho`, que já estão nos CSVs desde 15/12/2026, à espera da conferência). Para 2027, atualização dos títulos de 2026 |
 | Nomes reais | **Liberados nas fichas factuais da Casa** (artilheiros, recordistas), só nome + número + fonte. Regra de nomes reais ampliada no `jogo.md` seção 8 |
 | Competições | **Nome real, sem patrocinador**, padronizado pela entidade organizadora (FIFA, CONMEBOL, CBF, federação). Nada de "Taça Nacional" (seção 6) |
 | Títulos que geram discussão | **Na Casa do clube, vale o lado da torcida** (decidido em 21/10): o título que o clube reivindica aparece na prateleira normal e conta no total daquele clube, com nota neutra dizendo o que a entidade reconhece (seção 6). Fora da Casa, vale a lista oficial |
@@ -161,7 +161,7 @@ Só entra na tela a linha `revisada` com `aposta_na_pagina` = `não` (`ativa` n�
 **Fontes aceitas:** as do quiz (CBF, FIFA, CONMEBOL, federações, site oficial do clube, imprensa esportiva, ogol.com.br), mais o cadastro de estádios da CBF. Wikipédia só como `fonte2`.
 
 ### Validador (`scripts/casa/validar.mjs`, testado no `npm test`; importador: `npm run importar-casa`)
-- Colunas, ids de clube (os do `times.ts` com Casa) e de competição (seção 6), datas e números válidos.
+- Colunas, ids de clube (os do `times.ts` com Casa; os de `SEM_CASA_AINDA` só em `rascunho` ou `aposentada`) e de competição (seção 6), datas e números válidos.
 - Toda linha revisada tem fonte de domínio aceito.
 - Recordes: posições 1–3 sem buraco e valores em ordem decrescente (empate repete a posição: 1, 2, 3, 3).
 - Títulos: sem ano repetido na mesma competição (salvo os dois Brasileiros de 1967 do Palmeiras, Taça Brasil e Robertão, marcados na nota).

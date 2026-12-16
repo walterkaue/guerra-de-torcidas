@@ -85,7 +85,7 @@ Nada disso tem lembrete automático.
 ## Em andamento
 
 - **Estaduais (D08):** a lista semanal dos especiais, nas segundas de 04/01 a 01/03/2027 (Chat), e o Kauê cadastra no `#admin`; os Estaduais vão de 10/01 a 07/03.
-- **Janeiro:** conteúdo dos 4 times de 2027 (Casa, Prova, Seja sócio e lances), pelo pipeline.
+- **Conteúdo dos 4 de 2027:** rascunho e auditoria prontos (15/12); o ok do Kauê, a conferência e a importação, na ordem de `dados/auditoria-times-2027.md`.
 - **Perguntas até 800:** perguntas nascidas de páginas reais, pelo pipeline do Gemini com revisão (`docs/orquestracao.md`, seção 6).
 
 ## Próximo ciclo

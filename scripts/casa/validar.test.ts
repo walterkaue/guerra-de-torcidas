@@ -152,14 +152,17 @@ describe('socios.csv', () => {
 
   it('tem uma linha para cada clube com Casa (os de SEM_CASA_AINDA ficam de fora)', () => {
     const e = copia();
-    expect((e.tabelas.socios.linhas as Linha[]).map((l) => l.id)).toEqual(e.ctx.times);
+    expect((e.tabelas.socios.linhas as Linha[]).map((l) => l.id).filter((id) => !SEM_CASA_AINDA.includes(id))).toEqual(e.ctx.times);
     e.tabelas.socios.linhas = (e.tabelas.socios.linhas as Linha[]).filter((l) => l.id !== 'vasco');
     expect(erros(e).join('\n')).toMatch(/socios: falta o clube vasco/);
   });
 
-  it('clube de SEM_CASA_AINDA com linha no CSV é barrado com aviso claro', () => {
+  it('clube de SEM_CASA_AINDA só pode ter linha em rascunho; revisada é barrada com aviso claro', () => {
     const e = copia();
-    (e.tabelas.socios.linhas as Linha[]).push({ ...(e.tabelas.socios.linhas as Linha[])[0], id: 'fortaleza' });
+    const base = (e.tabelas.socios.linhas as Linha[]).filter((l) => l.id !== 'fortaleza');
+    e.tabelas.socios.linhas = [...base, { ...base[0], id: 'fortaleza', status: 'rascunho' }];
+    expect(erros(e).join('\n')).not.toMatch(/fortaleza/);
+    (e.tabelas.socios.linhas as Linha[]).at(-1)!.status = 'revisada';
     expect(erros(e).join('\n')).toMatch(/fortaleza está em SEM_CASA_AINDA/);
   });
 

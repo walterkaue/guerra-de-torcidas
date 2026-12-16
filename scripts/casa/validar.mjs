@@ -100,7 +100,10 @@ export function validarCasa(tabelas, ctx) {
   for (const arq of ARQUIVOS) {
     for (const l of tabelas[arq].linhas) {
       const clube = l[colunaClube(arq)];
-      if (!ctx.times.includes(clube)) erro(arq, l, ctx.semCasa?.includes(clube) ? `clube ${clube} está em SEM_CASA_AINDA (src/dados/casa/semCasa.ts): tire de lá ao pôr a página` : `clube desconhecido: ${clube}`);
+      // Clube de SEM_CASA_AINDA pode ter linhas em rascunho (a escrita vem antes da página); revisada só depois de tirar de lá.
+      if (ctx.semCasa?.includes(clube)) {
+        if (!['rascunho', 'aposentada'].includes(l.status)) erro(arq, l, `clube ${clube} está em SEM_CASA_AINDA (src/dados/casa/semCasa.ts): tire de lá ao pôr a página (até lá, só rascunho)`);
+      } else if (!ctx.times.includes(clube)) erro(arq, l, `clube desconhecido: ${clube}`);
       if (!STATUS.includes(l.status)) erro(arq, l, `status inválido: ${l.status}`);
       if (!DATA.test(l.verificada_em)) erro(arq, l, `verificada_em inválida: ${l.verificada_em}`);
       // textos: palavras, temas e marcas proibidas (links e observação ficam de fora)

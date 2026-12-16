@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLUBES } from './validar.mjs';
-import { COTA, escolherVaga, vagasEmAberto } from './reposicao.mjs';
+import { COTA, SEM_SEMENTE_AINDA, escolherVaga, vagasEmAberto } from './reposicao.mjs';
 
 /** Banco cheio: a cota inteira de cada clube. */
 const cheio = CLUBES.flatMap((clube) =>
@@ -11,6 +11,12 @@ describe('reposição: vagas pela cota', () => {
   it('banco cheio não tem vaga', () => {
     expect(vagasEmAberto(cheio)).toEqual([]);
     expect(escolherVaga(cheio)).toBeNull();
+  });
+
+  it('clube sem página-semente fica fora da reposição (as perguntas dele vêm do CSV)', () => {
+    const semOsNovos = cheio.filter((p) => !SEM_SEMENTE_AINDA.includes(p.clube));
+    expect(vagasEmAberto(semOsNovos)).toEqual([]);
+    for (const c of SEM_SEMENTE_AINDA) expect(CLUBES).toContain(c);
   });
 
   it('acha o que falta e ordena pela maior falta', () => {

@@ -30,6 +30,8 @@ export const SITE_DO_CLUBE = {
   internacional: 'internacional.com.br', mirassol: 'mirassolfc.com.br', palmeiras: 'palmeiras.com.br',
   remo: 'clubedoremo.com.br', santos: 'santosfc.com.br', 'sao-paulo': 'saopaulofc.net',
   vasco: 'vasco.com.br', vitoria: 'ecvitoria.com.br',
+  novorizontino: 'gremionovorizontino.com.br', juventude: 'juventude.com.br', 'vila-nova': 'vilanovafc.com.br',
+  fortaleza: 'fortaleza1918.com.br',
 };
 
 /** Texto do CSV → { cab, linhas }, com cada linha como objeto. */
