@@ -3,7 +3,7 @@
 //    "Desafiar a galera" (verde) → "Mostrar o resultado" (Card, Stories, Emoji, Link). Sem código de desafio, no lugar
 //    da prévia e do botão verde fica o "Mandar no grupo" de hoje.
 // 2. "Ver detalhes da partida" abre logo embaixo, na mesma tela: placas, as outras frases, selos, Carreira, peça nova.
-// 3. Um convite por vez (aviso de domingo, apoio, cidade), depois dos detalhes. Início e "Mais uma" fixos no rodapé.
+// 3. Um convite por vez (aviso de domingo, apoio, cidade, "Curtiu o jogo?"), depois dos detalhes. Início e "Mais uma" fixos no rodapé.
 // O destaque segue jogo/resultadoDuasCamadas.ts; o que chega depois (peça nova, medalha da disputa) só passa na frente
 // de um destaque que vem depois dele na ordem, e o que sai desce para os detalhes.
 // Comemoração (ligarConfete): papel picado nas cores do time e vibração, uma vez por resultado, em vitória, recorde
@@ -16,6 +16,7 @@ import { htmlDoAviso } from '../servidor/motivo';
 import { corDeTexto, type Time } from '../dados/times';
 import type { JogoFunil, Meio, TipoX1 } from '../jogo/funil';
 import { textoDoCompartilhar, type DadosDoCard } from '../jogo/cardPersonalizado';
+import { contarResultado, perguntaCurtiu } from '../jogo/curtiu';
 import { criarComemoracao, pedacosDoConfete, type MotivoDoConfete } from '../jogo/confete';
 import { selosDaPosicao, type Desempenho, type Minigame } from '../jogo/posicao';
 import {
@@ -29,8 +30,9 @@ import {
 import { seloPre, selo } from './blocos';
 import { abrirCardPersonalizado, desenharComAsEscolhas, prepararBonecoDoCard } from './cardPersonalizado';
 import { medirBarraDeBaixo } from './alturaBarra';
-import { convidarParaCidade } from './conviteCidade';
+import { convidarParaCidade, podeConvidarCidade } from './conviteCidade';
 import { icone } from './icones';
+import { perguntarSeCurtiu } from './perguntaCurtiu';
 import { qualidade } from './qualidade';
 import { vibrar } from './toque';
 
@@ -228,6 +230,7 @@ export function htmlResultado(p: PartesDoResultado): string {
         <div data-convite="push"></div>
         <div class="res-apoio" data-convite="apoio"></div>
         <div data-convite="cidade"></div>
+        <div data-convite="curtiu"></div>
       </div>
 
       <div class="res-acoes">
@@ -238,10 +241,10 @@ export function htmlResultado(p: PartesDoResultado): string {
 }
 
 /**
- * Onde pôr um convite (aviso de domingo, apoio ou cidade): o lugar dele, ou null se outro convite já está na tela.
+ * Onde pôr um convite (aviso de domingo, apoio, cidade ou "Curtiu o jogo?"): o lugar dele, ou null se outro convite já está na tela.
  * Um convite por vez: o primeiro que aparece fica, os outros esperam a próxima partida (sem gastar a vez deles).
  */
-export function umConvite(root: HTMLElement, qual: 'push' | 'apoio' | 'cidade'): HTMLElement | null {
+export function umConvite(root: HTMLElement, qual: 'push' | 'apoio' | 'cidade' | 'curtiu'): HTMLElement | null {
   const lugares = [...root.querySelectorAll<HTMLElement>('[data-convite]')];
   if (lugares.some((el) => el.dataset.convite !== qual && el.childElementCount > 0)) return null;
   return lugares.find((el) => el.dataset.convite === qual) ?? null;
@@ -475,6 +478,14 @@ export function ligarResultado(root: HTMLElement, o: Compartilhar): void {
   const contarMeio = (meio: Meio) => contarFunil({ ev: 'compartilhou', meio, ...o.funil } as Parameters<typeof contarFunil>[0]);
 
   medirBarraDeBaixo(root.querySelector<HTMLElement>('.res-acoes'));
+
+  // Conta este resultado e, a partir da 2ª partida, pergunta uma vez se a pessoa curtiu. O Time do Dia fica de fora: o
+  // resultado dele reabre a cada visita no mesmo dia.
+  const partidaDeVerdade = !(o.funil.tipo === 'resultado' && o.funil.jogo === 'time_do_dia');
+  if (partidaDeVerdade) {
+    prefs.set({ resultados: contarResultado(prefs.get()) });
+    if (perguntaCurtiu(prefs.get(), podeConvidarCidade())) perguntarSeCurtiu(umConvite(root, 'curtiu'));
+  }
 
   // Resultado da 1ª partida de qualquer jogo: convite para a cidade (uma vez por aparelho), se nenhum outro já está na tela.
   void convidarParaCidade(umConvite(root, 'cidade'));

@@ -3,6 +3,7 @@
 // cabeçalho. Sem sessão vai sem token: a função conta igual, com o limite por minuto pelo IP.
 
 import type { EventoFunil } from '../jogo/funil';
+import { prefs } from '../estado';
 import { emSiteLocal } from './siteLocal';
 
 const BASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -19,7 +20,8 @@ export function token(): string | undefined {
 
 /** Manda os eventos em lotes de 20. `saindo`: a página está indo embora, vai por sendBeacon. */
 export function mandar(eventos: EventoFunil[], saindo?: boolean): void {
-  if (!BASE || emSiteLocal()) return;
+  // Gravação e teste local, e aparelho marcado com ?teste: nada conta.
+  if (!BASE || emSiteLocal() || prefs.get().teste) return;
   const url = `${BASE}/functions/v1/funil`;
   for (let i = 0; i < eventos.length; i += 20) {
     const body = JSON.stringify({ t: token(), e: eventos.slice(i, i + 20) });

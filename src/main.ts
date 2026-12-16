@@ -18,6 +18,7 @@ import { quandoSairDaConta } from './servidor/api';
 import { contar } from './servidor/funil';
 import { origem } from './servidor/origem';
 import { semOrigem } from './jogo/funil';
+import { semTeste, testeDoLink } from './jogo/modoTeste';
 import { apoioLiberado, telaApoio } from './telas/apoio';
 import { telaConvite } from './telas/convite';
 import { telaInicio } from './telas/inicio';
@@ -187,6 +188,12 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
   iniciarApp(app);
   // Aparelho que perdeu a conta (desconectado em outro aparelho ou conta apagada): volta à escolha do time, com aviso.
   quandoSairDaConta(() => irPara({ tela: 'times', depois: 'inicio' }));
+  // ?teste marca este aparelho como de teste antes de contar qualquer coisa, e some do endereço.
+  const teste = testeDoLink(location.search);
+  if (teste !== null) {
+    prefs.set({ teste: teste || undefined });
+    history.replaceState(null, '', `${location.pathname}${semTeste(location.search)}${location.hash}`);
+  }
   // De qual rede a pessoa chegou (?de=tt, lista fechada): conta uma vez por carga e some do endereço; o resto fica.
   origem.chegar(location.search);
   if (semOrigem(location.search) !== location.search) history.replaceState(null, '', `${location.pathname}${semOrigem(location.search)}${location.hash}`);

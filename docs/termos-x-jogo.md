@@ -160,6 +160,10 @@ Quando o jogo quebra numa tela (uma exceção do navegador), ele pode mandar ao 
 - **Ajuste em "Quem lê"** (o administrador passa a ler também a contagem de erros), no texto: "…e as partidas que o sistema marcou como suspeitas e a contagem de erros do jogo, além do acesso técnico…".
 - **Para o advogado, junto do A02:** a mensagem do erro limpa e sem ligação com pessoa basta como dado anonimizado (legítimo interesse), ou precisa de opção de recusar, inclusive para menores de 18? A frase cobre o fato de o nível de gráficos e a versão irem junto?
 
+## "Curtiu o jogo?" (16/12/2026): sem mudança no texto; o advogado confere
+
+A partir do resultado da 2ª partida, uma vez por aparelho, o jogo pergunta "Curtiu o jogo?", com três respostas de um toque. A resposta vai pelo mesmo envio do "Achei um erro" (a frase pronta, a tela e o navegador), aparece em "Ver meus dados" e sai no "Apagar meus dados". O bloco diz isso antes do toque. **Para o advogado:** a tabela da Política dá como finalidade do "Achei um erro" "achar e corrigir o problema"; basta para a resposta "Curti", ou convém citar "saber o que as pessoas acharam do jogo"? **Não é parecer jurídico.**
+
 ## O que o jogo faz e o texto não diz
 
 1. **Feedback leva a tela e o navegador** (`src/servidor/api.ts:476`; `feedback.sql:10-11`).

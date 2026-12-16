@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { comecaPelaEscolha, destinoDepoisDoTime, PRIMEIRA_DISPUTA } from './primeiroAcesso';
+import { comecaPelaEscolha, contaComoEntrada, destinoDepoisDoTime, PRIMEIRA_DISPUTA } from './primeiroAcesso';
 
 describe('destino depois da escolha do time', () => {
   it('o item do link do lance atravessa a escolha e abre a ficha', () => {
@@ -62,5 +62,20 @@ describe('primeiro acesso', () => {
     for (const tela of ['termos', 'entrar', 'admin', 'times', 'timeDoDia', 'casa', 'cidade']) {
       expect(comecaPelaEscolha({ jaTinhaTime: false, tela, comDesafio: false })).toBe(false);
     }
+  });
+});
+
+describe('"entrou" da contagem de uso', () => {
+  it('aparelho sem time que confirma a escolha conta', () => {
+    expect(contaComoEntrada({ timeAntes: undefined, primeira: true })).toBe(true);
+    expect(contaComoEntrada({ timeAntes: undefined, primeira: false })).toBe(true);
+  });
+
+  it('quem chega novo por um link com ?time= também conta: o time do link é só sugestão', () => {
+    expect(contaComoEntrada({ timeAntes: 'gremio', primeira: true })).toBe(true);
+  });
+
+  it('quem já tinha time e só trocou não conta', () => {
+    expect(contaComoEntrada({ timeAntes: 'gremio', primeira: false })).toBe(false);
   });
 });
