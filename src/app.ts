@@ -45,7 +45,7 @@ export type Rota =
   | { tela: 'triagem'; depois: Rota }
   /** Termos e privacidade: `de` é para onde o voltar leva (sem ela, a Home); `apagar` abre já em "Apagar meus dados". */
   | { tela: 'termos'; de?: Rota; apagar?: boolean; ver?: boolean }
-  | { tela: 'feedback'; de?: string }
+  | { tela: 'feedback'; de?: string; tipo?: 'bug' | 'ideia' | 'outro' }
   /** `apelido` já leva ao campo do apelido (Perfil, "Escolher apelido"). */
   /** `desafio`: o código do X1 que segue junto (pênaltis com `partida`, Prova com `prova`, Lances com `lances`). */
   /** `primeira`: primeiro acesso (docs/jogo.md 14.8), a primeira tela de quem é novo: sem voltar, com "Bora pro jogo". */

@@ -42,6 +42,12 @@ interface Prefs {
   saiuDaConta?: boolean;
   /** Este aparelho já fechou uma partida de Lances: o "Jogar agora" do Início deixa de abrir a 1ª disputa do time. */
   fechouLances?: boolean;
+  /** Aparelho de teste (`?teste`, jogo/modoTeste.ts): a contagem de uso não conta o que ele faz. */
+  teste?: boolean;
+  /** Quantos resultados de partida este aparelho já mostrou, até 99 (jogo/curtiu.ts). */
+  resultados?: number;
+  /** O "Curtiu o jogo?" já apareceu na tela ou já foi respondido: uma vez por aparelho. */
+  curtiuVisto?: boolean;
   /** Lances favoritos do álbum (jogo.md, 14.3): só neste aparelho, nunca vão para o servidor. */
   favoritosLances?: string[];
   /** Dia (AAAA-MM-DD) em que a Home lembrou da cidade pela última vez: no máximo 1 vez por semana. */

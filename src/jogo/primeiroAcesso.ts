@@ -40,3 +40,9 @@ export interface Entrada {
 
 /** A abertura vira a escolha do time? Só para quem é novo e ia cair na Home sem nenhum link de desafio. */
 export const comecaPelaEscolha = (e: Entrada): boolean => !e.jaTinhaTime && e.tela === 'inicio' && !e.comDesafio;
+
+/**
+ * A escolha do time confirmada vale um "entrou" na contagem de uso? Sim para aparelho sem time, e também no primeiro
+ * acesso com `?time=` no link: ali o time guardado é só a sugestão do link (main.ts), não de quem já jogava.
+ */
+export const contaComoEntrada = (o: { timeAntes: string | undefined; primeira: boolean }): boolean => o.primeira || !o.timeAntes;

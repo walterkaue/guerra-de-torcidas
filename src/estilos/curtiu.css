@@ -1,0 +1,52 @@
+/* "Curtiu o jogo?" no resultado (telas/perguntaCurtiu.ts): três botões do mesmo peso, sem amarelo. */
+.pergunta-curtiu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--raio);
+  background: var(--placa);
+  box-shadow: var(--sombra-placa);
+}
+
+.pergunta-curtiu .rotulo {
+  margin: 0;
+  font-size: 18px;
+}
+
+.curtiu-botoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.curtiu-botoes button {
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cal);
+  color: var(--tinta);
+  font-family: var(--fonte-rotulo);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+  touch-action: manipulation;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+}
+
+.curtiu-botoes button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.curtiu-botoes button:disabled {
+  opacity: 0.6;
+}
+
+.curtiu-nota {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.85;
+}

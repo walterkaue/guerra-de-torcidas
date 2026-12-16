@@ -105,6 +105,33 @@ export const secoes = [
      group by 1 order by 1`,
   ],
   [
+    // Só contagem por dia, sem id de ninguém. "Voltaram outro dia" compara o dia da partida com o do cadastro.
+    'Primeiros passos de quem entrou (por dia de cadastro, últimos 30 dias; os segundos são a mediana do cadastro à 1ª partida)',
+    `with novos as (
+       select t.id, t.criado_em, (t.criado_em at time zone 'America/Sao_Paulo')::date as dia
+       from public.torcedores t
+       where (t.criado_em at time zone 'America/Sao_Paulo')::date >= public.hoje_brasilia() - 29
+     ),
+     passos as (
+       select n.dia,
+         exists (select 1 from public.carreira_bonus b where b.torcedor_id = n.id and b.tipo = 'aquecimento') as aqueceu,
+         count(p.id) as abertas,
+         count(p.id) filter (where p.fechada_em is not null) as fechadas,
+         coalesce(bool_or((p.criada_em at time zone 'America/Sao_Paulo')::date > n.dia), false) as voltou,
+         extract(epoch from min(p.criada_em) - n.criado_em) as segundos
+       from novos n left join public.partidas p on p.torcedor_id = n.id
+       group by n.id, n.dia, n.criado_em
+     )
+     select dia, count(*) as entraram,
+       count(*) filter (where aqueceu) as aqueceram,
+       count(*) filter (where abertas > 0) as abriram_partida,
+       count(*) filter (where fechadas > 0) as fecharam_a_1a,
+       count(*) filter (where fechadas > 1) as fizeram_a_2a,
+       count(*) filter (where voltou) as voltaram_outro_dia,
+       round(percentile_cont(0.5) within group (order by segundos)) as segundos_ate_a_1a
+     from passos group by dia order by dia desc`,
+  ],
+  [
     'Convites (jogadores cuja 1ª partida foi um desafio de outra pessoa; só acha o convite de desafio dos últimos 30 dias)',
     `${base}
      select

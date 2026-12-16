@@ -16,7 +16,7 @@ const MAX = 1000;
 
 export function telaFeedback(root: HTMLElement, rota: Rota): void {
   const de = rota.tela === 'feedback' ? (rota.de ?? 'inicio') : 'inicio';
-  let tipo: TipoFeedback = 'bug';
+  let tipo: TipoFeedback = (rota.tela === 'feedback' && rota.tipo) || 'bug';
 
   root.innerHTML = `
     <main class="tela feedback">
@@ -26,7 +26,7 @@ export function telaFeedback(root: HTMLElement, rota: Rota): void {
         ${TIPOS.map((t) => `<button type="button" role="radio" aria-checked="${t.id === tipo}" data-tipo="${t.id}">${t.rotulo}</button>`).join('')}
       </div>
       <label class="campo">
-        <span data-dica>${TIPOS[0].dica}</span>
+        <span data-dica>${TIPOS.find((t) => t.id === tipo)!.dica}</span>
         <textarea rows="6" maxlength="${MAX}" required></textarea>
         <small class="contador"><span data-conta>0</span>/${MAX}</small>
       </label>
