@@ -16,6 +16,7 @@ import { sementeNova } from '../jogo/aleatorio';
 import { tipoDoJogo, type DadosDoCard } from '../jogo/cardPersonalizado';
 import { linhaDoTorcedor } from '../jogo/cardTextos';
 import { motivoDoConfete } from '../jogo/confete';
+import { ehPrimeiraPartida, LINHA_DE_AMANHA } from '../jogo/depoisDaPrimeira';
 import type { FechamentoLances } from '../jogo/lancesPartida';
 import {
   AVISO_LIMITE_DO_DIA,
@@ -689,6 +690,7 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
       comDesafio: !!codigoX1 && valendo,
       mandarCard: true,
       maisUma: 'Mais uma',
+      linhaDoRodape: ehPrimeiraPartida(prefs.get(), !!x1Recebido) ? LINHA_DE_AMANHA : undefined,
     });
     if (cmp) void import('./bustosDoDuelo').then((m) => m.bustosDoDuelo(root, quemChamouX1?.boneco, quemChamouX1?.timeId));
     contar(root.querySelector<HTMLElement>('[data-contador]'), pontos);
@@ -1458,7 +1460,10 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
 
   // Em desenvolvimento, deixa abrir o resultado com dados de mentira pelo console (conferência visual).
   if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__lancesResultado = resultado;
+  // "Próximo lance" do resultado da 1ª partida: começa já o lance, sem a ficha.
+  const jaJoga = rota.tela === 'lances' && rota.jogar ? LANCES.find((l) => l.id === rota.lance) : undefined;
   if (rota.tela === 'lances' && rota.desafio) void comecarX1(rota.desafio);
+  else if (jaJoga) jogarLance(jaJoga);
   else hubUnico();
   return () => {
     telaViva = false;

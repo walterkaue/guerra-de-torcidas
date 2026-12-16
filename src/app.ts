@@ -81,7 +81,7 @@ export type Rota =
    * Lances do Jogo. `aba`: o tipo que abre (na tela única, o filtro de tipo). Regra nova (seção 14.7): `desafio` é o
    * código do X1 dos Lances (link ?l=), que começa a partida direto; `lance` abre a ficha desse lance (Lance do Dia).
    */
-  | { tela: 'lances'; aba?: 'penaltis' | 'falta' | 'finalizacao'; desafio?: string; lance?: string }
+  | { tela: 'lances'; aba?: 'penaltis' | 'falta' | 'finalizacao'; desafio?: string; lance?: string; jogar?: boolean }
   /** Casa do [time]: sem id, o índice dos clubes. */
   | { tela: 'casa'; id?: string }
   /** Vestiário do boneco montável (docs/jogo.md 14.5): escolher peças, cores e número, e salvar. */

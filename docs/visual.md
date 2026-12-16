@@ -48,6 +48,7 @@ As fontes entram auto-hospedadas e só com os caracteres do português (~60 KB n
 ## 3. Tela a tela
 
 ### Escolha do time (decidido em 20/10)
+- **1ª tela de quem é novo:** no topo, de ponta a ponta, a cena do pênalti (SVG próprio, `src/estilos/imagens/primeiro-acesso.svg`: torcida em tons neutros, gol, bola e o trajeto tracejado) com a marca em duas linhas à esquerda, sobre um degradê escuro. 116 px de altura, 88 px em janela baixa (até 700 px). Nada de cor de time: ainda não há time. A escolha aberta de outro lugar (Perfil, Início, convite) não tem a cena.
 - **Card "faixa de placar":** cor 1 cheia; faixa reta na cor 2 embaixo (~1/4 da altura); nos tricolores, filete de 3 px da 3ª cor entre as duas (Bahia e Fluminense e Grêmio: branco; São Paulo: preto).
 - Nome em Barlow Condensed 800, caixa alta, alinhado em cima à esquerda, cor pelo `corDeTexto(cor1)`; sem sombra em fundo claro.
 - Times de cor 1 branca (Bragantino, Santos, São Paulo) ganham um contorno interno sutil, para não sumirem.
@@ -277,6 +278,7 @@ Escolhida pelo Kauê depois da auditoria de 03/11 (`docs/jogo.md`, seção 14.2;
   - **Convites** (push, cidade, apoio, "Curtiu o jogo?") nunca na primeira dobra, e só um por vez. O "Curtiu o jogo?" (`jogos/contas.md`) é uma placa com três botões claros iguais, lado a lado, sem amarelo. No convite "Defende sua cidade também?" da 1ª partida, "Escolher a cidade" vai no estilo claro dos botões da placa do troféu.
   - **"Desafiar a galera"** é um botão verde largo (`#25d366`, texto `#0b3d1f`, ícone de balão de conversa, sem a logo do WhatsApp), no lugar do "Mandar no grupo" quando há código de desafio. Abre o wa.me com o texto do desafio direto do toque. O link do desafio vai sempre, mesmo com "link desligado" no card.
   - **"Mostrar o resultado"** é a linha pequena embaixo do botão verde: Card, Stories, Emoji (onde existe) e Link.
+  - **1ª partida do aparelho** (fora de desafio recebido): em cima dos dois botões, a linha "Amanhã tem Time do Dia novo. Volta aí!"; nos pênaltis, o amarelo vira "Próximo lance". Regra em `jogos/penaltis.md`.
   - **Rodapé fixo:** Início (placa escura) × "Mais uma" / "Jogo de volta" / "Jogar de novo" (amarelo), na proporção 1 : 1,4 (igual a Salvar × Compartilhar). Na derrota nos pênaltis e no desafio perdido na Prova, "Jogo de volta". O texto dos dois fica sempre numa linha: se não couber, a letra diminui, sem reticências. Nenhum botão fica cortado pela barra: o que a dobra cortaria ao meio ("Mostrar o resultado", "Ver detalhes") desce para começar logo depois dela.
   - **Prévia da mensagem (balão):** rótulo "Vai junto no WhatsApp" (Barlow Condensed, verde claro `#3ddc84`) à direita, acima do botão verde. Balão claro (`#e7f5dc`, texto `#111`, Barlow 15 px, entrelinha 1,38), alinhado à direita, até 90% da largura, cantos de 14 px com o de baixo à direita em 3 px (rabinho nesse canto), sombra curta.
   - **Texto do balão:** é exatamente o que o botão manda (`textoShareLances`, `textoSharePenaltis`, `textoShareProva` do `TEXTOS`), com o link em azul sublinhado e sem "https://". No canto, "agora" e dois tiques cinza.

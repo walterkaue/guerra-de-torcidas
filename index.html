@@ -88,6 +88,25 @@
   </head>
   <body>
     <div id="app"></div>
+    <script id="casca">
+      // Casca da 1ª tela: quem é novo vê a marca, a pergunta e a dica antes de o JS chegar. É a mesma tela de
+      // src/telas/times.ts, que entra no lugar (src/telas/casca.test.ts confere os textos). Quem já tem time, ou veio
+      // por um link que abre outra tela, não vê.
+      (function () {
+        var q = new URLSearchParams(location.search);
+        if (location.hash || q.has('d') || q.has('l') || q.has('p') || q.has('dia')) return;
+        try {
+          if (JSON.parse(localStorage.getItem('gdt:prefs') || '{}').time) return;
+        } catch (e) {}
+        var cartoes = '';
+        for (var i = 0; i < 18; i++) cartoes += '<span class="casca-cartao"></span>';
+        document.getElementById('app').innerHTML =
+          '<main class="tela times" aria-busy="true"><div class="times-cena"><p class="marca-pequena">Guerra <span>de Torcidas</span></p></div>' +
+          '<header class="cab-tela"><h1 class="titulo-tela">Qual é a sua torcida?</h1></header>' +
+          '<p class="campo-dica">Escolha o time e bata o 1º pênalti. Sem cadastro, sem baixar.</p>' +
+          '<div class="grade-times" aria-hidden="true">' + cartoes + '</div></main>';
+      })();
+    </script>
     <noscript>
       <p>Guerra de Torcidas é um jogo de futebol grátis no navegador: pênaltis, faltas e perguntas em partidas rápidas.</p>
       <p>Cada ponto que você faz vai pro placar da sua torcida. <a href="/sobre/">Ver como funciona</a></p>

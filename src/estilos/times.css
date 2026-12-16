@@ -18,3 +18,60 @@
   bottom: calc(10px + env(safe-area-inset-bottom));
   z-index: 5;
 }
+
+/* 1ª tela de quem é novo: a marca e um pênalti desenhado, de ponta a ponta. A casca do index.html usa as mesmas classes. */
+.times:has(.times-cena) {
+  gap: 10px;
+}
+
+.times-cena {
+  display: flex;
+  align-items: center;
+  height: calc(116px + env(safe-area-inset-top));
+  margin: calc(-12px - env(safe-area-inset-top)) -16px 0;
+  padding: env(safe-area-inset-top) 16px 0;
+  background:
+    linear-gradient(90deg, rgba(6, 23, 13, 0.92) 34%, rgba(6, 23, 13, 0) 58%),
+    #0b3d1f url('./imagens/primeiro-acesso.svg') right bottom / cover no-repeat;
+}
+
+.times-cena .marca-pequena {
+  margin: 0;
+  color: var(--cal);
+  font-size: 34px;
+  line-height: 1.06;
+}
+
+.times-cena .marca-pequena span {
+  display: block;
+}
+
+.times-cena ~ .campo-dica {
+  margin-bottom: 4px;
+  text-wrap: balance;
+}
+
+/* Tela estreita: a marca não encosta na bola. */
+@media (max-width: 375px) {
+  .times-cena .marca-pequena {
+    font-size: 30px;
+  }
+}
+
+/* Janela baixa (dentro do Instagram): a cena encolhe e a lista de times aparece mais. */
+@media (max-height: 700px) {
+  .times-cena {
+    height: calc(88px + env(safe-area-inset-top));
+  }
+
+  .times-cena .marca-pequena {
+    font-size: 28px;
+  }
+}
+
+/* Cartões vazios da casca, enquanto o jogo baixa. */
+.casca-cartao {
+  min-height: 72px;
+  border-radius: 12px;
+  background: rgba(245, 245, 240, 0.08);
+}

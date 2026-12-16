@@ -5,6 +5,10 @@
 
 import type { Rota } from '../app';
 
+/** A pergunta e a dica da 1ª tela. A casca do index.html repete os dois textos (telas/casca.test.ts confere). */
+export const PERGUNTA_DO_TIME = 'Qual é a sua torcida?';
+export const DICA_DO_PRIMEIRO_ACESSO = 'Escolha o time e bata o 1º pênalti. Sem cadastro, sem baixar.';
+
 type DepoisDoTime = Extract<Rota, { tela: 'times' }>['depois'];
 
 /**

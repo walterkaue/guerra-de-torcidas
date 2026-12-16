@@ -6,10 +6,11 @@
 import { esc, irPara, type DadosResultado, type Rota } from '../app';
 import { SELECAO } from '../dados/adversarios';
 import { ID_OUTRO, proTime, timePorId, TIMES } from '../dados/times';
-import { apelidoDoCard } from '../estado';
+import { apelidoDoCard, prefs } from '../estado';
 import { tipoDoJogo, type DadosDoCard } from '../jogo/cardPersonalizado';
 import { linhaDoTorcedor } from '../jogo/cardTextos';
 import { conviteX1Penaltis, textoSharePenaltis } from '../jogo/convites';
+import { BOTAO_DEPOIS_DA_PRIMEIRA, ehPrimeiraPartida, lanceDepoisDaPrimeira, LINHA_DE_AMANHA } from '../jogo/depoisDaPrimeira';
 import { ID_SELECAO, lembrancaDaDisputa } from '../jogo/disputas';
 import { placarEmoji } from '../jogo/emoji';
 import { escolherFrase } from '../narrador/escolher';
@@ -83,12 +84,22 @@ function htmlOndeBateu(apelido: string | null | undefined, marcas: readonly Marc
     </div>`;
 }
 
+/** O lance mais fácil do time, já valendo, sem passar pela lista. Sem o catálogo (rede caiu), abre os Lances. */
+async function irAoLanceDoTime(root: HTMLElement, timeId: string): Promise<void> {
+  const tela = root.querySelector('.res-padrao');
+  const lance = await import('../dados/lances').then((m) => lanceDepoisDaPrimeira(m.LANCES, timeId), () => undefined);
+  if (!tela?.isConnected) return; // saiu do resultado enquanto o catálogo chegava
+  irPara(lance ? { tela: 'lances', lance: lance.id, jogar: true } : { tela: 'lances' });
+}
+
 export function telaResultado(root: HTMLElement, rota: Rota): (() => void) | void {
   if (rota.tela !== 'resultado') return;
   const d: DadosResultado = rota.dados;
   const time = timePorId(d.timeId) ?? TIMES[TIMES.length - 1];
   const outro = time.id === ID_OUTRO;
   const apelido = apelidoDoCard();
+  // 1ª partida do aparelho: o botão amarelo chama um lance rápido do time, e o rodapé lembra de amanhã.
+  const primeiraPartida = ehPrimeiraPartida(prefs.get(), !!d.desafio);
   const r = d.resultado;
   const p = r.pontos;
   const paraTime = proTime(time);
@@ -204,7 +215,8 @@ export function telaResultado(root: HTMLElement, rota: Rota): (() => void) | voi
     mensagem: textoShare,
     // Sem código (sem rede, treino) ou partida sem valer: o "Mandar no grupo" de hoje.
     comDesafio: !!codigo && d.valendo,
-    maisUma: r.venceu ? 'Mais uma' : 'Jogo de volta',
+    maisUma: primeiraPartida ? BOTAO_DEPOIS_DA_PRIMEIRA : r.venceu ? 'Mais uma' : 'Jogo de volta',
+    linhaDoRodape: primeiraPartida ? LINHA_DE_AMANHA : undefined,
   });
   // X1: o busto de cada um ao lado do apelido (sem boneco ou com o interruptor desligado, nada muda).
   if (cmp) void import('./bustosDoDuelo').then((m) => m.bustosDoDuelo(root, d.desafio?.boneco, d.desafio?.timeId));
@@ -319,6 +331,7 @@ export function telaResultado(root: HTMLElement, rota: Rota): (() => void) | voi
     // sem disputa (livre começada no domingo e fechada na segunda), volta à escolha, no filtro Pênaltis.
     funil: codigo ? { tipo: 'x1_penaltis', x1: codigo } : { tipo: 'resultado', jogo: 'penaltis' },
     maisUma: () => {
+      if (primeiraPartida) return void irAoLanceDoTime(root, time.id);
       if (!r.venceu && x1Recebido) contarFunil({ ev: 'revanche', tipo: 'x1_penaltis', x1: x1Recebido });
       irPara(d.disputa ? { tela: 'partida', disputa: d.disputa } : { tela: 'lances', aba: 'penaltis' });
     },

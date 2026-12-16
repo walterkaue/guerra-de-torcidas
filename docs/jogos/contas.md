@@ -72,7 +72,7 @@
 - Login com Google ou e-mail fica para depois, só para 18+ e depois do advogado com OAB.
 
 ### Primeiro acesso
-- **A escolha do time é a primeira tela de quem é novo** (sem time no aparelho antes da visita). Tem a dica "Sem cadastro: escolha o time e já entra jogando.", não tem o voltar e o botão é "Bora pro jogo". O campo de apelido só aparece vindo do Perfil. "Já jogo em outro aparelho" continua ali.
+- **A escolha do time é a primeira tela de quem é novo** (sem time no aparelho antes da visita). Mostra a marca sobre um pênalti desenhado e a dica "Escolha o time e bata o 1º pênalti. Sem cadastro, sem baixar.", não tem o voltar e o botão é "Bora pro jogo". O campo de apelido só aparece vindo do Perfil. "Já jogo em outro aparelho" continua ali.
 - Depois dela: a triagem de idade e o aquecimento (`jogos/aquecimento.md`, com o "Pular" de sempre). Só então a Home. O "Jogar agora" do fim do aquecimento, e o da Home até a 1ª partida de Lances fechada, entra direto na 1ª disputa do time.
 - **Quem chega por link entra direto:** desafio (`?d=`, `?p=`, `?l=`) abre a tela do convite, sem a Home atrás (detalhe abaixo; o aquecimento vira aviso na central de avisos). O Time do Dia (`?dia`) e o lance (`#lance/…`) já pedem o time e seguem para o jogo, sem aquecimento (vira aviso na central de avisos); o item do lance atravessa a escolha e a triagem e a ficha abre no fim. Termos, código e `#admin` abrem como sempre.
 - **Quem já joga** abre a Home direto. O `?time=` de um link só deixa o time marcado na escolha; quem fechou sem confirmar entra na próxima visita com esse time.
@@ -89,6 +89,7 @@
 ## Como está no código
 
 ### Menores, Termos e dados
+- **Casca da 1ª tela:** o `index.html` desenha a marca, a pergunta, a dica e cartões vazios antes de o JS chegar, só para quem não tem time e não veio por desafio, `?dia` ou `#`. Usa as classes de `src/estilos/times.css`; `telas/casca.test.ts` confere os textos com `src/jogo/primeiroAcesso.ts`. Mudou a tela, muda a casca.
 - **Convite:** rota `convite` (`src/telas/convite.ts`), regras puras em `src/jogo/conviteDesafio.ts`. Está no caminho inicial sem telas de jogo nem catálogos (ficha da disputa e título do lance por `import()`); o resto da Home e o preaquecer esperam o convite resolver (`src/telas/primeiraTela.ts`). A Home não tem mais a caixa do convite nem o "Jogar agora" que aceitava o desafio.
 - **Triagem:** tela `src/telas/triagem.ts`, disparada em `irPara` (`src/app.ts`). Coluna `torcedores.faixa_etaria` (null = não respondeu), gravada por `salvar_faixa_etaria` (pedido de faixa menos protetora fica com a gravada, sem erro); no aparelho, em `gdt:prefs`. Só existe torcedor depois de escolher o time, então a faixa sobe na sincronização seguinte (`src/servidor/torcedor.ts`).
 - **Regra 18+:** uma só, `soPara18Mais` em `src/jogo/faixaEtaria.ts`, com `podeVerPush`, `podeVerApoio`, `podeVerOferecidoPor` (já pronta para o selo) e `podeVerSocio` (o bloco da Casa, por `socioParaMostrar` em `src/telas/casa/socio.ts`). No servidor, `salvar_inscricao_push` recusa quem não é `18_mais`.

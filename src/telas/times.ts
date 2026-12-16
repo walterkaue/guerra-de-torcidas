@@ -5,7 +5,7 @@ import { TIMES, corDeTexto } from '../dados/times';
 import { APELIDO_MAX, prefs } from '../estado';
 import { abreSozinho } from '../jogo/aquecimento';
 import { TIPO_DO_FUNIL, type TipoConvite } from '../jogo/conviteDesafio';
-import { contaComoEntrada, destinoDepoisDoTime } from '../jogo/primeiroAcesso';
+import { contaComoEntrada, destinoDepoisDoTime, DICA_DO_PRIMEIRO_ACESSO, PERGUNTA_DO_TIME } from '../jogo/primeiroAcesso';
 import { ErroServidor } from '../servidor/api';
 import { contar, etapa } from '../servidor/funil';
 import { origem } from '../servidor/origem';
@@ -29,8 +29,9 @@ export function telaTimes(root: HTMLElement, rota: Rota): void {
 
   root.innerHTML = `
     <main class="tela times">
-      ${cabecalhoTela({ titulo: 'Qual é a sua torcida?', voltar: !primeira, pre: false })}
-      ${primeira ? '<p class="campo-dica">Sem cadastro: escolha o time e já entra jogando.</p>' : ''}
+      ${primeira ? '<div class="times-cena"><p class="marca-pequena">Guerra <span>de Torcidas</span></p></div>' : ''}
+      ${cabecalhoTela({ titulo: PERGUNTA_DO_TIME, voltar: !primeira, pre: false })}
+      ${primeira ? `<p class="campo-dica">${DICA_DO_PRIMEIRO_ACESSO}</p>` : ''}
       ${saiuDaConta ? '<p class="aviso-caixa" role="note">Este aparelho saiu da conta: foi desconectado em outro aparelho ou a conta foi apagada. Escolha seu time pra começar de novo, ou entre com um código.</p>' : ''}
       ${rota.tela === 'times' && rota.desafio ? '<p class="campo-dica">É só escolher o time: o desafio que te mandaram começa em seguida.</p>' : ''}
 
