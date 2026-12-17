@@ -177,6 +177,14 @@ describe('apagar meus dados', () => {
     expect(rows[0].n).toBe(2);
   }, TEMPO);
 
+  it('uma chamada por vez por conta: a trava vem primeiro', async () => {
+    const { rows } = await db.query<{ def: string }>(`select pg_get_functiondef('public.apagar_meus_dados()'::regprocedure) as def`);
+    const trava = rows[0].def.indexOf(`pg_advisory_xact_lock(hashtext('juntar_torcedores'), hashtext(v_uid::text))`);
+    expect(trava).toBeGreaterThan(0);
+    expect(trava).toBeLessThan(rows[0].def.indexOf('from auth.users u where u.id = v_uid'));
+    expect(trava).toBeLessThan(rows[0].def.indexOf('insert into public.pontos_apagados'));
+  }, TEMPO);
+
   it('sem login é recusado, e conta que não é anônima não se apaga por aqui', async () => {
     await expect(como(null, 'anon', 'select public.apagar_meus_dados()')).rejects.toThrow(/permission denied/);
     await expect(como(null, 'authenticated', 'select public.apagar_meus_dados()')).rejects.toThrow(/sem_login/);
