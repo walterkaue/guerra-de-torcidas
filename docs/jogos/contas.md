@@ -15,8 +15,8 @@
 
 ### Termos (`#termos`)
 - Página com "Versão em revisão" e a data no topo. Link no rodapé da Home e na triagem. O texto não pode ter os trechos para o advogado (um teste recusa "Para o advogado revisar" e "a definir").
-- O texto diz: quem é o controlador e que não há encarregado (DPO); quem lê o quê (administrador: "Achei um erro" e suspeitas); os serviços que recebem o IP; o prazo de 6 meses das contas paradas; o que fica depois de apagar; a exceção do botão de compartilhar; o link de sócio como informativo; o ranking de cidades e estados. Em "Seus direitos", "as suas mensagens do Achei um erro" (o jogo não tem chat).
-- Aviso de mudança: mudar `DATA_DA_VERSAO` (hoje "29/11/2026 (2ª)") mostra a faixa "Os Termos mudaram · Ler" no topo da Home de quem já tinha visto outra versão, até a pessoa abrir `#termos`. Aparelho novo guarda a versão de agora sem aviso.
+- O texto diz: quem é o controlador e que não há encarregado (DPO); quem lê o quê (administrador: "Achei um erro" e suspeitas); os serviços que recebem o IP; o prazo de 6 meses das contas paradas; a cópia de segurança semanal (35 dias); o que fica depois de apagar; a exceção do botão de compartilhar; o link de sócio como informativo; o ranking de cidades e estados. Em "Seus direitos", "as suas mensagens do Achei um erro" (o jogo não tem chat).
+- Aviso de mudança: mudar `DATA_DA_VERSAO` (hoje "17/12/2026") mostra a faixa "Os Termos mudaram · Ler" no topo da Home de quem já tinha visto outra versão, até a pessoa abrir `#termos`. Aparelho novo guarda a versão de agora sem aviso.
 - Qualquer troca no texto entra na lista do advogado em `docs/termos-x-jogo.md`.
 
 ### Ver meus dados
