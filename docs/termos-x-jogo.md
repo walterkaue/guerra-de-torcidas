@@ -189,3 +189,14 @@ Fora do alcance desta lista: logs do Supabase (IP, user agent) e prazo de reten�
 7. **O que fica ao apagar:** o texto das mensagens passou a sumir (01/11/2026); o total de pontos fica, e o texto precisa dizer isso.
 
 Este documento não substitui a revisão do advogado. Cada linha acima usa o que o código faz **hoje**; se o código mudar, a linha muda.
+
+## Cópia de segurança (17/12/2026): frases aprovadas pelo Kauê, no texto; o advogado confere no A02
+
+O plano Free do Supabase não guarda cópia do banco. Uma vez por semana (segunda, 13h23), uma rotina do GitHub copia o banco para um repositório **privado** do Kauê, confere restaurando num banco de teste e guarda o arquivo por 35 dias, quando o próprio GitHub apaga. A cópia leva o que o banco tem: código do aparelho, time, cidade, partidas, faixa de idade, apelido, boneco, endereço de aviso e mensagens do "Achei um erro". **Não é parecer jurídico.**
+
+- **Frase no texto** (parágrafo novo, depois de "Serviços que o jogo usa"; aprovada pelo Kauê em 16/12/2026): "uma vez por semana, o banco de dados do jogo é copiado para um espaço privado no GitHub, que fica fora do Brasil. Só o responsável pelo jogo acessa essa cópia, e só para recuperar o jogo se os dados se perderem. Cada cópia é apagada sozinha depois de 35 dias."
+- **Frase em "Seus direitos"** (aprovada em 16/12/2026): "O que você apagou ainda pode estar na cópia de segurança, e sai dela em até 35 dias."
+- `DATA_DA_VERSAO` foi para "17/12/2026": quem já tinha visto outra versão vê a faixa "Os Termos mudaram · Ler".
+- **A rotina só é ligada depois desta versão no ar.** Mudar o prazo de 35 dias na rotina pede mudar as duas frases.
+- **Se a cópia for usada:** conta apagada entre a cópia e a recuperação volta junto. Antes de reabrir o jogo, apagar de novo o que der para identificar.
+- **Para o advogado, junto do A02:** as frases bastam para a guarda fora do Brasil (transferência internacional) e para o prazo de 35 dias depois do "Apagar meus dados", inclusive para menores de 18?

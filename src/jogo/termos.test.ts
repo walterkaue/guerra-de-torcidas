@@ -38,6 +38,11 @@ describe('texto dos termos', () => {
     expect(texto).not.toMatch(/rascunho|advogado/i);
   });
 
+  it('a cópia de segurança está no texto com o mesmo prazo nos dois lugares', () => {
+    expect(texto).toMatch(/\*\*Cópia de segurança:\*\*.*apagada sozinha depois de 35 dias\./);
+    expect(texto).toMatch(/ainda pode estar na cópia de segurança, e sai dela em até 35 dias\./);
+  });
+
   it('o texto publicado renderiza por inteiro, com os 12 pontos numerados e as 9 fichas', () => {
     const html = termosEmHtml(texto);
     expect(html.match(/<ol>.*?<\/ol>/)?.[0].match(/<li>/g)).toHaveLength(12);
