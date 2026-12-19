@@ -48,7 +48,7 @@ export type Rota =
   | { tela: 'feedback'; de?: string; tipo?: 'bug' | 'ideia' | 'outro' }
   /** `apelido` já leva ao campo do apelido (Perfil, "Escolher apelido"). */
   /** `desafio`: o código do X1 que segue junto (pênaltis com `partida`, Prova com `prova`, Lances com `lances`). */
-  /** `primeira`: primeiro acesso (docs/jogo.md 14.8), a primeira tela de quem é novo: sem voltar, com "Bora pro jogo". */
+  /** `primeira`: primeiro acesso (docs/jogo.md 14.8), a primeira tela de quem é novo: sem voltar; um toque no time já entra. */
   | {
       tela: 'times';
       depois?: 'partida' | 'primeiraDisputa' | 'inicio' | 'palpites' | 'prova' | 'timeDoDia' | 'lances' | 'perfil';

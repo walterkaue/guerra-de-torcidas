@@ -75,3 +75,43 @@
   border-radius: 12px;
   background: rgba(245, 245, 240, 0.08);
 }
+
+/* Primeiro acesso: o toque no time já entra. O cartão tocado fica marcado enquanto salva; os outros apagam. */
+.times .cartao-time.entrando {
+  border-color: var(--cal);
+  box-shadow: 0 0 0 3px rgba(245, 245, 240, 0.35);
+}
+
+.times .grade-times:has(.entrando) .cartao-time:not(.entrando) {
+  opacity: 0.45;
+}
+
+/* Link com ?time=: a faixa do time no lugar da grade (o card do time, como as faixas do convite), "Outro time" e a dica. */
+.faixa-entrada {
+  display: grid;
+  gap: 12px;
+}
+
+.faixa-entrada .faixa-do-time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+  min-height: 92px;
+  padding: 0 12px 10px;
+  border-width: 0;
+  cursor: pointer;
+}
+
+.faixa-entrada .faixa-do-time .nome-time {
+  font-size: 24px;
+}
+
+.faixa-entrada .faixa-do-time.entrando {
+  opacity: 0.8;
+}
+
+.faixa-entrada .campo-dica {
+  margin: 0;
+  text-align: center;
+}
