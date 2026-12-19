@@ -2,11 +2,30 @@ import { describe, expect, it } from 'vitest';
 import { CASAS } from '../../dados/casa/dados.gerado';
 import type { TituloCasa } from '../../dados/casa/tipos';
 import { TIMES } from '../../dados/times';
-import { dataBR, dataDosRecordes, montarPrateleiras, nomeDaCasa, nomeDoEstadio, rotuloDaFonte, separarMantos, totalDeTitulos } from './logica';
+import {
+  GOLEADAS_SEM_LISTA_OFICIAL,
+  dataBR,
+  dataDosRecordes,
+  montarPrateleiras,
+  nomeDaCasa,
+  nomeDoEstadio,
+  rotuloDaFonte,
+  rotuloDasGoleadas,
+  separarMantos,
+  totalDeTitulos,
+} from './logica';
 
 const t = (competicao: string, ano: number, nota = '', oficial = true): TituloCasa => ({ competicao, ano, oficial, nota, fonte: '' });
 
 describe('Casa do [time]: lógica', () => {
+  it('goleadas: "Goleadas marcantes" só nos clubes sem lista oficial', () => {
+    for (const id of ['novorizontino', 'juventude', 'vila-nova', 'fortaleza']) expect(rotuloDasGoleadas(id)).toBe('Goleadas marcantes');
+    const outros = TIMES.map((x) => x.id).filter((id) => !GOLEADAS_SEM_LISTA_OFICIAL.includes(id));
+    expect(outros.length).toBeGreaterThanOrEqual(20);
+    for (const id of outros) expect(rotuloDasGoleadas(id)).toBe('Maiores goleadas');
+    for (const id of GOLEADAS_SEM_LISTA_OFICIAL) expect(TIMES.some((x) => x.id === id)).toBe(true);
+  });
+
   it('nome com o artigo do time', () => {
     expect(nomeDaCasa({ nome: 'Flamengo', artigo: 'o' })).toBe('Casa do Flamengo');
     expect(nomeDaCasa({ nome: 'Chapecoense', artigo: 'a' })).toBe('Casa da Chapecoense');

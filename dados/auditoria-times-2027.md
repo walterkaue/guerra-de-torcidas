@@ -1,6 +1,6 @@
 # Conteúdo dos 4 times de 2027: escrita e auditoria (15/12/2026)
 
-Tarefa CONTEUDO-4-TIMES. Tudo em **rascunho**, fora do ar: a Casa só lê linha `revisada` e os 4 seguem em `SEM_CASA_AINDA`; a Prova só importa `revisada`; o catálogo dos Lances só lê `revisada` ou `ativa`.
+Tarefa CONTEUDO-4-TIMES. **Conferência em 19/12/2026** (depois do ok do Kauê): 105 das 107 linhas da Casa e as 40 perguntas viraram `revisada`; os 4 saíram de `SEM_CASA_AINDA`. Ficam em `rascunho` o manto do Vila Nova ("lisa" sem fonte) e o sócio do Vila Nova (sem o bloco por enquanto), e os 7 lances (falta a conferência deles). Nada foi ao ar: publicar é decisão do Kauê, e importar as perguntas pede o link do Supabase.
 
 ## Como foi feito
 
@@ -17,27 +17,29 @@ Tarefa CONTEUDO-4-TIMES. Tudo em **rascunho**, fora do ar: a Casa só lê linha 
 
 As 40 perguntas seguem a cota do lote 1: 3 fáceis, 3 médias, 2 difíceis e 2 de craque por clube.
 
-## Precisa do ok do Kauê
+## Ok do Kauê (19/12/2026) e como ficou
 
 **Seja sócio** (curadoria do `docs/casa.md`, seção 8: abrir no celular até o rodapé):
-- [ ] **Novorizontino:** `novorizontino.eusoutorcedor.com.br` (`não_sei`; a página respondeu 403). O nome do programa ficou "Sócio Torcedor", o rótulo do site. Em 2027 o clube passa a se chamar FURIA Novorizontino, e a parceria cuida dos patrocínios: reconferir depois da troca.
-- [ ] **Juventude:** `sociojaconero.com.br` (`não_sei`; desafio do Cloudflare).
-- [ ] **Vila Nova:** `vilanova.acessofacil.digital/home/` (`não_sei`; não abriu daqui). **Risco alto:** um patrocinador máster de aposta até 02/10/2026 e, em 2026, um patrocínio de site de conteúdo adulto. Confirmar também se essa é a URL oficial do programa.
-- [ ] **Fortaleza:** `sociofortaleza.com.br` (marcado `não`; texto, links e cerca de 110 parceiros lidos, sem aposta). Falta ver as logos no celular.
+- [x] **Novorizontino:** liberado (o Kauê abriu no celular até o rodapé em 19/12: sem aposta). `novorizontino.eusoutorcedor.com.br` (`não_sei`; a página respondeu 403). O nome do programa ficou "Sócio Torcedor", o rótulo do site. Em 2027 o clube passa a se chamar FURIA Novorizontino, e a parceria cuida dos patrocínios: reconferir depois da troca.
+- [x] **Juventude:** liberado (aberto pelo Kauê no celular em 19/12: sem aposta). `sociojaconero.com.br` (`não_sei`; desafio do Cloudflare).
+- [x] **Vila Nova:** fica sem o bloco por enquanto (rascunho, `não_sei`); reolhar em fevereiro de 2027. `vilanova.acessofacil.digital/home/` (`não_sei`; não abriu daqui). **Risco alto:** um patrocinador máster de aposta até 02/10/2026 e, em 2026, um patrocínio de site de conteúdo adulto. Confirmar também se essa é a URL oficial do programa.
+- [x] **Fortaleza:** liberado (logos vistas pelo Kauê no celular em 19/12). `sociofortaleza.com.br` (marcado `não`; texto, links e cerca de 110 parceiros lidos, sem aposta). Falta ver as logos no celular.
 
 **Fontes:**
-- [ ] **Domínios novos** em `DOMINIOS_ACEITOS` (`scripts/clubes/validar.mjs`, só para a Casa), que abriram com 200: `rsssf.org` (goleada de 10 x 0 do Vila Nova), `rsssfbrasil.com` (os 217 gols de Mário Martini, 1º artilheiro do Juventude; é a única fonte com o número), `ohoje.com` (manto do Vila Nova) e `fgf.esp.br` (Federação Goiana: laudo do OBA). Se algum não valer, a linha dele sai. Sem a linha do Martini, a lista de gols do Juventude fica sem a posição 1, e o validador barra.
-- [ ] **Goal com selo "+18 conteúdo comercial"** como fonte que aparece em "ver fontes": a data completa da fundação do Novorizontino (`fonte2`) e os artilheiros do Fortaleza. As outras Casas já usam o domínio.
+- [x] **Domínios novos:** os quatro aceitos, só para a Casa. em `DOMINIOS_ACEITOS` (`scripts/clubes/validar.mjs`, só para a Casa), que abriram com 200: `rsssf.org` (goleada de 10 x 0 do Vila Nova), `rsssfbrasil.com` (os 217 gols de Mário Martini, 1º artilheiro do Juventude; é a única fonte com o número), `ohoje.com` (manto do Vila Nova) e `fgf.esp.br` (Federação Goiana: laudo do OBA). Se algum não valer, a linha dele sai. Sem a linha do Martini, a lista de gols do Juventude fica sem a posição 1, e o validador barra.
+- [x] **Goal:** segue aceita, pela mesma régua das outras Casas. **Goal com selo "+18 conteúdo comercial"** como fonte que aparece em "ver fontes": a data completa da fundação do Novorizontino (`fonte2`) e os artilheiros do Fortaleza. As outras Casas já usam o domínio.
 
 **Escolhas de conteúdo:**
-- [ ] **Recorde de público tirado** do Fortaleza (Castelão, 63.903 no 1 x 1 com o Juventude, quartas da Série C de 2016, jogo da eliminação) e do Juventude (Jaconi, 27.740 no 0 x 1 com o Grêmio, 2002). Os dois foram tirados porque não celebram o clube; os números ficaram na `observacao`. Se o Kauê quiser o recorde mesmo assim, é só devolver os campos.
-- [ ] **Capacidades:** a do Jorjão está vazia (só Wikipédia e agregadores); no Jaconi ficaram os 18.413 do site do clube (uma lista da Itatiaia diz 23.726); no Castelão, 63.903 pelo Diário do Nordeste. O cadastro da CBF não abriu daqui.
-- [ ] **Juventude, cores do manto:** tons e número de listras estimados.
-- [ ] **Vila Nova, Goiano de 1961** (Supercampeonato) ficou oficial. A FGF conta 16 títulos com ele; a Wikipédia diz que a FGF não o reconhece. E o Goiano de 1974, que uma tabela do Terra dá ao Vila Nova, ficou fora: FGF, CBF e Goal dão 16 até 2025.
-- [ ] **Fortaleza:** o Cearense de 1992 foi dividido com Ceará, Icasa e Tiradentes. Ficou oficial, com nota. Na lista de jogos, só Dude (402): o 2º não aparece em fonte nenhuma.
-- [ ] **Goleadas:** nenhum dos 4 clubes tem lista oficial. As que entraram são as maiores achadas com fonte, não "as maiores da história".
+- [x] **Recorde de público:** devolvido nos dois, com a partida sem o placar. **Tirado na escrita:** do Fortaleza (Castelão, 63.903 no 1 x 1 com o Juventude, quartas da Série C de 2016, jogo da eliminação) e do Juventude (Jaconi, 27.740 no 0 x 1 com o Grêmio, 2002). Os dois foram tirados porque não celebram o clube; os números ficaram na `observacao`. Se o Kauê quiser o recorde mesmo assim, é só devolver os campos.
+- [x] **Capacidades:** Jaconi e Castelão ficam; o Jorjão segue vazio (o cadastro da CBF não abriu em 19/12). a do Jorjão está vazia (só Wikipédia e agregadores); no Jaconi ficaram os 18.413 do site do clube (uma lista da Itatiaia diz 23.726); no Castelão, 63.903 pelo Diário do Nordeste. O cadastro da CBF não abriu daqui.
+- [x] **Juventude, cores do manto:** aprovado como aproximação, com o verde do `times.ts` (#007a3d). tons e número de listras estimados.
+- [x] **Vila Nova:** 1961 conta, 1974 fica fora. **Goiano de 1961** (Supercampeonato) ficou oficial. A FGF conta 16 títulos com ele; a Wikipédia diz que a FGF não o reconhece. E o Goiano de 1974, que uma tabela do Terra dá ao Vila Nova, ficou fora: FGF, CBF e Goal dão 16 até 2025.
+- [x] **Fortaleza:** 1992 conta, com a nota; jogos só com o 1º. O Cearense de 1992 foi dividido com Ceará, Icasa e Tiradentes. Ficou oficial, com nota. Na lista de jogos, só Dude (402): o 2º não aparece em fonte nenhuma.
+- [x] **Goleadas:** nos 4, o bloco se chama "Goleadas marcantes". nenhum dos 4 clubes tem lista oficial. As que entraram são as maiores achadas com fonte, não "as maiores da história".
 
 ## Para o Chat (lances)
+
+**Decidido pelo Chat em 19/12/2026:** "no Jaconi" vira "em casa" no título; "Jorjão", "Almeidão" e "Castelão" ficam; o chute de 24 m vem para 20 m (faixa de craque para difícil). Os 7 seguem em `rascunho` até a conferência deles.
 
 Os 7 propostos estão em `dados/lances/lote-04.csv`. Em todos, a cena (lado, distância, barreira) e o canto são **estimados**, como está na observação. A faixa é a que o robô calculou.
 - `juventude-2021-bomba-do-acesso`: chute de 24 m num lance de cara a cara (os revisados vão até 20 m). Aceitar assim, trazer para 20 m ou tirar?
