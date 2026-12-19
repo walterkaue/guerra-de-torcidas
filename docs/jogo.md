@@ -149,6 +149,7 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
 
 - **O jogo inteiro é seguro para menores**, não só uma área: as regras valem para todas as telas e para o que vier depois.
 - **Triagem de faixa etária:** uma vez por aparelho, antes da 1ª partida, neutra, com três botões (menos de 16, 16 ou 17, 18 ou mais). Guarda só a faixa, que decide só duas coisas: o que é para 18+ e o apelido (só 16+). O corte dos 16 vem do art. 24 da Lei 15.211 (contas de até 16 anos ligadas a um responsável): fica guardado para não perguntar de novo se um dia houver conta.
+- **Primeiro acesso:** um toque no time já entra; depois, a triagem e o 1º pênalti do time, sem aquecimento no caminho (vira aviso). Detalhe em jogos/contas.md, "Primeiro acesso".
 - **Link do desafio:** quem é novo vê primeiro o convite com as torcidas (a de quem chamou e o rival dela); tocar no time aceita o desafio, a triagem vem em seguida e a resposta já entra em campo (2 toques até o 1º chute). Detalhe em jogos/contas.md, "Primeiro acesso".
 - **Só para 18+:** oferta de push (e o bloco do Aviso de domingo na central de avisos), "Apoie o jogo", "Oferecido por" e o "Seja sócio" da Casa.
 - **Central de avisos:** o sininho do topo da Home é a caixa de avisos do jogo, para todo mundo (Termos que mudaram, cidade, aquecimento, peça nova, troféu já visto, desafio aberto e não jogado). Número discreto com os novos, sem piscar, sem urgência nem prazo; cada aviso some quando a pessoa resolve ou dispensa. Guardada só no aparelho. Para menores de 18, só a caixa, sem push.

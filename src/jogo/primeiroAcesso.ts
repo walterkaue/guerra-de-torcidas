@@ -1,13 +1,42 @@
 // Primeiro acesso (docs/jogo.md 14.8): quem ainda não escolheu o time começa pela escolha do time (sem apelido: ele é
-// do Perfil), depois a triagem de idade e o aquecimento, e só então a Home. Quem chega por link de desafio vai à tela
+// do Perfil). Um toque no time já entra: a triagem de idade e a 1ª disputa de pênaltis do time; o aquecimento vira o
+// aviso "Conheça os outros jogos". Quem chega por link de desafio vai à tela
 // do convite (telas/convite.ts, C06), que oferece as faixas de time; os links do Time do Dia e do lance já passam pela
 // escolha por conta própria (main.ts). Puro: sem DOM.
 
 import type { Rota } from '../app';
+import { ID_OUTRO, timePorId, type Time } from '../dados/times';
+import { abreSozinho, type EstadoDoAquecimento } from './aquecimento';
 
 /** A pergunta e a dica da 1ª tela. A casca do index.html repete os dois textos (telas/casca.test.ts confere). */
 export const PERGUNTA_DO_TIME = 'Qual é a sua torcida?';
-export const DICA_DO_PRIMEIRO_ACESSO = 'Escolha o time e bata o 1º pênalti. Sem cadastro, sem baixar.';
+export const DICA_DO_PRIMEIRO_ACESSO = 'Toque no seu time e já bate o 1º pênalti. Sem cadastro, sem baixar.';
+
+/** Embaixo da faixa do time que veio no link (?time=). */
+export const DICA_DA_FAIXA = 'Dá pra trocar depois no Perfil.';
+
+/** "Entrar pelo Flamengo" / "Entrar pela Chapecoense". */
+export const entrarPelo = (t: Pick<Time, 'nome' | 'artigo'>): string => `Entrar ${t.artigo === 'a' ? 'pela' : 'pelo'} ${t.nome}`;
+
+/**
+ * No primeiro acesso com `?time=` no link (main.ts guarda o time do link como sugestão), a tela troca a grade pela
+ * faixa desse time, com "Outro time". Sem link, com time que não existe ou com "Outro time": a grade de sempre.
+ */
+export function timeDaFaixa(primeira: boolean, id: string | undefined): Time | undefined {
+  if (!primeira || id === ID_OUTRO) return undefined;
+  return timePorId(id);
+}
+
+/**
+ * O aquecimento depois da escolha do time: abre sozinho só quando a pessoa escolheu o time por conta própria fora do
+ * primeiro acesso (o "Jogar agora" do Início de quem não tinha time). No primeiro acesso e em link de desafio, ele sai
+ * do caminho e fica como o aviso "Conheça os outros jogos" (avisosCaixa.ts), até abrir.
+ */
+export function aquecimentoDepoisDoTime(e: EstadoDoAquecimento, o: { primeira: boolean; veioPorDesafio: boolean }): 'abrir' | 'aviso' | 'nada' {
+  const foraDoCaminho = o.primeira || o.veioPorDesafio;
+  if (abreSozinho(e, foraDoCaminho)) return 'abrir';
+  return foraDoCaminho && !e.visto && !e.cardNaHome ? 'aviso' : 'nada';
+}
 
 type DepoisDoTime = Extract<Rota, { tela: 'times' }>['depois'];
 

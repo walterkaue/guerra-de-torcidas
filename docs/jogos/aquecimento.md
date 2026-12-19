@@ -5,7 +5,7 @@
 ## Regra
 
 ### Aquecimento
-- Ordem do primeiro acesso: escolher o time, triagem de idade (`docs/jogo.md`, proteção de menores), aquecimento. A estação 5 é palpite valendo, por isso a triagem vem antes.
+- No primeiro acesso o aquecimento não abre sozinho: quem é novo toca no time, passa pela triagem de idade e vai direto ao 1º pênalti (`jogos/contas.md`, "Primeiro acesso"). Ele abre sozinho, uma vez, só depois da escolha feita pelo "Jogar agora" do Início de quem ainda não tinha time. A estação 5 é palpite valendo, por isso a triagem vem antes.
 - 5 estações de um toque (~1 min), com barrinha 1/5…5/5 e 'Pular' sempre visível. Em cada uma, a mão animada faz o gesto uma vez com a frase, e a pessoa repete:
   1. Pênalti: 'Arraste da bola pro gol.'
   2. Defesa: 'Olhe o pé de apoio, marcado em amarelo, e toque onde pular.'
@@ -15,7 +15,7 @@
 - Só a estação 2 (Defesa) espera o 1º toque: a mão repete o gesto (a cada ~2,5 s) até a pessoa tocar, e só então o chute sai, sem prazo. Com movimento reduzido, a seta parada fica até o toque. A Prova tem relógio; o ✓ e a comemoração de toda estação ficam como estão (quem não toca na Prova passa do mesmo jeito).
 - Toda estação comemora, acertando ou não: papel picado nas cores do time, vibração e um grito curto do narrador ('Quase! No jogo valendo você acerta'; na Prova, 'Quase! Na Prova de verdade você acerta.'). Respeita movimento reduzido (a mão vira seta parada) e o botão Vibração. Gritos em `docs/narrador.md`, seção 14.
 - Fim: 'Aquecido! Agora vale ponto pro [time]', as 5 estações marcadas, o palpite feito, selo 'Aquecido' no Perfil e +20 XP de Carreira uma vez só (não mexe no ranking), botão 'Jogar agora', que abre direto a partida da 1ª disputa do time (a primeira disputa de pênaltis do time na ordem do catálogo, a da lista dos Lances; sem disputa do time, ou em "Outro time", a primeira do catálogo), sem lista nem ficha. A triagem, o teto do dia e as partidas que contam valem como sempre (rota `PRIMEIRA_DISPUTA`, `src/jogo/primeiroAcesso.ts`; escolha em `primeiraDisputa`, `src/jogo/disputas.ts`).
-- Quem chega por link de desafio vai direto ao desafio; o aquecimento aparece depois, como aviso na central de avisos ('Conheça os outros jogos', botão 'Abrir'). Uma vez por aparelho; 'Rever aquecimento' no Perfil. Nada conta ponto, exceto o palpite do Palpite da Rodada. Roda no aparelho, como o treino.
+- Quem é novo e quem chega por link de desafio vão direto ao jogo; o aquecimento aparece depois, como aviso na central de avisos ('Conheça os outros jogos', botão 'Abrir'). Uma vez por aparelho; 'Rever aquecimento' no Perfil. Nada conta ponto, exceto o palpite do Palpite da Rodada. Roda no aparelho, como o treino.
 - Métrica no `npm run metricas`: quantos completam, pulam e em qual estação param (só contagem).
 
 ### Tutoriais no gesto

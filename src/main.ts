@@ -222,8 +222,8 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
         : { tela: 'times', depois: 'timeDoDia' }
       : { tela: 'inicio' });
   const semTriagem = entrada.tela === 'admin' || entrada.tela === 'termos' || entrada.tela === 'entrar';
-  // Primeiro acesso (docs/jogo.md 14.8): quem é novo começa pela escolha do time; a triagem e o aquecimento vêm
-  // logo depois dela (times.ts), e só então a Home. Link de desafio vai à tela do convite, que oferece as faixas.
+  // Primeiro acesso (docs/jogo.md 14.8): quem é novo começa pela escolha do time; um toque no time leva à triagem e
+  // à 1ª disputa de pênaltis do time (times.ts). Link de desafio vai à tela do convite, que oferece as faixas.
   const comDesafio = !!convite;
   // No 4G ruim, o convite vem antes do resto da Home e das telas de jogo (telas/primeiraTela.ts). Só quando a
   // entrada é o convite (#termos, #perfil e companhia não seguram nada); a tela libera quando a placa resolve.
@@ -243,7 +243,7 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
   // Só em desenvolvimento: ?resultadoFalso=<cenário> abre o resultado com dados de mentira (src/dev/resultadoFalso.ts).
   else if (import.meta.env.DEV && new URLSearchParams(location.search).has('resultadoFalso'))
     void import('./dev/resultadoFalso').then((m) => m.abrirResultadoFalso(new URLSearchParams(location.search).get('resultadoFalso')));
-  else if (comecaPelaEscolha({ jaTinhaTime: jaJoga, tela: entrada.tela, comDesafio })) irPara({ tela: 'times', depois: 'inicio', primeira: true });
+  else if (comecaPelaEscolha({ jaTinhaTime: jaJoga, tela: entrada.tela, comDesafio })) irPara({ tela: 'times', depois: 'primeiraDisputa', primeira: true });
   else if (entrada.tela === 'convite') irPara(entradaDoConvite(convite!, jaJoga, !!faixaDoAparelho()));
   else irPara(jaJoga && !faixaDoAparelho() && !semTriagem ? { tela: 'triagem', depois: entrada } : entrada);
   // Só em desenvolvimento: ?cardFalso abre a tela "Seu card" com dados de mentira (src/dev/cardFalso.ts).

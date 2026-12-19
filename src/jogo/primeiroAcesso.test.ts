@@ -2,7 +2,15 @@
 
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { comecaPelaEscolha, contaComoEntrada, destinoDepoisDoTime, PRIMEIRA_DISPUTA } from './primeiroAcesso';
+import {
+  aquecimentoDepoisDoTime,
+  comecaPelaEscolha,
+  contaComoEntrada,
+  destinoDepoisDoTime,
+  entrarPelo,
+  PRIMEIRA_DISPUTA,
+  timeDaFaixa,
+} from './primeiroAcesso';
 
 describe('destino depois da escolha do time', () => {
   it('o item do link do lance atravessa a escolha e abre a ficha', () => {
@@ -77,5 +85,39 @@ describe('"entrou" da contagem de uso', () => {
 
   it('quem já tinha time e só trocou não conta', () => {
     expect(contaComoEntrada({ timeAntes: 'gremio', primeira: false })).toBe(false);
+  });
+});
+
+describe('entrada com um toque no time (Rota 1, 19/12)', () => {
+  it('o primeiro acesso vai direto à 1ª disputa do time (a triagem segura em irPara)', () => {
+    expect(destinoDepoisDoTime('primeiraDisputa')).toEqual(PRIMEIRA_DISPUTA);
+  });
+
+  it('no primeiro acesso o aquecimento não abre: vira o aviso, uma vez', () => {
+    expect(aquecimentoDepoisDoTime({}, { primeira: true, veioPorDesafio: false })).toBe('aviso');
+    expect(aquecimentoDepoisDoTime({ cardNaHome: true }, { primeira: true, veioPorDesafio: false })).toBe('nada');
+    expect(aquecimentoDepoisDoTime({ visto: true }, { primeira: true, veioPorDesafio: false })).toBe('nada');
+  });
+
+  it('link de desafio segue igual: aviso, sem abrir', () => {
+    expect(aquecimentoDepoisDoTime({}, { primeira: false, veioPorDesafio: true })).toBe('aviso');
+  });
+
+  it('a escolha aberta pelo "Jogar agora" do Início de quem não tinha time ainda abre o aquecimento', () => {
+    expect(aquecimentoDepoisDoTime({}, { primeira: false, veioPorDesafio: false })).toBe('abrir');
+    expect(aquecimentoDepoisDoTime({ visto: true }, { primeira: false, veioPorDesafio: false })).toBe('nada');
+  });
+
+  it('a faixa do link usa o artigo certo', () => {
+    expect(entrarPelo({ nome: 'Flamengo', artigo: 'o' })).toBe('Entrar pelo Flamengo');
+    expect(entrarPelo({ nome: 'Chapecoense', artigo: 'a' })).toBe('Entrar pela Chapecoense');
+  });
+
+  it('a faixa só aparece no primeiro acesso, com time que existe e que não é "Outro time"', () => {
+    expect(timeDaFaixa(true, 'gremio')?.id).toBe('gremio');
+    expect(timeDaFaixa(false, 'gremio')).toBeUndefined();
+    expect(timeDaFaixa(true, undefined)).toBeUndefined();
+    expect(timeDaFaixa(true, 'nao-existe')).toBeUndefined();
+    expect(timeDaFaixa(true, 'outro')).toBeUndefined();
   });
 });
