@@ -1,7 +1,7 @@
 # Guerra de Torcidas — instruções para o Claude Code
 
 Leia `docs/jogo.md` antes de qualquer tarefa: é curto e traz as regras de hoje, o tom e o escopo. Depois, **só o doc do módulo da tarefa**, pela tabela "Onde está cada coisa" no topo dele: `docs/jogos/` (rankings, lances, pênaltis, conhecimento, crava, contas, aquecimento, boneco-montavel, cards), `docs/narrador.md`, `docs/visual.md` ou `docs/casa.md`. Se um deles discordar do `jogo.md`, vale o `jogo.md`. Exceção: quem recebe uma parte já planejada, com brief, lê só o que o brief cita.
-Para saber onde o projeto está e o que vem a seguir, leia `docs/proximos-passos.md` (só a fila). Ideias sem decisão: `docs/backlog.md`. Datas e histórico: `docs/decisoes.md`, só quando a história importar.
+As regras de operação que valem sempre estão em `docs/proximos-passos.md`; as pendências, no painel do projeto (abaixo). Ideias sem decisão: `docs/backlog.md`. Datas e histórico: `docs/decisoes.md`, só quando a história importar.
 
 ## Divisão de trabalho (primordial)
 
@@ -10,6 +10,12 @@ Para saber onde o projeto está e o que vem a seguir, leia `docs/proximos-passos
 - **Plano aprovado autoriza criar as sub-conversas**, cada uma com o modelo e a intensidade da sua parte. Não pergunte de novo.
 - **Rotina repetitiva vai primeiro ao Gemini Flash** (skill `rotina-gemini`), sempre com validador em código ou revisão.
 - Tabela, critérios e modelo de brief: `docs/orquestracao.md`.
+
+## Pendências, publicação e voz
+
+- **As pendências vivem no painel do projeto**, conduzido pelo Chat. O Code não grava nele: diga no PR o que ficou pendente, e quem confere o PR marca o passo como feito, com a evidência.
+- **O Chat também publica melhoria pequena** (só tela ou texto, sem banco, função, regra de ponto nem dado pessoal), com as mesmas travas: verificação verde, telas olhadas, docs no mesmo PR e jeito de voltar atrás. No máximo uma publicação por dia, com 24 h desde a última, e nunca depois das 20h.
+- **A voz das redes** (posts, comentários, respostas) é decidida pelo Chat. Dentro do jogo, quem manda segue sendo o `docs/narrador.md`.
 
 ## Limites do projeto (importante)
 
