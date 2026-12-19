@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chaveDoLimite, conferirEvento, conferirLote, impressaoDoX1, MAX_POR_ENVIO, origemDoLink, semOrigem } from './funil';
+import { chaveDoLimite, conferirEvento, conferirLote, impressaoDoX1, MAX_POR_ENVIO, ONDES, ORIGENS, origemDoLink, semOrigem } from './funil';
 
 describe('lista fechada do funil', () => {
   it.each([
@@ -18,6 +18,15 @@ describe('lista fechada do funil', () => {
     { ev: 'chegou', tipo: 'tiktok' },
     { ev: 'chegou', tipo: 'whatsapp' },
     { ev: 'entrou', tipo: 'instagram' },
+    { ev: 'chegou', tipo: 'portal' },
+    { ev: 'entrou', tipo: 'imprensa' },
+    { ev: 'chegou', tipo: 'instagram', meio: 'bio' },
+    { ev: 'chegou', tipo: 'youtube', meio: 'comentario' },
+    { ev: 'chegou', tipo: 'youtube', meio: 'descricao' },
+    { ev: 'entrou', tipo: 'instagram', meio: 'pagina' },
+    { ev: 'chegou', tipo: 'whatsapp', meio: 'grupo' },
+    { ev: 'chegou', tipo: 'instagram', meio: 'stories' },
+    { ev: 'entrou', tipo: 'instagram', meio: 'mensagem' },
   ])('aceita %o', (e) => {
     expect(conferirEvento(e)).not.toBeNull();
   });
@@ -36,7 +45,12 @@ describe('lista fechada do funil', () => {
     ['meio na desistência', { ev: 'desistiu', tipo: 'triagem', meio: 'grupo' }],
     ['origem fora da lista', { ev: 'chegou', tipo: 'orkut' }],
     ['origem com código de desafio', { ev: 'chegou', tipo: 'tiktok', x1: 'abcd2345' }],
-    ['origem com meio', { ev: 'entrou', tipo: 'youtube', meio: 'link' }],
+    ['origem com meio de compartilhar', { ev: 'entrou', tipo: 'youtube', meio: 'link' }],
+    ['origem com a letra do link em vez do nome do por onde', { ev: 'chegou', tipo: 'instagram', meio: 'b' }],
+    ['origem com por onde vazio', { ev: 'chegou', tipo: 'instagram', meio: '' }],
+    ['origem com por onde fora da lista', { ev: 'chegou', tipo: 'instagram', meio: 'reels' }],
+    ['origem com nome de post ou de campanha', { ev: 'chegou', tipo: 'instagram', meio: 'bio', post: 'natal' }],
+    ['por onde em evento que não é de origem', { ev: 'abriu', tipo: 'lance', meio: 'bio' }],
     ['origem com jogo', { ev: 'entrou', tipo: 'youtube', jogo: 'prova' }],
     ['chegou com o código do link em vez do nome', { ev: 'chegou', tipo: 'tt' }],
     ['não é objeto', 'desistiu'],
@@ -52,6 +66,11 @@ describe('lista fechada do funil', () => {
       jogo: 'prova',
       x1: null,
     });
+  });
+
+  it('a origem com por onde vai ao banco com a rede no tipo e o por onde no meio', () => {
+    expect(conferirEvento({ ev: 'chegou', tipo: 'instagram', meio: 'bio' })).toEqual({ evento: 'chegou', tipo: 'instagram', meio: 'bio', jogo: '', x1: null });
+    expect(conferirEvento({ ev: 'entrou', tipo: 'instagram' })).toEqual({ evento: 'entrou', tipo: 'instagram', meio: '', jogo: '', x1: null });
   });
 
   it('lote: descarta o que está errado e corta no máximo por envio', () => {
@@ -87,22 +106,76 @@ describe('origem do link (?de=)', () => {
     ['?de=yt', 'youtube'],
     ['?de=wa', 'whatsapp'],
     ['?de=fb', 'facebook'],
+    ['?de=pt', 'portal'],
+    ['?de=im', 'imprensa'],
     ['?d=abcd2345&de=ig', 'instagram'],
     ['?de=tt&time=flamengo', 'tiktok'],
-  ])('%s vem de %s', (busca, origem) => {
-    expect(origemDoLink(busca)).toBe(origem);
+  ])('%s vem de %s, sem por onde', (busca, tipo) => {
+    expect(origemDoLink(busca)).toStrictEqual({ tipo });
   });
 
-  it.each(['', '?de=', '?de=TT', '?de=tiktok', '?de=xx', '?de=tt%20', '?origem=tt', '?de=tt&de=ig'.replace('tt', 'zz')])(
-    'ignora %j em silêncio',
-    (busca) => {
-      expect(origemDoLink(busca)).toBeNull();
-    },
-  );
+  it.each([
+    ['?de=igb', 'instagram', 'bio'],
+    ['?de=ytc', 'youtube', 'comentario'],
+    ['?de=ytd', 'youtube', 'descricao'],
+    ['?de=igp', 'instagram', 'pagina'],
+    ['?de=wag', 'whatsapp', 'grupo'],
+    ['?de=igs', 'instagram', 'stories'],
+    ['?de=igm', 'instagram', 'mensagem'],
+    ['?de=ttb', 'tiktok', 'bio'],
+    ['?de=fbg', 'facebook', 'grupo'],
+    ['?time=bahia&de=igp', 'instagram', 'pagina'],
+    ['?time=bahia&de=ytc', 'youtube', 'comentario'],
+  ])('%s vem de %s, por %s', (busca, tipo, meio) => {
+    expect(origemDoLink(busca)).toStrictEqual({ tipo, meio });
+  });
+
+  it.each([
+    '',
+    '?de=',
+    '?de=TT',
+    '?de=tiktok',
+    '?de=xx',
+    '?de=tt%20',
+    '?origem=tt',
+    '?de=zz&de=ig',
+    '?de=i',
+    '?de=b',
+    '?de=igx',
+    '?de=igB',
+    '?de=IGB',
+    '?de=igbb',
+    '?de=xxb',
+    '?de=ig%62',
+    '?de=ig-b',
+    '?de=igb-natal',
+    '?de=constructor',
+    '?de=ig__proto__',
+  ])('ignora %j em silêncio', (busca) => {
+    expect(origemDoLink(busca)).toBeNull();
+  });
+
+  it('o link nunca passa de três letras e só leva palavra da lista fechada: nada identifica pessoa, post ou campanha', () => {
+    const letras = 'abcdefghijklmnopqrstuvwxyz'.split('');
+    const validos: string[] = [];
+    for (const a of letras) for (const b of letras) for (const c of ['', ...letras]) {
+      const o = origemDoLink(`?de=${a}${b}${c}`);
+      if (!o) continue;
+      validos.push(`${a}${b}${c}`);
+      expect(ORIGENS).toContain(o.tipo);
+      if (o.meio !== undefined) expect(ONDES).toContain(o.meio);
+      expect(Object.keys(o).every((k) => k === 'tipo' || k === 'meio')).toBe(true);
+    }
+    // 7 redes, cada uma sozinha ou com uma das 7 letras de por onde.
+    expect(validos).toHaveLength(7 * 8);
+    expect(origemDoLink('?de=igb&time=flamengo&d=abcd2345')).toStrictEqual({ tipo: 'instagram', meio: 'bio' });
+  });
 
   it('tira o ?de= do endereço e deixa o resto como está', () => {
     expect(semOrigem('?de=tt')).toBe('');
+    expect(semOrigem('?de=igb')).toBe('');
     expect(semOrigem('?d=abcd2345&de=ig')).toBe('?d=abcd2345');
+    expect(semOrigem('?time=bahia&de=igp')).toBe('?time=bahia');
     expect(semOrigem('?de=xx&time=flamengo')).toBe('?time=flamengo');
     expect(semOrigem('?time=flamengo')).toBe('?time=flamengo');
     expect(semOrigem('')).toBe('');

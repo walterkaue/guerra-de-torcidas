@@ -15,15 +15,19 @@ export const TIPOS_X1 = ['x1_penaltis', 'x1_lances', 'x1_prova'] as const;
 export const ETAPAS = ['escolha_time', 'triagem', 'aquecimento', 'partida'] as const;
 export const JOGOS = ['penaltis', 'lances', 'prova', 'time_do_dia'] as const;
 /** De qual rede a pessoa chegou. No link vai o código curto (`?de=tt`); na contagem, o nome. */
-export const ORIGENS = ['tiktok', 'instagram', 'youtube', 'whatsapp', 'facebook'] as const;
-const ORIGEM_DO_CODIGO: Record<string, Origem> = { tt: 'tiktok', ig: 'instagram', yt: 'youtube', wa: 'whatsapp', fb: 'facebook' };
+export const ORIGENS = ['tiktok', 'instagram', 'youtube', 'whatsapp', 'facebook', 'portal', 'imprensa'] as const;
+const ORIGEM_DO_CODIGO: Record<string, Origem> = { tt: 'tiktok', ig: 'instagram', yt: 'youtube', wa: 'whatsapp', fb: 'facebook', pt: 'portal', im: 'imprensa' };
+/** Por onde o link foi (perfil, comentário, descrição, página parceira, grupo, Stories, mensagem). No link, uma letra depois da rede (`?de=igb`). */
+export const ONDES = ['bio', 'comentario', 'descricao', 'pagina', 'grupo', 'stories', 'mensagem'] as const;
+const ONDE_DA_LETRA: Record<string, Onde> = { b: 'bio', c: 'comentario', d: 'descricao', p: 'pagina', g: 'grupo', s: 'stories', m: 'mensagem' };
 
 /**
  * Eventos do celular. `desistiu`: saiu da etapa sem concluir (trocou de tela, fechou ou foi pro fundo); `voltou`:
  * voltou do fundo para a mesma etapa. "Onde desiste" é desistiu − voltou: quem manda no WhatsApp e volta dá zero.
  * `viu_gols`: o 1º gol de quem chamou passou no telão do convite (só nos Lances).
  * `chegou`: a página abriu com `?de=` de uma rede da lista; `entrou`: na mesma visita, um aparelho sem time
- * concluiu a escolha do time. Os dois levam só o nome da rede, nunca código de desafio.
+ * concluiu a escolha do time. Os dois levam a rede no tipo e, se o link disse, o por onde no meio; nunca código de
+ * desafio, nome de post, de campanha ou de pessoa.
  */
 export const EVENTOS = ['compartilhou', 'abriu', 'viu_gols', 'aceitou', 'primeiro_chute', 'terminou', 'revanche', 'desistiu', 'voltou', 'chegou', 'entrou'] as const;
 
@@ -32,6 +36,9 @@ export type Etapa = (typeof ETAPAS)[number];
 export type JogoFunil = (typeof JOGOS)[number];
 export type Meio = (typeof MEIOS)[number];
 export type Origem = (typeof ORIGENS)[number];
+export type Onde = (typeof ONDES)[number];
+/** O que o `?de=` diz: a rede e, se veio a 3ª letra, por onde o link foi. */
+export type OrigemDoLink = { tipo: Origem; meio?: Onde };
 
 export type EventoFunil =
   | { ev: 'compartilhou'; tipo: TipoX1; meio: Meio; x1: string }
@@ -43,7 +50,7 @@ export type EventoFunil =
   | { ev: 'aceitou' | 'primeiro_chute' | 'terminou' | 'revanche'; tipo: TipoX1; x1: string }
   | { ev: 'desistiu' | 'voltou'; tipo: Exclude<Etapa, 'partida'>; x1?: string }
   | { ev: 'desistiu' | 'voltou'; tipo: 'partida'; jogo: JogoFunil; x1?: string }
-  | { ev: 'chegou' | 'entrou'; tipo: Origem };
+  | ({ ev: 'chegou' | 'entrou' } & OrigemDoLink);
 
 /** Uma etapa em andamento: o que vira `desistiu` se a pessoa sair dela. */
 export type EtapaFunil = EventoFunil extends infer E ? (E extends { ev: 'desistiu' | 'voltou' } ? Omit<E, 'ev'> : never) : never;
@@ -102,7 +109,7 @@ export function conferirEvento(bruto: unknown): EventoConferido | null {
       break;
     case 'chegou':
     case 'entrou':
-      certo = em(ORIGENS, tipo) && meio === undefined && jogo === undefined && x1 === undefined;
+      certo = em(ORIGENS, tipo) && (meio === undefined || em(ONDES, meio)) && jogo === undefined && x1 === undefined;
       break;
   }
   if (!certo) return null;
@@ -121,10 +128,17 @@ export function conferirLote(bruto: unknown): EventoConferido[] {
 /** Os pares `chave=valor` da parte `?...` do endereço, sem decodificar (para devolver o resto como veio). */
 const pares = (busca: string): string[] => busca.replace(/^\?/, '').split('&').filter(Boolean);
 
-/** A rede do `?de=` do endereço; null sem o parâmetro ou com valor fora da lista (ignorado em silêncio). */
-export function origemDoLink(busca: string): Origem | null {
-  const par = pares(busca).find((p) => p.startsWith('de='));
-  return (par && Object.hasOwn(ORIGEM_DO_CODIGO, par.slice(3)) && ORIGEM_DO_CODIGO[par.slice(3)]) || null;
+/**
+ * A rede e o por onde do `?de=` do endereço: duas letras da rede e, opcional, uma de por onde (`ig`, `igb`).
+ * Null sem o parâmetro ou com valor fora da lista (ignorado em silêncio).
+ */
+export function origemDoLink(busca: string): OrigemDoLink | null {
+  const valor = pares(busca).find((p) => p.startsWith('de='))?.slice(3) ?? '';
+  const rede = valor.slice(0, 2);
+  const letra = valor.slice(2);
+  if (!Object.hasOwn(ORIGEM_DO_CODIGO, rede)) return null;
+  if (!letra) return { tipo: ORIGEM_DO_CODIGO[rede] };
+  return Object.hasOwn(ONDE_DA_LETRA, letra) ? { tipo: ORIGEM_DO_CODIGO[rede], meio: ONDE_DA_LETRA[letra] } : null;
 }
 
 /** A parte `?...` do endereço sem o `de=` (válido ou não); o resto fica como veio. */

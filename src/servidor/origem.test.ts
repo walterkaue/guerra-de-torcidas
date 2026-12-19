@@ -113,9 +113,67 @@ describe('origem da visita', () => {
     expect(eventos).toEqual([{ ev: 'chegou', tipo: 'tiktok' }]);
   });
 
-  it('nunca guarda nada além do nome da rede', () => {
+  it('nunca guarda nada além do nome da rede e do por onde', () => {
     const { origem, g } = montar();
     origem.chegar('?de=tt&time=flamengo&d=abcd2345');
     expect([...g.m.values()]).toEqual(['tiktok']);
+    const b = montar();
+    b.origem.chegar('?time=flamengo&de=igp&d=abcd2345');
+    expect([...b.g.m.values()]).toEqual(['instagram:pagina']);
+  });
+
+  it('o link com por onde conta "chegou" e "entrou" com a rede no tipo e o por onde no meio', () => {
+    const { eventos, origem } = montar();
+    origem.chegar('?de=igb');
+    origem.entrou();
+    expect(eventos).toStrictEqual([
+      { ev: 'chegou', tipo: 'instagram', meio: 'bio' },
+      { ev: 'entrou', tipo: 'instagram', meio: 'bio' },
+    ]);
+  });
+
+  it('o link antigo, só com a rede, segue contando sem por onde', () => {
+    const { eventos, origem } = montar();
+    origem.chegar('?de=ig');
+    origem.entrou();
+    expect(eventos).toStrictEqual([
+      { ev: 'chegou', tipo: 'instagram' },
+      { ev: 'entrou', tipo: 'instagram' },
+    ]);
+  });
+
+  it('as redes novas (portal de jogos e imprensa) contam como as outras', () => {
+    const a = montar();
+    a.origem.chegar('?de=pt');
+    const b = montar();
+    b.origem.chegar('?de=im');
+    b.origem.entrou();
+    expect(a.eventos).toStrictEqual([{ ev: 'chegou', tipo: 'portal' }]);
+    expect(b.eventos).toStrictEqual([
+      { ev: 'chegou', tipo: 'imprensa' },
+      { ev: 'entrou', tipo: 'imprensa' },
+    ]);
+  });
+
+  it('o por onde atravessa a recarga da mesma aba junto com a rede', () => {
+    const g = guarda();
+    const a = montar({ guarda: g });
+    a.origem.chegar('?de=ytc');
+    const b = montar({ guarda: g });
+    b.origem.chegar('');
+    b.origem.entrou();
+    expect(b.eventos).toStrictEqual([{ ev: 'entrou', tipo: 'youtube', meio: 'comentario' }]);
+    expect([...g.m.values()]).toEqual([]);
+  });
+
+  it('valor estranho guardado na aba (mexido à mão) é ignorado em silêncio', () => {
+    for (const lixo of ['orkut', 'instagram:reels', 'instagram:bio:natal', ':bio', 'instagram:', 'igb']) {
+      const g = guarda();
+      g.m.set('gdt:origem', lixo);
+      const { eventos, origem } = montar({ guarda: g });
+      origem.chegar('');
+      origem.entrou();
+      expect(eventos).toEqual([]);
+    }
   });
 });
