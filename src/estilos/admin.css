@@ -114,6 +114,33 @@
   padding: var(--e4) var(--e3);
 }
 
+/* Fora de temporada: a API ainda não tem o ano da configuração. Informa, sem cor de alerta. */
+.admin-calmo {
+  padding: var(--e3);
+  border-radius: var(--raio-p);
+  border-left: 4px solid var(--subiu);
+  background: var(--placa-alta);
+  line-height: 1.4;
+}
+
+/* Rodada toda confirmada ou anulada: uma linha, com o botão que abre os cartões. */
+.admin-rodada-fechada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  padding: var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--placa-alta);
+  box-shadow: inset 4px 0 0 var(--subiu);
+}
+
+.admin-rodada-fechada p {
+  margin: 0;
+  line-height: 1.35;
+}
+
 /* ---------- cartões dentro das placas ---------- */
 .admin-jogo,
 .admin-revisao,

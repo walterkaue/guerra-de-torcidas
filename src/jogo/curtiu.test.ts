@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contarResultado, perguntaCurtiu, RESPOSTAS_CURTIU, resultadosVistos } from './curtiu';
+import { contarResultado, jogoDoFunil, MOTIVOS_PROBLEMA, perguntaCurtiu, RESPOSTAS_CURTIU, resultadosVistos, telaDoCurtiu } from './curtiu';
 
 describe('"Curtiu o jogo?" no resultado', () => {
   it('não pergunta na 1ª partida, pergunta na 2ª', () => {
@@ -39,7 +39,46 @@ describe('"Curtiu o jogo?" no resultado', () => {
     }
   });
 
-  it('só "Curti" termina no toque; as outras abrem o campo de texto', () => {
-    expect(RESPOSTAS_CURTIU.map((r) => r.abreTexto)).toEqual([false, true, true]);
+  it('"Faltou algo" abre o campo de texto; "Deu problema" mostra os motivos de um toque', () => {
+    expect(RESPOSTAS_CURTIU.map((r) => r.abreTexto)).toEqual([false, true, false]);
+    expect(RESPOSTAS_CURTIU.map((r) => !!r.mostraMotivos)).toEqual([false, false, true]);
+  });
+});
+
+describe('"Deu problema" com mais detalhe (20/12/2026)', () => {
+  it('quatro motivos de um toque; só "Outra coisa" abre o campo de texto', () => {
+    expect(MOTIVOS_PROBLEMA.map((m) => m.rotulo)).toEqual([
+      'Travou ou ficou em branco',
+      'Não contou os pontos',
+      'Pergunta ou placar errado',
+      'Outra coisa',
+    ]);
+    expect(MOTIVOS_PROBLEMA.map((m) => m.abreTexto)).toEqual([false, false, false, true]);
+  });
+
+  it('cada motivo manda um texto fixo curto, que cabe no "Achei um erro"', () => {
+    const fixos = MOTIVOS_PROBLEMA.filter((m) => !m.abreTexto);
+    expect(fixos.map((m) => m.texto)).toEqual([
+      'Curtiu o jogo? Deu problema: travou ou ficou em branco.',
+      'Curtiu o jogo? Deu problema: não contou os pontos.',
+      'Curtiu o jogo? Deu problema: pergunta ou placar errado.',
+    ]);
+    for (const m of fixos) expect(m.texto!.length).toBeLessThanOrEqual(1000);
+  });
+
+  it('qual jogo, a partir do que o resultado já sabe', () => {
+    expect(jogoDoFunil({ tipo: 'resultado', jogo: 'prova' })).toBe('prova');
+    expect(jogoDoFunil({ tipo: 'x1_penaltis' })).toBe('penaltis');
+    expect(jogoDoFunil({ tipo: 'x1_lances' })).toBe('lances');
+    expect(jogoDoFunil({ tipo: 'x1_prova' })).toBe('prova');
+  });
+
+  it('a tela leva o jogo e cabe nos 40 caracteres do banco', () => {
+    expect(telaDoCurtiu('prova')).toBe('resultado · Prova');
+    expect(telaDoCurtiu('penaltis')).toBe('resultado · Pênaltis');
+    expect(telaDoCurtiu('lances')).toBe('resultado · Lances');
+    expect(telaDoCurtiu('time_do_dia')).toBe('resultado · Time do Dia');
+    expect(telaDoCurtiu(null)).toBe('resultado');
+    for (const j of ['prova', 'penaltis', 'lances', 'time_do_dia'] as const) expect(telaDoCurtiu(j).length).toBeLessThanOrEqual(40);
   });
 });

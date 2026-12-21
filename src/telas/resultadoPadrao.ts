@@ -16,7 +16,7 @@ import { htmlDoAviso } from '../servidor/motivo';
 import { corDeTexto, type Time } from '../dados/times';
 import type { JogoFunil, Meio, TipoX1 } from '../jogo/funil';
 import { textoDoCompartilhar, type DadosDoCard } from '../jogo/cardPersonalizado';
-import { contarResultado, perguntaCurtiu } from '../jogo/curtiu';
+import { contarResultado, jogoDoFunil, perguntaCurtiu } from '../jogo/curtiu';
 import { criarComemoracao, pedacosDoConfete, type MotivoDoConfete } from '../jogo/confete';
 import { selosDaPosicao, type Desempenho, type Minigame } from '../jogo/posicao';
 import {
@@ -487,7 +487,7 @@ export function ligarResultado(root: HTMLElement, o: Compartilhar): void {
   const partidaDeVerdade = !(o.funil.tipo === 'resultado' && o.funil.jogo === 'time_do_dia');
   if (partidaDeVerdade) {
     prefs.set({ resultados: contarResultado(prefs.get()) });
-    if (perguntaCurtiu(prefs.get(), podeConvidarCidade())) perguntarSeCurtiu(umConvite(root, 'curtiu'));
+    if (perguntaCurtiu(prefs.get(), podeConvidarCidade())) perguntarSeCurtiu(umConvite(root, 'curtiu'), jogoDoFunil(o.funil));
   }
 
   // Resultado da 1ª partida de qualquer jogo: convite para a cidade (uma vez por aparelho), se nenhum outro já está na tela.
