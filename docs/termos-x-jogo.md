@@ -167,6 +167,7 @@ Quando o jogo quebra numa tela (uma exceção do navegador), ele pode mandar ao 
 - **Frase no texto** (acrescentada ao fim da "Contagem de uso" em `src/dados/termos.md`, sem mudar o resto; aprovada pelo Kauê em 29/11/2026): "Quando uma tela do jogo dá erro, o aparelho manda ao servidor a mensagem do erro, sem endereço, e-mail ou número que identifique alguém, junto com a tela, a versão do jogo e o nível de gráficos. O jogo conta por dia quantas vezes cada erro aconteceu, sem guardar quem foi, e apaga essa contagem depois de 30 dias."
 - **Ajuste em "Quem lê"** (o administrador passa a ler também a contagem de erros), no texto: "…e as partidas que o sistema marcou como suspeitas e a contagem de erros do jogo, além do acesso técnico…".
 - **Para o advogado, junto do A02:** a mensagem do erro limpa e sem ligação com pessoa basta como dado anonimizado (legítimo interesse), ou precisa de opção de recusar, inclusive para menores de 18? A frase cobre o fato de o nível de gráficos e a versão irem junto?
+- **Conta que não nasce (22/12/2026):** quando a Cloudflare barra ou o login falha, a tela avisa que a partida não vale pontos e o aparelho manda o mesmo registro, com os mesmos campos (mensagem fixa, tela, versão, gráficos e código do motivo). Nenhum dado novo; por isso o texto não muda. **Para o advogado, junto do A02:** "quando uma tela do jogo dá erro" cobre essa falha de entrada?
 
 ## "Curtiu o jogo?" (16/12/2026): sem mudança no texto; o advogado confere
 

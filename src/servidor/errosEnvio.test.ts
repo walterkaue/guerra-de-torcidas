@@ -13,6 +13,15 @@ describe('envio do registro de erros', () => {
     expect(conferirErro(e)).toEqual(e);
   });
 
+  it.each(['captcha_tempo', 'captcha_falhou', 'captcha_outro', 'turnstile_rede', 'turnstile_ausente'])(
+    'conta não criada (%s): o detalhe passa inteiro pela limpeza e pela conferência da função',
+    (detalhe) => {
+      const e = montar({ tipo: 'promessa', mensagem: `Conta não criada: ${detalhe}`, erro: { codigo: 'captcha' }, tela: 'triagem' });
+      expect(e).toMatchObject({ mensagem: `Conta não criada: ${detalhe}`, motivo: 'captcha', tela: 'triagem' });
+      expect(conferirErro(e)).toEqual(e);
+    },
+  );
+
   it('antes da 1ª tela, "carregando"', () => {
     expect(montar({ tipo: 'erro', mensagem: 'boom', erro: null, tela: null }).tela).toBe('carregando');
   });
