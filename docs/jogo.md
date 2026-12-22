@@ -54,8 +54,7 @@ Minigames de futebol de 30 segundos em que **cada ponto que você faz vai para o
 - **Goleiros:** camiseta lisa num tom forte (amarelo, verde-limão, ciano, rosa ou lilás), que contraste com os dois times e com o outro goleiro.
 - **Card do time ("faixa de placar"):** cor 1 cheia, faixa reta na cor 2 embaixo (~1/4 da altura) e, nos clubes de três cores, um filete da 3ª cor. Nome em Barlow Condensed, caixa alta, cor de texto por `corDeTexto`. O mesmo desenho para todos: **nenhum padrão que imite a camisa**.
 - **Única exceção de desenho de camisa:** o manto da Casa do [time], com o padrão tradicional e sem escudo, símbolo, patrocínio ou fornecedor (`docs/casa.md`).
-- **Jogadores fictícios:** nenhum boneco imita jogador real, nem por número, tom de pele ou cabelo. Duas exceções, aceitas pelo Kauê cientes do risco de imagem:
-  - nos lances em que quem bateu foi o goleiro (hoje só o Gol 100), o batedor vai de goleiro (roupa lisa nas cores do dia, sem nome, número, rosto ou cabelo da pessoa);
+- **Jogadores fictícios:** nenhum boneco imita jogador real, nem por número, tom de pele, cabelo ou roupa: nenhum lance tem roupa própria, nem o que foi batido por um goleiro. Uma exceção, aceita pelo Kauê ciente do risco de imagem:
   - o batedor da pessoa é o boneco montável dela, com o número que ela escolheu (`jogos/boneco-montavel.md`). A combinação de número, pele e cabelo é escolha da pessoa, nunca do jogo; os bonecos sorteados seguem sem número.
 - **Uniformes nos Lances:** cada lance veste os dois times dele (batedor nas cores do clube do lance; barreira e goleiro nas do adversário de verdade), sempre em camiseta lisa.
 - Cada time pode ter um **rival** (o clássico). Sem clássico, vale a regra da seção 6.
@@ -135,7 +134,8 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
   - em perguntas e respostas factuais dos jogos de conhecimento (Prova e Time do Dia): gols, títulos, recordes, transferências, escalações históricas;
   - nas fichas factuais da Casa do [time] (artilheiros, recordistas), só nome + número + data de referência + fonte;
   - na **ficha** de um lance histórico (Lances do Jogo e disputas de pênaltis), contando o que aconteceu como as notícias públicas contam, com fonte guardada junto. Ex.: "27/03/2011, Paulistão: Rogério Ceni marca o 100º gol da carreira, de falta, contra o Corinthians."
-- **Não pode no lance:** nome, apelido ou número da camisa no título, no card ou texto de compartilhar, no narrador e no boneco. O título conta o fato: "Gol 100 do goleiro".
+- **Não pode no lance:** nome, apelido ou número da camisa no título, no card ou texto de compartilhar, no narrador e no boneco. O título conta o fato sem apontar para quem fez: "A falta da Arena Barueri", e não "Gol 100 do goleiro".
+- **Fora também das fichas** (orientação do advogado, 22/12/2026; `src/dados/nomesForaDoJogo.test.ts` confere): os jogadores da campanha da Chapecoense na Sul-Americana de 2016 e Garrincha.
 - **Não pode nunca:**
   - imagem, foto, voz, caricatura ou boneco que imite pessoa real;
   - zoeira, apelido pejorativo ou opinião sobre a pessoa;

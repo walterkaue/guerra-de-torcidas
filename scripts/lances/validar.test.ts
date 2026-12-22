@@ -9,7 +9,7 @@ const boa = {
   id: 'sao-paulo-2011-gol-100',
   clube: 'sao-paulo',
   tipo: 'falta',
-  titulo: 'Gol 100 do goleiro',
+  titulo: 'A falta da Arena Barueri',
   ficha: '27/03/2011, Paulistão: Rogério Ceni bate a falta da entrada da área, por cima da barreira e no ângulo.',
   pessoas: 'Rogério Ceni',
   competicao: 'Campeonato Paulista',
