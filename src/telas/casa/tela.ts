@@ -21,7 +21,9 @@ import {
   nomeDoEstadio,
   numeroBR,
   rotuloDaFonte,
+  rotuloDasGoleadas,
   separarMantos,
+  tituloDasCores,
   totalDeTitulos,
 } from './logica';
 import { linkDoSocio, primeiroCliqueDoDia, socioParaMostrar, textosDoSocio } from './socio';
@@ -208,7 +210,7 @@ function blocoRecordes(casa: CasaDoClube): string {
       : '';
   const ate = dataDosRecordes(casa.recordes);
   const goleadas = casa.goleadas.length
-    ? `<p class="prateleira-rotulo rotulo">Maiores goleadas</p>
+    ? `<p class="prateleira-rotulo rotulo">${rotuloDasGoleadas(casa.id)}</p>
       <ul class="goleadas">${casa.goleadas
         .map((g) => `<li><span class="placar">${esc(g.placar)}</span><span class="contra">${esc(g.adversario)}<small>${dataBR(g.data)}${g.competicao ? ` · ${esc(g.competicao)}` : ''}</small></span></li>`)
         .join('')}</ul>`
@@ -228,7 +230,7 @@ function blocoCores(casa: CasaDoClube, time: Time): string {
   if (!casa.historiaCores && !casa.apelidos.length && !casa.mantos.length) return '';
   const { principal: tradicional, varal } = separarMantos(casa.mantos);
   return `<details class="bloco-casa">
-    <summary class="rotulo">Cores e manto</summary>
+    <summary class="rotulo">${tituloDasCores(casa.mantos)}</summary>
     <div class="bloco-corpo">
       ${tradicional ? `<div class="manto-principal">${svgManto(tradicional, `Manto tradicional ${time.artigo === 'a' ? 'da' : 'do'} ${time.nome}`)}</div>` : ''}
       ${casa.historiaCores ? `<p class="historia">${esc(casa.historiaCores)}</p>` : ''}

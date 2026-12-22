@@ -73,6 +73,16 @@ function estadualDaNota(nota: string): string {
   return nota.replace(/\s*\(.*\)\s*$/, '').trim() || 'Campeonato estadual';
 }
 
+/**
+ * Clubes sem lista oficial de maiores goleadas: as goleadas da Casa são as maiores achadas com fonte,
+ * não as maiores da história, e o bloco se chama "Goleadas marcantes" (decisão de 19/12/2026).
+ */
+export const GOLEADAS_SEM_LISTA_OFICIAL: readonly string[] = ['novorizontino', 'juventude', 'vila-nova', 'fortaleza'];
+
+/** Rótulo do bloco de goleadas no Livro de recordes. */
+export const rotuloDasGoleadas = (clube: string): string =>
+  GOLEADAS_SEM_LISTA_OFICIAL.includes(clube) ? 'Goleadas marcantes' : 'Maiores goleadas';
+
 /** Total de títulos (conta os reivindicados, como a Casa mostra). */
 export const totalDeTitulos = (p: readonly Prateleira[]): number => p.reduce((s, x) => s + x.anos.length, 0);
 
@@ -81,6 +91,9 @@ export function dataDosRecordes(r: CasaDoClube['recordes']): string {
   const datas = [...r.gols, ...r.jogos].map((x: RecordeCasa) => x.dataReferencia).sort();
   return datas.length ? dataBR(datas[datas.length - 1]) : '';
 }
+
+/** Título do bloco das cores: clube sem desenho de camisa publicado não promete manto (docs/casa.md, seção 5). */
+export const tituloDasCores = (mantos: readonly unknown[]): string => (mantos.length ? 'Cores e manto' : 'Cores');
 
 /** Manto principal: o do período "tradicional" (ou o de menor ordem); os outros vão para o varal. */
 export function separarMantos<M extends Pick<MantoCasa, 'ordem' | 'periodo'>>(mantos: readonly M[]): { principal?: M; varal: M[] } {

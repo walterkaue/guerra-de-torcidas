@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CASAS } from '../../src/dados/casa/dados.gerado';
 import { SEM_CASA_AINDA } from '../../src/dados/casa/semCasa';
 import { TIMES } from '../../src/dados/times';
+import { rotuloDasGoleadas } from '../../src/telas/casa/logica';
 import { CLUBES_COM_PAGINA, cabecalhoDaPagina, notasJuntas, paginasDaCasa, SEM_LIGACAO } from './paginas';
 
 const ler = (rel: string) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
@@ -52,7 +53,9 @@ describe.each(paginas.map((p) => [p.arquivo, p.html] as const))('%s', (arquivo, 
 
   it('diz que não é do clube, sem jogo, sócio, foto nem imagem', () => {
     expect(texto(html)).toMatch(/Página de torcedor, sem ligação com (o|nenhum) clube\./);
-    expect(html).not.toContain('/assets/');
+    // O pacote do jogo mora em /assets/. Fora as fontes: o endereço de uma delas (a federação goiana) tem o mesmo trecho.
+    expect(semFontes(html)).not.toContain('/assets/');
+    expect(html).not.toMatch(/<script[^>]*\ssrc=|"\/assets\//);
     expect(semEstilo(html)).not.toMatch(/<img|<svg|<iframe/);
     expect(texto(semFontes(html))).not.toMatch(/s[óo]cio|escudo|mascote|oficial d[oa] clube/i);
   });
@@ -97,6 +100,12 @@ describe('o que cada página mostra', () => {
     expect(botafogo).toContain('<h1>Botafogo: títulos e recordes no Guerra de Torcidas</h1>');
     expect(botafogo).toContain('<a href="/casa/flamengo/">Flamengo <span>o rival</span></a>');
     for (const arquivo of ['index.html', 'public/sobre/index.html']) expect(ler(arquivo)).not.toMatch(/Casa d[aeo]s? /);
+  });
+
+  it('as goleadas têm o mesmo nome da Casa no jogo ("Goleadas marcantes" em quem não tem lista oficial)', () => {
+    const comGoleada = doClube.filter((p) => CASAS[idDe(p.arquivo)].goleadas.length);
+    expect(comGoleada.map((p) => idDe(p.arquivo))).toEqual(expect.arrayContaining(['fortaleza', 'vila-nova']));
+    for (const p of comGoleada) expect(p.html, p.arquivo).toContain(`<h3>${rotuloDasGoleadas(idDe(p.arquivo))}</h3>`);
   });
 
   it('bloco sem dado some, e o título não promete recorde que não existe', () => {

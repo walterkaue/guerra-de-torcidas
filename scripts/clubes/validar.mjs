@@ -47,7 +47,7 @@ export const DOMINIOS_ACEITOS = [
   // imprensa
   'jornaldebrasilia.com.br', 'vavel.com', 'dgabc.com.br', 'oimparcial.com.br', 'diariodonordeste.verdesmares.com.br',
   'diariodovale.com.br',
-  // conteúdo dos 4 de 2027 (CONTEUDO-4-TIMES, 15/12/2026): abriram (200); a confirmar pelo Kauê na conferência
+  // conteúdo dos 4 de 2027 (CONTEUDO-4-TIMES, 15/12/2026), aceitos pelo Kauê em 19/12/2026 só para a Casa
   'rsssf.org', 'rsssfbrasil.com', 'ohoje.com',
   // Federação Goiana de Futebol (o fgf.com.br da lista é a gaúcha)
   'fgf.esp.br',

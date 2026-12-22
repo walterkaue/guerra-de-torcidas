@@ -26,7 +26,7 @@ describe('dados/casa/', () => {
     expect(e.ctx.times).toEqual(TIMES.filter((t) => t.id !== 'outro' && !SEM_CASA_AINDA.includes(t.id)).map((t) => t.id));
     expect(e.ctx.semCasa).toEqual([...SEM_CASA_AINDA]);
     expect(e.ctx.idsCompeticao).toEqual([...IDS_COMPETICAO]);
-    expect(e.ctx.times).toHaveLength(20);
+    expect(e.ctx.times).toHaveLength(24);
     expect(TIMES.filter((t) => t.id !== 'outro')).toHaveLength(e.ctx.times.length + SEM_CASA_AINDA.length);
   });
 
@@ -159,6 +159,13 @@ describe('socios.csv', () => {
 
   it('clube de SEM_CASA_AINDA só pode ter linha em rascunho; revisada é barrada com aviso claro', () => {
     const e = copia();
+    // a lista está vazia hoje: o teste põe um clube nela, na cópia
+    e.ctx.semCasa = ['fortaleza'];
+    e.ctx.times = e.ctx.times.filter((id: string) => id !== 'fortaleza');
+    for (const arq of Object.keys(e.tabelas)) {
+      const col = arq === 'clubes' || arq === 'socios' ? 'id' : 'clube';
+      for (const l of e.tabelas[arq].linhas as Linha[]) if (l[col] === 'fortaleza') l.status = 'rascunho';
+    }
     const base = (e.tabelas.socios.linhas as Linha[]).filter((l) => l.id !== 'fortaleza');
     e.tabelas.socios.linhas = [...base, { ...base[0], id: 'fortaleza', status: 'rascunho' }];
     expect(erros(e).join('\n')).not.toMatch(/fortaleza/);

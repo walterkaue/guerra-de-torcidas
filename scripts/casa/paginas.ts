@@ -14,6 +14,7 @@ import {
   nomeDoEstadio,
   numeroBR,
   rotuloDaFonte,
+  rotuloDasGoleadas,
   totalDeTitulos,
 } from '../../src/telas/casa/logica';
 
@@ -190,7 +191,7 @@ function blocoRecordes(c: CasaDoClube): string {
       : '';
   const ate = dataDosRecordes(c.recordes);
   const goleadas = c.goleadas.length
-    ? `<h3>Maiores goleadas</h3><ul class="recordes">${c.goleadas
+    ? `<h3>${rotuloDasGoleadas(c.id)}</h3><ul class="recordes">${c.goleadas
         .map((g) => `<li><span class="numero">${esc(g.placar)}</span><span class="quem">${esc(g.adversario)}<small>${dataBR(g.data)}${g.competicao ? ` · ${esc(g.competicao)}` : ''}</small></span></li>`)
         .join('')}</ul>`
     : '';

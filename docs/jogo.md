@@ -48,12 +48,12 @@ Minigames de futebol de 30 segundos em que **cada ponto que você faz vai para o
 
 ### Times do jogo
 - **24 times:** os 20 clubes da Série A 2026 e os 4 que subiram para a Série A 2027 (Novorizontino, Juventude, Vila Nova e Fortaleza), mais "Outro time". **Quem entra não sai:** um time que cai na Série A de verdade segue no jogo. A lista de 2028 se decide no fim de 2027.
-- Os 4 de 2027 valem em tudo desde a publicação (escolha, ranking da semana, Palpite) e entram nas divisões das torcidas em 01/02/2027, na Série B (`jogos/rankings.md`). Casa do [time] e perguntas da Prova deles chegam em janeiro; até lá, a Casa não lista o clube e a Prova sorteia só entre clubes com perguntas.
+- Os 4 de 2027 valem em tudo desde a publicação (escolha, ranking da semana, Palpite) e entram nas divisões das torcidas em 01/02/2027, na Série B (`jogos/rankings.md`). As perguntas da Prova deles chegam em janeiro; até lá, a Prova sorteia só entre clubes com perguntas.
 - **Só nome, cores e artigo (o/a).** Nada de escudo, uniforme oficial, mascote, hino ou foto de jogador. O artigo serve para o narrador acertar "do"/"da", "pro"/"pra".
 - **Camiseta lisa:** batedores em camiseta lisa nas 2 cores do time, sem escudo, listras, patrocínio ou desenho que imite a camisa. **Uniforme 1** (cor 1) e **uniforme 2** (cores invertidas), sorteado a cada partida; se os dois times ficarem parecidos, o adversário troca.
 - **Goleiros:** camiseta lisa num tom forte (amarelo, verde-limão, ciano, rosa ou lilás), que contraste com os dois times e com o outro goleiro.
 - **Card do time ("faixa de placar"):** cor 1 cheia, faixa reta na cor 2 embaixo (~1/4 da altura) e, nos clubes de três cores, um filete da 3ª cor. Nome em Barlow Condensed, caixa alta, cor de texto por `corDeTexto`. O mesmo desenho para todos: **nenhum padrão que imite a camisa**.
-- **Única exceção de desenho de camisa:** o manto da Casa do [time], com o padrão tradicional e sem escudo, símbolo, patrocínio ou fornecedor (`docs/casa.md`).
+- **Única exceção de desenho de camisa:** o manto da Casa do [time], com o padrão tradicional e sem escudo, símbolo, patrocínio ou fornecedor; os 4 times de 2027 ficam sem o desenho (`docs/casa.md`, seção 5).
 - **Jogadores fictícios:** nenhum boneco imita jogador real, nem por número, tom de pele, cabelo ou roupa: nenhum lance tem roupa própria, nem o que foi batido por um goleiro. Uma exceção, aceita pelo Kauê ciente do risco de imagem:
   - o batedor da pessoa é o boneco montável dela, com o número que ela escolheu (`jogos/boneco-montavel.md`). A combinação de número, pele e cabelo é escolha da pessoa, nunca do jogo; os bonecos sorteados seguem sem número.
 - **Uniformes nos Lances:** cada lance veste os dois times dele (batedor nas cores do clube do lance; barreira e goleiro nas do adversário de verdade), sempre em camiseta lisa.
@@ -202,11 +202,11 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
 
 ## 11. Casa do [time]
 
-- Uma página por time do jogo (`#casa/<id>`; os 4 de 2027 em janeiro): estádio, sala de troféus, livro de recordes, cores e manto. Só fatos com fonte, revisados por uma segunda sessão.
+- Uma página por time do jogo (`#casa/<id>`): estádio, sala de troféus, livro de recordes, cores e manto. Só fatos com fonte, revisados por uma segunda sessão.
 - **Vitrine, não minigame:** não dá pontos, XP nem selo. Entra pela Home, pela Tabela (tocar numa torcida) e pelo fim do Time do Dia (depois que o dia termina).
 - Competições pelo nome real da entidade, **sem patrocinador**. Títulos: na Casa vale o lado da torcida (com nota neutra do que a entidade reconhece); fora da Casa, a lista oficial.
 - Estático, fora do bundle inicial, sem servidor (exceto a contagem de cliques do "Seja sócio").
-- **"Seja sócio":** link direto para o programa oficial de sócio torcedor, igual para todos os clubes com Casa, só texto, com aviso de saída e `utm_source=guerradetorcidas`; cliques contados por clube e dia, sem dado pessoal; sem afiliado ou comissão; se a página promover aposta, o clube fica sem o bloco. **Só 18+.**
+- **"Seja sócio":** link direto para o programa oficial de sócio torcedor, igual para todos os clubes com Casa, só texto, com aviso de saída e `utm_source=guerradetorcidas`; cliques contados por clube e dia, sem dado pessoal; sem afiliado ou comissão; se a página promover aposta ou mostrar marca de conteúdo adulto, o clube fica sem o bloco. **Só 18+.**
 - Os mesmos fatos têm página própria para a busca (`/casa/<id>/`), sem "Seja sócio".
 - Detalhe: `docs/casa.md`.
 

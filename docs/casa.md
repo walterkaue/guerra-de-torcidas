@@ -15,7 +15,7 @@ Por que existe: os minigames dão motivo para jogar 30 segundos; a Casa dá orgu
 | Tema | Decisão |
 |---|---|
 | Nome | **Casa do [time]**, com o artigo do `src/dados/times.ts`. O nome "Galeria" fica para a **Galeria de Troféus** da torcida no jogo (`jogo.md` seção 5), que já existia no plano |
-| Clubes | **Os times do jogo.** Os 20 da Série A 2026 no ar; Novorizontino, Juventude, Vila Nova e Fortaleza chegam em janeiro de 2027 (até lá ficam em `SEM_CASA_AINDA`, `src/dados/casa/semCasa.ts`: fora da grade, sem atalho para `#casa/<id>`; o validador não pede as linhas deles e só as aceita em `rascunho`, que já estão nos CSVs desde 15/12/2026, à espera da conferência). Para 2027, atualização dos títulos de 2026 |
+| Clubes | **Os 24 times do jogo.** Clube novo fica em `SEM_CASA_AINDA` (`src/dados/casa/semCasa.ts`) até os fatos serem conferidos: fora da grade, sem atalho para `#casa/<id>`, e o validador só aceita as linhas dele em `rascunho`. Para 2027, atualização dos títulos de 2026 |
 | Nomes reais | **Liberados nas fichas factuais da Casa** (artilheiros, recordistas), só nome + número + fonte. Regra de nomes reais ampliada no `jogo.md` seção 8 |
 | Competições | **Nome real, sem patrocinador**, padronizado pela entidade organizadora (FIFA, CONMEBOL, CBF, federação). Nada de "Taça Nacional" (seção 6) |
 | Títulos que geram discussão | **Na Casa do clube, vale o lado da torcida** (decidido em 21/10): o título que o clube reivindica aparece na prateleira normal e conta no total daquele clube, com nota neutra dizendo o que a entidade reconhece (seção 6). Fora da Casa, vale a lista oficial |
@@ -43,7 +43,7 @@ Cabeçalho na **faixa de placar** do time: "CASA DO FLAMENGO", fundação e cida
 - O estádio onde o clube manda a maioria dos jogos em 2026. Estádio compartilhado (Maracanã, Mineirão) aparece nas duas Casas.
 - **Nome:** nome oficial sem patrocínio + nome popular entre parênteses ("Estádio Cícero Pompeu de Toledo (Morumbi)"). Se só existir nome com patrocínio, usa "Arena do [time]" ou o nome popular sem marca.
 - Inauguração, capacidade (de preferência pelo cadastro de estádios da CBF), dimensões do gramado (só com fonte; sem fonte, não aparece).
-- **Recorde de público do clube no estádio:** o maior público num jogo **daquele clube** ali (não o recorde geral do estádio, que pode ser de outro time). Com público pagante ou presente (dizendo qual), partida e data.
+- **Recorde de público do clube no estádio:** o maior público num jogo **daquele clube** ali (não o recorde geral do estádio, que pode ser de outro time). Com público pagante ou presente (dizendo qual), partida e data. Entra mesmo quando o clube não venceu: é o número do estádio cheio; aí a partida aparece sem o placar ("Fortaleza x Juventude (Série C)").
 - Ilustração: silhueta genérica em SVG por formato (`oval`, `retangular`, `ferradura`), vista de cima, nas cores do time. Nunca foto, maquete, fachada ou desenho fiel do estádio.
 - **Fora:** "maior artilheiro do estádio" (quase nunca tem fonte confiável).
 
@@ -57,6 +57,7 @@ Cabeçalho na **faixa de placar** do time: "CASA DO FLAMENGO", fundação e cida
 ### C. Livro de Recordes
 - Top 3 artilheiros (nome e gols) e top 3 em jogos (nome e jogos), com a data de referência ("até 30/11/2026"). Nome que não pode aparecer (`jogo.md`, "Nomes reais") sai da lista, e ela para na posição de antes: nunca pula nem renumera (hoje, só o Botafogo: 2 em gols e 1 em jogos).
 - Até 3 maiores goleadas **aplicadas** (placar, adversário, data, competição). Nunca goleada sofrida, rebaixamento ou vexame (mesma regra do quiz).
+- O bloco se chama "Maiores goleadas". No clube sem lista oficial das maiores goleadas (hoje Novorizontino, Juventude, Vila Nova e Fortaleza, na lista `GOLEADAS_SEM_LISTA_OFICIAL` de `src/telas/casa/logica.ts`), as linhas são as maiores achadas com fonte, e o bloco se chama "Goleadas marcantes".
 - Tabela em Barlow Condensed, caixa alta, números em Anton.
 
 ### D. Cores e manto
@@ -89,6 +90,8 @@ Critério (decidido em 21/10): **padrão de cores sim, identidade gráfica não.
 - **Símbolos do clube**, mesmo soltos: cruz (Vasco), estrela solitária (Botafogo), estrelas de título, coroa e similares.
 - Número, nome, patrocínio, marca ou grafismo de fornecedor (inclusive faixas de marca na manga).
 - Detalhes do modelo de um ano específico (recortes, gradientes, grafismos de coleção) e qualquer foto ou cópia de camisa.
+
+**Clubes sem desenho:** Novorizontino, Juventude, Vila Nova e Fortaleza (`mantos.csv` em `rascunho`). O advogado orientou em 22/12/2026 que camisa com listras ou faixas pede licença do clube; os mantos dos outros 20 esperam a decisão de março. Sem desenho, o bloco se chama só "Cores".
 
 **Onde a exceção vale:** só no bloco D da Casa. Card do time, bonecos e cards de compartilhamento continuam com a faixa de placar e a camiseta lisa (`jogo.md` seção 3).
 
@@ -148,7 +151,7 @@ Todas com `verificada_em`, `status` (rascunho, revisada, aposentada) e `observac
 
 ### Curadoria do `socios.csv`
 1. Abra o `url` da linha no celular e veja a página inteira, até o rodapé: logos de parceiros, banners e fotos.
-2. Sem promoção de aposta: `aposta_na_pagina` = `não`, `status` = `revisada`, `verificada_em` = a data de hoje. Com promoção: `aposta_na_pagina` = `sim` e `status` = `aposentada`, e o clube fica sem o bloco até a página mudar.
+2. Sem promoção de aposta e sem marca de conteúdo adulto: `aposta_na_pagina` = `não`, `status` = `revisada`, `verificada_em` = a data de hoje. Com promoção de aposta: `aposta_na_pagina` = `sim` e `status` = `aposentada`. Com marca de conteúdo adulto (logo, banner ou parceiro): `status` = `aposentada`, com o motivo na `observacao`. Nos dois casos o clube fica sem o bloco até a página mudar.
 3. `npm run importar-casa` e `npm test`.
 
 Só entra na tela a linha `revisada` com `aposta_na_pagina` = `não` (`ativa` não vale aqui). O validador recusa linha `revisada` sem programa, sem link, com aposta diferente de `não`, apontando para a home do clube ou com parâmetro de afiliado ou de campanha no endereço. `npm run conferir-casa -- --links` testa os links; não precisa de chave e nunca muda status.
@@ -158,7 +161,7 @@ Só entra na tela a linha `revisada` com `aposta_na_pagina` = `não` (`ativa` n�
 2. **Sessão de revisão** (nova, sem o contexto da primeira): confere cada fonte e marca `revisada` ou descarta.
 3. **Importação:** `npm run importar-casa` valida e gera `src/dados/casa/dados.gerado.ts` só com as linhas revisadas.
 
-**Fontes aceitas:** as do quiz (CBF, FIFA, CONMEBOL, federações, site oficial do clube, imprensa esportiva, ogol.com.br), mais o cadastro de estádios da CBF. Wikipédia só como `fonte2`.
+**Fontes aceitas:** as do quiz (CBF, FIFA, CONMEBOL, federações, site oficial do clube, imprensa esportiva, ogol.com.br), mais o cadastro de estádios da CBF e, só na Casa, rsssf.org, rsssfbrasil.com, ohoje.com e fgf.esp.br. Wikipédia só como `fonte2`.
 
 ### Validador (`scripts/casa/validar.mjs`, testado no `npm test`; importador: `npm run importar-casa`)
 - Colunas, ids de clube (os do `times.ts` com Casa; os de `SEM_CASA_AINDA` só em `rascunho` ou `aposentada`) e de competição (seção 6), datas e números válidos.
