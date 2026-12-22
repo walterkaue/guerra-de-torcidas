@@ -1,7 +1,7 @@
 import { conferidoAoSalvar } from '../jogo/apelidoConferido';
 import '../estilos/times.css';
 import { desafioDoLink, desafioLancesDoLink, desafioProvaDoLink, esc, irPara, linkDoTimeDoDia, x1DoLink, type Rota } from '../app';
-import { TIMES, corDeTexto, type Time } from '../dados/times';
+import { TIMES, corDeTexto, proTime, type Time } from '../dados/times';
 import { APELIDO_MAX, prefs } from '../estado';
 import { TIPO_DO_FUNIL, type TipoConvite } from '../jogo/conviteDesafio';
 import {
@@ -9,9 +9,12 @@ import {
   contaComoEntrada,
   destinoDepoisDoTime,
   DICA_DA_FAIXA,
+  DICA_DO_GOL,
   DICA_DO_PRIMEIRO_ACESSO,
+  dicaDoLink,
   entrarPelo,
   esperaOServidor,
+  perguntaDoGol,
   PERGUNTA_DO_TIME,
   timeDaFaixa,
 } from '../jogo/primeiroAcesso';
@@ -20,11 +23,12 @@ import { contar, etapa } from '../servidor/funil';
 import { origem } from '../servidor/origem';
 import { sincronizarTorcedor } from '../servidor/torcedor';
 import { cabecalhoTela } from './blocos';
+import { cenaDoGol } from './chuteDeAbertura';
 import { ajustarNomesDeTime } from './nomesDeTime';
 
 export function telaTimes(root: HTMLElement, rota: Rota): void {
   const depois = rota.tela === 'times' ? (rota.depois ?? 'partida') : 'partida';
-  // Primeiro acesso (docs/jogo.md 14.8): a primeira tela de quem é novo, sem voltar (não há Home atrás dela ainda).
+  // Primeiro acesso (docs/jogo.md 14.8): a tela seguinte ao chute de abertura, sem voltar (não há Home atrás dela ainda).
   // Ali, um toque no time já entra (sem "Bora pro jogo"); quem errou troca pelo Perfil ou pela Home.
   const primeira = rota.tela === 'times' && !!rota.primeira;
   // O campo de apelido é do Perfil ("Escolher apelido"): o primeiro acesso e o convite do desafio não perguntam.
@@ -39,15 +43,18 @@ export function telaTimes(root: HTMLElement, rota: Rota): void {
   // Link com ?time= no primeiro acesso: a faixa desse time no lugar da grade, com "Outro time" (abre a grade).
   const faixa = timeDaFaixa(primeira, atual.time);
 
+  // Do chute de abertura: o gol no alto e a pergunta sobre ele.
+  const gol = primeira && rota.tela === 'times' ? rota.gol : undefined;
+
   root.innerHTML = `
     <main class="tela times">
-      ${primeira ? '<div class="times-cena"><p class="marca-pequena">Guerra <span>de Torcidas</span></p></div>' : ''}
-      ${cabecalhoTela({ titulo: PERGUNTA_DO_TIME, voltar: !primeira, pre: false })}
-      ${primeira ? `<p class="campo-dica">${DICA_DO_PRIMEIRO_ACESSO}</p>` : ''}
+      ${gol ? `<div class="times-cena com-gol">${cenaDoGol(gol)}<p class="adesivo">GOL!</p></div>` : primeira ? '<div class="times-cena"><p class="marca-pequena">Guerra <span>de Torcidas</span></p></div>' : ''}
+      ${cabecalhoTela({ titulo: gol ? perguntaDoGol(faixa) : PERGUNTA_DO_TIME, voltar: !primeira, pre: false })}
+      ${primeira ? `<p class="campo-dica">${gol ? DICA_DO_GOL : DICA_DO_PRIMEIRO_ACESSO}</p>` : ''}
       ${saiuDaConta ? '<p class="aviso-caixa" role="note">Este aparelho saiu da conta: foi desconectado em outro aparelho ou a conta foi apagada. Escolha seu time pra começar de novo, ou entre com um código.</p>' : ''}
       ${rota.tela === 'times' && rota.desafio ? '<p class="campo-dica">É só escolher o time: o desafio que te mandaram começa em seguida.</p>' : ''}
 
-      ${faixa ? faixaDaEntrada(faixa) : ''}
+      ${faixa ? faixaDaEntrada(faixa, !!gol) : ''}
       <div class="grade-times" ${primeira ? 'aria-label="Times"' : 'role="radiogroup" aria-label="Times"'}${faixa ? ' hidden' : ''}>
         ${TIMES.map(
           (t) => `
@@ -107,6 +114,7 @@ export function telaTimes(root: HTMLElement, rota: Rota): void {
   });
   root.querySelector('[data-acao="outro-time"]')?.addEventListener('click', () => {
     root.querySelector<HTMLElement>('.faixa-entrada')!.hidden = true;
+    if (gol) root.querySelector('.titulo-tela')!.textContent = perguntaDoGol();
     const grade = root.querySelector<HTMLElement>('.grade-times')!;
     grade.hidden = false;
     grade.querySelector<HTMLButtonElement>('.cartao-time')?.focus();
@@ -183,13 +191,13 @@ export function telaTimes(root: HTMLElement, rota: Rota): void {
 }
 
 /** A faixa do time que veio no link: o card do time, "Entrar pelo …", e embaixo "Outro time" e a dica da troca. */
-function faixaDaEntrada(t: Time): string {
+function faixaDaEntrada(t: Time, doGol: boolean): string {
   const estilo = `--c1:${t.cores[0]};--c2:${t.cores[1]};--c3:${t.cor3 ?? t.cores[1]};--txt:${corDeTexto(t.cores[0])};--txt2:${corDeTexto(t.cores[1])}`;
   return `<div class="faixa-entrada">
       <button type="button" class="cartao-time faixa-do-time${t.cores[0].toLowerCase() === '#ffffff' ? ' clara' : ''}" data-acao="entrar-faixa" data-id="${t.id}" style="${estilo}">
-        <span class="nome-time">${esc(entrarPelo(t))}</span>
+        <span class="nome-time">${esc(doGol ? `Vai ${proTime(t)}` : entrarPelo(t))}</span>
       </button>
       <button class="botao botao-sec" type="button" data-acao="outro-time">Outro time</button>
-      <p class="campo-dica">${DICA_DA_FAIXA}</p>
+      <p class="campo-dica">${doGol ? esc(dicaDoLink(t)) : DICA_DA_FAIXA}</p>
     </div>`;
 }

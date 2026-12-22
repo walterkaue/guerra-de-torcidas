@@ -7,18 +7,25 @@ import { timePorId } from '../dados/times';
 import { guardarFaixa, prefs } from '../estado';
 import { placaDaTriagem } from '../jogo/conviteDesafio';
 import { ehFaixa, soPara18Mais } from '../jogo/faixaEtaria';
+import { placaDaEntrada } from '../jogo/primeiroAcesso';
 import { etapa } from '../servidor/funil';
 import { sincronizarFaixa } from '../servidor/torcedor';
 import { desligarAvisos } from './convitePush';
 import { bustoDoConvite } from './bustoDoConvite';
 import { desafioDaTriagem } from './desafioAberto';
 
-/** Vindo do convite do desafio (telas/convite.ts), o topo ganha uma placa curta com quem chamou e os pontos a bater. */
-function placaDoConvite(rota: Rota): string {
-  const d = rota.tela === 'triagem' ? desafioDaTriagem(rota.depois) : undefined;
-  if (!d) return '';
-  const p = placaDaTriagem({ tipo: d.tipo, apelido: d.apelido, pontos: d.pontos, timeId: prefs.get().time });
-  const t = timePorId(d.timeId);
+/**
+ * No topo, uma placa curta de onde a pessoa está: vindo do convite do desafio (telas/convite.ts), quem chamou e os
+ * pontos a bater; no primeiro acesso, o time que ela acabou de tocar. Nada nela fala da idade.
+ */
+function placaDoTopo(rota: Rota): string {
+  if (rota.tela !== 'triagem') return '';
+  const d = desafioDaTriagem(rota.depois);
+  const p = d
+    ? placaDaTriagem({ tipo: d.tipo, apelido: d.apelido, pontos: d.pontos, timeId: prefs.get().time })
+    : placaDaEntrada(rota.depois, timePorId(prefs.get().time));
+  if (!p) return '';
+  const t = timePorId(d ? d.timeId : prefs.get().time);
   const cores = t ? ` style="--c1:${t.cores[0]};--c2:${t.cores[1]}"` : '';
   return `<section class="placa filete placa-triagem" data-placa-triagem${cores}>
         <p><strong>${esc(p.titulo)}</strong><span>${esc(p.linha)}</span></p>
@@ -29,7 +36,7 @@ export function telaTriagem(root: HTMLElement, rota: Rota): void {
   root.innerHTML = `
     <main class="tela triagem">
       <h1 class="marca-pequena">Guerra <span>de Torcidas</span></h1>
-      ${placaDoConvite(rota)}
+      ${placaDoTopo(rota)}
       <div class="triagem-pergunta" role="group" aria-labelledby="triagem-titulo">
         <h2 id="triagem-titulo">Quantos anos você tem?</h2>
         <p class="campo-dica">Só pra deixar o jogo certo pra sua idade.</p>
