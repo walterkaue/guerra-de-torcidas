@@ -1,6 +1,7 @@
 // Páginas estáticas da Casa para a busca (backlog C14; docs/casa.md, "Páginas para a busca"): /casa/ e /casa/<id>/, uma
 // por clube com Casa. Saem no build (plugin em vite.config.ts) dos mesmos fatos revisados que o jogo mostra, então nunca
 // ficam diferentes dele e nada gerado entra no repositório. Puro: recebe a /sobre/, que é o molde (estilo e aviso de saída).
+// Aqui nunca se escreve "Casa do <time>": numa página pública, o nome pode parecer do clube (docs/casa.md, 9.1).
 
 import { CASAS } from '../../src/dados/casa/dados.gerado';
 import { temCasa } from '../../src/dados/casa/semCasa';
@@ -10,7 +11,6 @@ import {
   dataBR,
   dataDosRecordes,
   montarPrateleiras,
-  nomeDaCasa,
   nomeDoEstadio,
   numeroBR,
   rotuloDaFonte,
@@ -32,6 +32,12 @@ const lista = (itens: string[]): string => (itens.length > 1 ? `${itens.slice(0,
 export const CLUBES_COM_PAGINA: readonly Time[] = TIMES.filter((t) => t.id !== ID_OUTRO && temCasa(t.id) && !!CASAS[t.id]);
 
 const temRecordes = (c: CasaDoClube): boolean => c.recordes.gols.length + c.recordes.jogos.length + c.goleadas.length > 0;
+
+/** "Botafogo: títulos e recordes no Guerra de Torcidas": o clube é o assunto, e o nome do jogo diz de quem é a página. */
+export const cabecalhoDaPagina = (t: Time, c: CasaDoClube): string =>
+  `${t.nome}: títulos e ${temRecordes(c) ? 'recordes' : 'estádio'} no Guerra de Torcidas`;
+
+const CLUBES_NO_JOGO = 'Clubes no Guerra de Torcidas';
 
 export function tituloDaPagina(t: Time, c: CasaDoClube): string {
   return `${t.nome}: ${lista(['títulos', ...(temRecordes(c) ? ['recordes'] : []), 'estádio'])} | Guerra de Torcidas, o jogo`;
@@ -121,7 +127,7 @@ function pagina(o: { sobre: string; caminho: string; titulo: string; descricao: 
     <link rel="apple-touch-icon" href="/icones/apple-touch-icon.png" />
     <link rel="preload" href="/fontes/anton.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fontes/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Gerada no build por scripts/casa/paginas.ts, dos dados da Casa. Não edite aqui. -->
+    <!-- Gerada no build por scripts/casa/paginas.ts, dos fatos revisados dos clubes. Não edite aqui. -->
     <style>${estilo}${ESTILO}</style>
   </head>
   <body>
@@ -203,12 +209,12 @@ function paginaDoClube(sobre: string, t: Time, c: CasaDoClube): string {
     descricao: descricaoDaPagina(t, c),
     trilha: [
       ['Guerra de Torcidas', SITE],
-      ['Casa dos clubes', `${SITE}casa/`],
-      [nomeDaCasa(t), `${SITE}casa/${t.id}/`],
+      [CLUBES_NO_JOGO, `${SITE}casa/`],
+      [t.nome, `${SITE}casa/${t.id}/`],
     ],
     corpo: [
       `<header class="clube${clara(t)}" style="${cores(t)}">
-        <h1>${esc(nomeDaCasa(t))}</h1>
+        <h1>${esc(cabecalhoDaPagina(t, c))}</h1>
         <p>Fundad${t.artigo === 'a' ? 'a' : 'o'} em ${dataBR(c.fundacao)} · ${esc(c.cidade)} (${esc(c.uf)})</p>
       </header>`,
       `<p class="abertura">${esc(lista(['Títulos ano a ano', ...(temRecordes(c) ? ['recordes'] : []), 'estádio']))} ${esc(doTime(t))}, em fatos com fonte. No Guerra de Torcidas, um jogo de futebol grátis no navegador do celular, cada ponto que você faz vai pro placar da sua torcida.</p>`,
@@ -219,15 +225,15 @@ function paginaDoClube(sobre: string, t: Time, c: CasaDoClube): string {
       secao(
         'fontes',
         'Fontes',
-        `<p>Dados até ${dataBR(c.dadosAte)}. Achou um erro? <a href="mailto:${EMAIL_ERRO}?subject=${encodeURIComponent(`Erro na ${nomeDaCasa(t)}`)}">Conta pra gente</a>.</p>
+        `<p>Dados até ${dataBR(c.dadosAte)}. Achou um erro? <a href="mailto:${EMAIL_ERRO}?subject=${encodeURIComponent(`Erro na página ${doTime(t)}`)}">Conta pra gente</a>.</p>
         <details><summary>Ver fontes (${c.fontes.length})</summary><ul class="fontes">${c.fontes
           .map((f) => `<li><a href="${esc(f)}" rel="noopener noreferrer">${esc(rotuloDaFonte(f))}</a></li>`)
           .join('')}</ul></details>`,
       ),
       secao(
         'mais',
-        'Mais Casas',
-        `<ul class="links">${rival ? `<li><a href="/casa/${rival.id}/">${esc(nomeDaCasa(rival))} <span>o rival</span></a></li>` : ''}<li><a href="/casa/">Casa de todos os clubes</a></li><li><a href="/sobre/">Como funciona o jogo</a></li><li><a href="/#termos">Termos e privacidade</a></li></ul>`,
+        'Outros clubes',
+        `<ul class="links">${rival ? `<li><a href="/casa/${rival.id}/">${esc(rival.nome)} <span>o rival</span></a></li>` : ''}<li><a href="/casa/">Todos os clubes</a></li><li><a href="/sobre/">Como funciona o jogo</a></li><li><a href="/#termos">Termos e privacidade</a></li></ul>`,
       ),
       `<footer><p>${SEM_LIGACAO} ${NOTA}</p><a href="/?time=${t.id}">Ir pro jogo</a></footer>`,
     ]
@@ -246,9 +252,9 @@ function indice(sobre: string): string {
     descricao: `Estádio, títulos ano a ano e recordes de ${CLUBES_COM_PAGINA.length} clubes brasileiros, em fatos com fonte. No Guerra de Torcidas, jogo de futebol grátis no celular.`,
     trilha: [
       ['Guerra de Torcidas', SITE],
-      ['Casa dos clubes', `${SITE}casa/`],
+      [CLUBES_NO_JOGO, `${SITE}casa/`],
     ],
-    corpo: `<h1>Casa dos clubes</h1>
+    corpo: `<h1>${CLUBES_NO_JOGO}</h1>
       <p class="abertura">Estádio, títulos ano a ano e recordes de cada clube, em fatos com fonte. Escolha o seu, e depois jogue por ele.</p>
       <a class="botao" href="/">Jogar agora</a>
 
@@ -256,7 +262,7 @@ function indice(sobre: string): string {
         <h2 class="faixa" id="clubes">Clubes</h2>
         <ul class="grade">${CLUBES_COM_PAGINA.map((t) => `\n          <li><a class="${clara(t).trim()}" href="/casa/${t.id}/" style="${cores(t)}">${esc(t.nome)}</a></li>`).join('')}
         </ul>
-        ${semPagina.length ? `<p class="nota">${esc(lista(semPagina))} ainda não ${semPagina.length > 1 ? 'têm' : 'tem'} Casa.</p>` : ''}
+        ${semPagina.length ? `<p class="nota">${esc(lista(semPagina))} ainda não ${semPagina.length > 1 ? 'têm' : 'tem'} página.</p>` : ''}
       </section>
 
       <footer><p>Página de torcedor, sem ligação com nenhum clube. ${NOTA}</p><a href="/sobre/">Como funciona o jogo</a></footer>`,
