@@ -209,7 +209,14 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
   let quemChamouX1: { boneco: unknown; timeId: string; apelido: string | null; tentativas: TentativaDoDesafio[] | null } | null = null;
   let limparJogo: (() => void) | null = null;
   let filtroAlbum: FiltroAlbum = 'todos';
-  const medalhasDoAlbum = criarMedalhasDoAlbum(() => servidor().then((s) => s.minhasMedalhas()));
+  const medalhasDoAlbum = criarMedalhasDoAlbum(() => {
+    const lidas = servidor().then((s) => s.minhasMedalhas());
+    // Aparelho que nunca entrou não tem medalha: mostra zero na hora, sem esperar a entrada anônima (que segue por trás)
+    // nem dizer que está sem conexão.
+    if (prefs.get().sincronizado || FALSO) return lidas;
+    lidas.catch(() => {});
+    return Promise.resolve([]);
+  });
   /** As partidas valendo do dia já foram (o servidor disse): a partida avisa que vai de treino. */
   let valendoEsgotado = false;
   // ?disputasFalsas enche a lista em desenvolvimento, enquanto o catálogo está em rascunho (src/dev/disputasFalsas.ts).
