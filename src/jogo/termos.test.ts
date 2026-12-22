@@ -43,6 +43,13 @@ describe('texto dos termos', () => {
     expect(texto).toMatch(/ainda pode estar na cópia de segurança, e sai dela em até 35 dias\./);
   });
 
+  it('a contagem de uso diz que conta a rede e por onde o link foi, sem guardar quem foi', () => {
+    expect(texto).toMatch(
+      /Quando o link vem de uma rede social ou de outro site, o jogo conta também, por dia, a rede e por onde o link foi \(perfil, comentário, descrição, página, grupo, Stories ou mensagem\) e quantas pessoas escolheram um time depois de abrir, sem guardar quem foi\./,
+    );
+    expect(DATA_DA_VERSAO).toBe('19/12/2026');
+  });
+
   it('o texto publicado renderiza por inteiro, com os 12 pontos numerados e as 9 fichas', () => {
     const html = termosEmHtml(texto);
     expect(html.match(/<ol>.*?<\/ol>/)?.[0].match(/<li>/g)).toHaveLength(12);

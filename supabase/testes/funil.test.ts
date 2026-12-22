@@ -510,7 +510,7 @@ describe('funil: de qual rede a pessoa chegou (?de=)', () => {
     ).rejects.toThrow();
   });
 
-  it('o relatório "De onde veio" soma chegou e entrou por dia e rede', async () => {
+  it('o relatório "De onde veio" abre chegou e entrou por dia, rede e por onde', async () => {
     const { secoesDoFunil } = await import('../../scripts/metricas.mjs');
     await processar(
       servicos(),
@@ -522,6 +522,11 @@ describe('funil: de qual rede a pessoa chegou (?de=)', () => {
           { ev: 'chegou', tipo: 'tiktok' },
           { ev: 'entrou', tipo: 'tiktok' },
           { ev: 'chegou', tipo: 'youtube' },
+          { ev: 'chegou', tipo: 'instagram', meio: 'bio' },
+          { ev: 'chegou', tipo: 'instagram', meio: 'bio' },
+          { ev: 'entrou', tipo: 'instagram', meio: 'bio' },
+          { ev: 'chegou', tipo: 'instagram', meio: 'pagina' },
+          { ev: 'chegou', tipo: 'instagram' },
         ],
         TOKEN_BOM,
       ),
@@ -530,9 +535,128 @@ describe('funil: de qual rede a pessoa chegou (?de=)', () => {
     const secao = (secoesDoFunil() as [string, string][]).find(([titulo]) => titulo.startsWith('De onde veio'));
     expect(secao).toBeDefined();
     const { rows } = await db.query<Record<string, unknown>>(secao![1]);
-    const tt = rows.find((r) => r.rede === 'tiktok')!;
-    expect([Number(tt.chegou), Number(tt.entrou), tt.entrou_por_chegou]).toEqual([4, 1, '25%']);
-    const yt = rows.find((r) => r.rede === 'youtube')!;
-    expect([Number(yt.chegou), Number(yt.entrou), yt.entrou_por_chegou]).toEqual([1, 0, '0%']);
+    const linha = (rede: string, porOnde: string) => {
+      const r = rows.filter((x) => x.rede === rede && x.por_onde === porOnde);
+      expect(r).toHaveLength(1);
+      return [Number(r[0].chegou), Number(r[0].entrou), r[0].entrou_por_chegou];
+    };
+    // Link antigo, só com a rede: uma linha "não informado", com os mesmos números de antes.
+    expect(linha('tiktok', 'não informado')).toEqual([4, 1, '25%']);
+    expect(linha('youtube', 'não informado')).toEqual([1, 0, '0%']);
+    // A mesma rede abre por onde o link foi.
+    expect(linha('instagram', 'bio')).toEqual([2, 1, '50%']);
+    expect(linha('instagram', 'pagina')).toEqual([1, 0, '0%']);
+    expect(linha('instagram', 'não informado')).toEqual([1, 0, '0%']);
+    expect(rows).toHaveLength(5);
+  });
+});
+
+describe('funil: por onde o link foi (?de=igb) e as redes novas', () => {
+  const direto = (eventos: unknown[]) =>
+    comoServico(async () => {
+      const { rows } = await db.query<{ n: number }>('select public.funil_registrar($1, $2::jsonb, $3) as n', ['d'.repeat(32), JSON.stringify(eventos), false]);
+      return rows[0].n;
+    });
+
+  it('conta "chegou" e "entrou" por rede e por onde, só na contagem por dia, sem linha por evento', async () => {
+    const n = await processar(
+      servicos(),
+      lote(
+        [
+          { ev: 'chegou', tipo: 'instagram', meio: 'bio' },
+          { ev: 'chegou', tipo: 'instagram', meio: 'bio' },
+          { ev: 'entrou', tipo: 'instagram', meio: 'bio' },
+          { ev: 'chegou', tipo: 'youtube', meio: 'comentario' },
+          { ev: 'chegou', tipo: 'youtube', meio: 'descricao' },
+          { ev: 'chegou', tipo: 'instagram', meio: 'pagina' },
+          { ev: 'chegou', tipo: 'whatsapp', meio: 'grupo' },
+          { ev: 'chegou', tipo: 'instagram', meio: 'stories' },
+          { ev: 'entrou', tipo: 'instagram', meio: 'mensagem' },
+          { ev: 'chegou', tipo: 'instagram' },
+        ],
+        TOKEN_BOM,
+      ),
+      null,
+    );
+    expect(n).toBe(10);
+    expect(await contagem()).toEqual({
+      'chegou/instagram/bio': 2,
+      'entrou/instagram/bio': 1,
+      'chegou/youtube/comentario': 1,
+      'chegou/youtube/descricao': 1,
+      'chegou/instagram/pagina': 1,
+      'chegou/whatsapp/grupo': 1,
+      'chegou/instagram/stories': 1,
+      'entrou/instagram/mensagem': 1,
+      'chegou/instagram': 1,
+    });
+    const { rows } = await db.query<{ n: number }>('select count(*)::int as n from public.funil_eventos');
+    expect(rows[0].n).toBe(0);
+  });
+
+  it('portal de jogos e imprensa entram na lista das redes', async () => {
+    expect(await processar(servicos(), lote([{ ev: 'chegou', tipo: 'portal' }, { ev: 'entrou', tipo: 'portal' }, { ev: 'chegou', tipo: 'imprensa' }], TOKEN_BOM), null)).toBe(3);
+    expect(await contagem()).toEqual({ 'chegou/portal': 1, 'entrou/portal': 1, 'chegou/imprensa': 1 });
+  });
+
+  it('o banco aceita cada por onde da lista e recusa o resto, mesmo que a função deixe passar', async () => {
+    const ondes = ['bio', 'comentario', 'descricao', 'pagina', 'grupo', 'stories', 'mensagem'];
+    expect(await direto(ondes.map((meio) => ({ evento: 'chegou', tipo: 'tiktok', meio, jogo: '', impressao: null, codigo: null })))).toBe(ondes.length);
+    await db.exec('truncate public.funil_contagem, public.funil_limite');
+    expect(
+      await direto([
+        // Meio de compartilhar, a letra do link, nome inventado, maiúscula e nome de campanha: nada disso é por onde.
+        { evento: 'chegou', tipo: 'instagram', meio: 'link', jogo: '', impressao: null, codigo: null },
+        { evento: 'chegou', tipo: 'instagram', meio: 'card', jogo: '', impressao: null, codigo: null },
+        { evento: 'chegou', tipo: 'instagram', meio: 'emoji', jogo: '', impressao: null, codigo: null },
+        { evento: 'chegou', tipo: 'instagram', meio: 'b', jogo: '', impressao: null, codigo: null },
+        { evento: 'entrou', tipo: 'instagram', meio: 'reels', jogo: '', impressao: null, codigo: null },
+        { evento: 'entrou', tipo: 'instagram', meio: 'Bio', jogo: '', impressao: null, codigo: null },
+        { evento: 'chegou', tipo: 'instagram', meio: 'natal-2026', jogo: '', impressao: null, codigo: null },
+        // Por onde certo com rede fora da lista, com jogo ou com desafio.
+        { evento: 'chegou', tipo: 'orkut', meio: 'bio', jogo: '', impressao: null, codigo: null },
+        { evento: 'chegou', tipo: 'pt', meio: '', jogo: '', impressao: null, codigo: null },
+        { evento: 'entrou', tipo: 'instagram', meio: 'bio', jogo: 'prova', impressao: null, codigo: null },
+        { evento: 'chegou', tipo: 'instagram', meio: 'bio', jogo: '', impressao: 'a'.repeat(32), codigo: 'abcd2345' },
+      ]),
+    ).toBe(0);
+    expect(await contagem()).toEqual({});
+    await expect(
+      db.query(`insert into public.funil_contagem (dia, evento, tipo, meio, jogo, x1, n) values (public.hoje_brasilia(), 'chegou', 'instagram', 'link', '', false, 1)`),
+    ).rejects.toThrow();
+    await expect(
+      db.query(`insert into public.funil_contagem (dia, evento, tipo, meio, jogo, x1, n) values (public.hoje_brasilia(), 'chegou', 'instagram', 'bio', '', true, 1)`),
+    ).rejects.toThrow();
+    await db.query(`insert into public.funil_contagem (dia, evento, tipo, meio, jogo, x1, n) values (public.hoje_brasilia(), 'entrou', 'imprensa', 'pagina', '', false, 1)`);
+    expect(await contagem()).toEqual({ 'entrou/imprensa/pagina': 1 });
+  });
+
+  it('o por onde só vale em "chegou" e "entrou": os outros eventos seguem com a lista deles', async () => {
+    expect(
+      await direto([
+        { evento: 'abriu', tipo: 'lance', meio: 'bio', jogo: '', impressao: null, codigo: null },
+        { evento: 'desistiu', tipo: 'triagem', meio: 'pagina', jogo: '', impressao: null, codigo: null },
+        { evento: 'compartilhou', tipo: 'medalha', meio: 'bio', jogo: '', impressao: null, codigo: null },
+      ]),
+    ).toBe(0);
+    // "grupo" e "stories" existem nas duas listas: no compartilhar seguem valendo como sempre.
+    expect(await direto([{ evento: 'compartilhou', tipo: 'medalha', meio: 'stories', jogo: '', impressao: null, codigo: null }])).toBe(1);
+  });
+
+  it('nada identifica pessoa: a contagem segue com as mesmas colunas, e o que já estava gravado continua válido', async () => {
+    const { rows } = await db.query<{ c: string }>(
+      `select column_name as c from information_schema.columns where table_schema = 'public' and table_name = 'funil_contagem' order by ordinal_position`,
+    );
+    expect(rows.map((r) => r.c)).toEqual(['dia', 'evento', 'tipo', 'meio', 'jogo', 'x1', 'n']);
+    // Linhas no formato de antes de 19/12/2026 (rede sem por onde) passam no mesmo check.
+    await db.query(
+      `insert into public.funil_contagem (dia, evento, tipo, meio, jogo, x1, n) values
+         (public.hoje_brasilia() - 20, 'chegou', 'instagram', '', '', false, 11),
+         (public.hoje_brasilia() - 20, 'entrou', 'youtube', '', '', false, 3)`,
+    );
+    const { rows: invalidas } = await db.query<{ n: number }>(
+      'select count(*)::int as n from public.funil_contagem where not public.funil_evento_valido(evento, tipo, meio, jogo, x1)',
+    );
+    expect(invalidas[0].n).toBe(0);
   });
 });

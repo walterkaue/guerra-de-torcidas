@@ -151,6 +151,14 @@ O link do jogo pode trazer `?de=` com o nome de uma rede (TikTok, Instagram, You
 - **"Chegou" e "entrou"** estão ligados (`ENTROU_LIGADO = true`, `src/servidor/origem.ts`). `DATA_DA_VERSAO` foi para 29/11/2026: quem já tinha visto outra versão vê a faixa "Os Termos mudaram · Ler" na Home (aparelho que nunca guardou versão guarda a atual sem aviso).
 - **Para o advogado, junto do A02:** conferir se a frase basta para a contagem por rede e para o "entrou" (escolher time depois de abrir). Se pedir outra redação, troca-se a frase e a data.
 
+## Origem por rede e por onde (19/12/2026): frase nova no texto, vale com o "pode" do Kauê na publicação; o advogado confere no A02
+
+O `?de=` passa a dizer, além da rede, por onde o link foi (link do perfil, comentário, descrição do vídeo, página parceira, grupo, Stories ou mensagem), com uma letra a mais, e ganha duas origens que não são rede social: portal de jogos e imprensa. O jogo segue contando só por dia, sem guardar quem foi; a rede e o por onde ficam só na aba do navegador e são esquecidos depois; nada é ligado a torcedor, sessão, IP ou desafio, e o link não leva nome de post, de campanha ou de pessoa. **Não é parecer jurídico.**
+
+- **Frase no texto** (troca a de 29/11 na "Contagem de uso" de `src/dados/termos.md`, sem mudar o resto): "Quando o link vem de uma rede social ou de outro site, o jogo conta também, por dia, a rede e por onde o link foi (perfil, comentário, descrição, página, grupo, Stories ou mensagem) e quantas pessoas escolheram um time depois de abrir, sem guardar quem foi."
+- `DATA_DA_VERSAO` foi para 19/12/2026: quem já tinha visto outra versão vê a faixa "Os Termos mudaram · Ler" na Home.
+- **Para o advogado, junto do A02:** a frase basta para a contagem por rede e por onde, inclusive para o link mandado em mensagem direta e em grupo (conta-se só que alguém chegou por ali no dia, nunca quem)? Se pedir outra redação, troca-se a frase e a data.
+
 ## Registro de erros (29/11/2026): frase aprovada pelo Kauê, no texto; o advogado confere no A02
 
 Quando o jogo quebra numa tela (uma exceção do navegador), ele pode mandar ao servidor a mensagem do erro, a tela (só o nome da tela do jogo, sem endereço), a versão do jogo, o nível de gráficos e o código do motivo, se houver. A mensagem sai limpa do aparelho e é limpa de novo no servidor: endereço vira só o nome do arquivo, consulta sai, e e-mail, IP, número longo, id, token, chave e código de desafio ou do torcedor viram marcador; depois é cortada em 300 caracteres. Não vai pilha, id de pessoa, apelido nem IP; o IP ou a sessão só servem para o limite por minuto, embaralhados, numa tabela que guarda o minuto corrente (como na contagem de uso). Mensagens iguais viram contagem por dia, apagada com mais de 30 dias. Só o `#admin` lê (`docs/jogos/contas.md`, "Registro de erros"). **Não é parecer jurídico.**
