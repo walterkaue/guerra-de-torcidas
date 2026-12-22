@@ -27,7 +27,8 @@ import { telaTriagem } from './telas/triagem';
 import { telaTimes } from './telas/times';
 import { telaRanking } from './telas/ranking';
 import { telaFeedback } from './telas/feedback';
-import { telaCarregando, telaSemRede } from './telas/esqueleto';
+import { telaCarregando, telaSemRede, telaVersaoNova } from './telas/esqueleto';
+import { porQueFaltou, rotaRetomada } from './telas/pedacoQueFaltou';
 import { registrarServiceWorker } from './pwa';
 import { ligarRegistroDeErros } from './servidor/erros';
 import { ligarToqueDosBotoes } from './telas/toque';
@@ -45,7 +46,8 @@ type Tela = Parameters<typeof registrarTela>[1];
 /**
  * Tela que só baixa o código quando abre: as telas de jogo (cenas, bonecos, palpites) são mais da
  * metade do JS, e a Home abre mais rápido no 3G sem elas. Enquanto baixa, mostra o esqueleto da tela;
- * sem rede, oferece tentar de novo. Depois que a Home abre, `preaquecer` baixa tudo por trás.
+ * sem rede, oferece tentar de novo; se saiu versão nova com a aba aberta, a página recarrega sozinha uma vez e volta
+ * para cá (telas/pedacoQueFaltou.ts). Depois que a Home abre, `preaquecer` baixa tudo por trás.
  */
 function sobDemanda(rotulo: string, carregar: () => Promise<Tela>): Tela {
   return (root, rota) => {
@@ -59,10 +61,11 @@ function sobDemanda(rotulo: string, carregar: () => Promise<Tela>): Tela {
           const fim = tela(root, rota);
           if (typeof fim === 'function') limpar = fim;
         },
-        () => {
-          if (saiu) return;
-          root.innerHTML = telaSemRede();
-          root.querySelector('[data-tentar]')?.addEventListener('click', tentar);
+        async () => {
+          const motivo = await porQueFaltou(rota);
+          if (saiu || motivo === 'recarregar') return;
+          root.innerHTML = motivo === 'avisar' ? telaVersaoNova() : telaSemRede();
+          root.querySelector('[data-tentar]')?.addEventListener('click', motivo === 'avisar' ? () => location.reload() : tentar);
           root.querySelector('[data-inicio]')?.addEventListener('click', () => irPara({ tela: 'inicio' }));
         },
       );
@@ -197,8 +200,10 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
   // De qual rede a pessoa chegou (?de=tt, lista fechada): conta uma vez por carga e some do endereço; o resto fica.
   origem.chegar(location.search);
   if (semOrigem(location.search) !== location.search) history.replaceState(null, '', `${location.pathname}${semOrigem(location.search)}${location.hash}`);
+  // A página recarregou sozinha porque saiu versão nova: volta para onde a pessoa ia, sem contar a abertura de novo.
+  const retomada = rotaRetomada();
   // Funil do X1: o link que abriu o jogo, contado uma vez por carga (antes de rotaDoHash limpar o endereço).
-  {
+  if (!retomada) {
     const x1d = desafioDoLink();
     const x1l = desafioLancesDoLink();
     const x1p = desafioProvaDoLink();
@@ -213,6 +218,7 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
   // Link de desafio (?d=, ?l=, ?p=): a tela do convite, sem a Home atrás (C06, jogo/conviteDesafio.ts).
   const convite = conviteDoLink({ d: desafioDoLink(), l: desafioLancesDoLink(), p: desafioProvaDoLink() });
   const entrada: Rota =
+    retomada ??
     rotaDoHash() ??
     (convite
       ? { tela: 'convite', tipo: convite.tipo, codigo: convite.codigo }

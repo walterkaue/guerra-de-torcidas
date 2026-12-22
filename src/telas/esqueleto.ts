@@ -16,12 +16,15 @@ export function telaCarregando(rotulo: string): string {
 }
 
 /** Quando o código da tela não baixou (sem rede no meio do caminho). */
-export function telaSemRede(): string {
+export const telaSemRede = (): string => telaQueNaoAbriu(estado('erro', 'Sem conexão pra abrir essa tela agora.', { acao: 'Tentar de novo' }));
+
+/** Saiu versão nova com a aba aberta e a recarga sozinha não resolveu ou não cabe (telas/pedacoQueFaltou.ts). */
+export const telaVersaoNova = (): string =>
+  telaQueNaoAbriu(estado('vazio', 'Entrou versão nova do jogo.', { detalhe: 'Recarrega que a tela abre.', acao: 'Recarregar' }));
+
+function telaQueNaoAbriu(comAcao: string): string {
   // O botão do estado carrega data-tentar: quem chama (main.ts) liga o clique pelos dois ganchos.
-  const erro = estado('erro', 'Sem conexão pra abrir essa tela agora.', { acao: 'Tentar de novo' }).replace(
-    'data-estado-acao',
-    'data-estado-acao data-tentar',
-  );
+  const erro = comAcao.replace('data-estado-acao', 'data-estado-acao data-tentar');
   return `<main class="tela esqueleto sem-rede">
     ${erro}
     <button class="botao-linha" type="button" data-inicio>Voltar pro início</button>
