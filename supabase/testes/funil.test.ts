@@ -6,7 +6,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { bancoDeTeste } from './banco';
+import { bancoDeTeste, longeDaViradaDoMinuto } from './banco';
 import { processar, type EventoParaGravar, type Servicos } from '../functions/funil/fluxo';
 import { impressaoDoX1 } from '../functions/_shared/jogo/funil';
 
@@ -233,6 +233,8 @@ describe('funil do X1: gravação', () => {
 });
 
 describe('funil do X1: limites', () => {
+  beforeEach(longeDaViradaDoMinuto);
+
   const abriu = { ev: 'abriu', tipo: 'lance' };
 
   it('40 por minuto por aparelho; a sessão vale mais que o IP, e outro aparelho tem o seu', async () => {
