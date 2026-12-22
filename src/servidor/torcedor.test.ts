@@ -4,6 +4,7 @@ const salvarTorcedor = vi.fn();
 const salvarFaixaEtaria = vi.fn();
 const meuTorcedor = vi.fn();
 const ordem: string[] = [];
+let contaNova = false;
 
 vi.mock('./api', () => ({
   ErroServidor: class extends Error {
@@ -14,6 +15,8 @@ vi.mock('./api', () => ({
   salvarTorcedor: (...a: unknown[]) => salvarTorcedor(...a),
   salvarFaixaEtaria: (...a: unknown[]) => salvarFaixaEtaria(...a),
   meuTorcedor: () => meuTorcedor(),
+  garantirSessao: async () => 'eu',
+  contaCriadaAgora: () => contaNova,
   entrarNaConta: vi.fn(),
   pedirEntrada: vi.fn(),
 }));
@@ -34,6 +37,7 @@ async function carregar() {
 beforeEach(() => {
   vi.unstubAllGlobals();
   ordem.length = 0;
+  contaNova = false;
   salvarTorcedor.mockReset().mockImplementation(async (_t: string, a?: string) => {
     ordem.push('apelido');
     return { apelidoRecusado: false, _a: a };
@@ -111,5 +115,50 @@ describe('sincronizarTorcedor e o apelido 16+', () => {
     expect(t.prefs.get().apelido).toBeUndefined();
     expect(t.faixaDoAparelho()).toBe('menos_16');
     expect(salvarTorcedor).not.toHaveBeenCalled();
+  });
+});
+
+describe('sincronizarParaJogar (a partida não espera a idade subir)', () => {
+  it('conta criada agora: não busca torcedor e volta antes de a faixa terminar', async () => {
+    contaNova = true;
+    const t = await carregar();
+    t.guardarFaixa('18_mais');
+    t.prefs.set({ time: 'flamengo' });
+    let soltar = (): void => {};
+    salvarFaixaEtaria.mockImplementation(() => new Promise<boolean>((ok) => (soltar = () => ok(true))));
+    await t.sincronizarParaJogar();
+    expect(meuTorcedor).not.toHaveBeenCalled();
+    expect(salvarTorcedor).toHaveBeenCalledWith('flamengo', undefined);
+    expect(salvarFaixaEtaria).toHaveBeenCalledWith('18_mais');
+    expect(t.prefs.get().faixaSincronizada).toBeUndefined();
+    soltar();
+    await vi.waitFor(() => expect(t.prefs.get().faixaSincronizada).toBe('18_mais'));
+  });
+
+  it('faixa que falha não derruba a partida e sobe na próxima', async () => {
+    const t = await carregar();
+    t.guardarFaixa('16_17');
+    t.prefs.set({ time: 'flamengo' });
+    salvarFaixaEtaria.mockRejectedValueOnce(new Error('rede'));
+    await t.sincronizarParaJogar();
+    await vi.waitFor(() => expect(salvarFaixaEtaria).toHaveBeenCalledTimes(1));
+    expect(t.prefs.get().faixaSincronizada).toBeUndefined();
+    await t.sincronizarTorcedor();
+    expect(t.prefs.get().faixaSincronizada).toBe('16_17');
+  });
+
+  it('aparelho com conta de antes continua buscando o que outro aparelho mudou', async () => {
+    const t = await carregar();
+    t.prefs.set({ time: 'flamengo', sincronizado: 'flamengo|' });
+    meuTorcedor.mockResolvedValue({ time_id: 'santos', apelido: null, faixa_etaria: null });
+    await t.sincronizarParaJogar();
+    expect(t.prefs.get().time).toBe('santos');
+  });
+
+  it('time que o servidor não gravou barra a partida, como antes', async () => {
+    const t = await carregar();
+    t.prefs.set({ time: 'flamengo' });
+    salvarTorcedor.mockRejectedValue(new Error('rede'));
+    await expect(t.sincronizarParaJogar()).rejects.toThrow('rede');
   });
 });

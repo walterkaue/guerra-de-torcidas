@@ -57,6 +57,9 @@ export async function supabase(): Promise<SupabaseClient> {
 }
 
 let sessaoConferida: Promise<string> | null = null;
+let criadaAgora = false;
+/** A conta deste aparelho nasceu neste carregamento (login anônimo): não há nada dela no servidor para buscar. */
+export const contaCriadaAgora = (): boolean => criadaAgora;
 let saindoPorDentro = false;
 let aoSairDaConta: (() => void) | null = null;
 
@@ -97,6 +100,7 @@ function sairDaConta(): never {
  */
 export function garantirSessao(): Promise<string> {
   sessaoConferida ??= (async () => {
+    criadaAgora = false;
     const sb = await supabase();
     const { data, error: erroSessao } = await comTempoLimite(sb.auth.getSession());
     // Renovação que falhou por rede: a sessão continua guardada, então não é "saiu da conta".
@@ -127,6 +131,7 @@ export function garantirSessao(): Promise<string> {
     }
     const { data: novo, error } = await comTempoLimite(sb.auth.signInAnonymously({ options: opcoesComCaptcha(token) }));
     if (error || !novo.user) throw new ErroServidor(error?.code ?? 'login_falhou');
+    criadaAgora = true;
     return novo.user.id;
   })().catch((e) => {
     sessaoConferida = null; // tenta de novo na próxima chamada (ex.: voltou a internet)
