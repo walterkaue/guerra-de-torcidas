@@ -58,7 +58,7 @@ import { notaDosLances } from '../jogo/suaNota';
 import * as SERVIDOR from '../servidor/api';
 import { ErroServidor, type PedidoLances } from '../servidor/api';
 import { comMotivo, preencherAviso } from '../servidor/motivo';
-import { sincronizarTorcedor } from '../servidor/torcedor';
+import { sincronizarParaJogar } from '../servidor/torcedor';
 import { sorteadorDeFrase } from './cardPersonalizado';
 import { mostrarCarreiraNoResultado, nivelParaCard } from './carreira';
 import { abas, aoTocarNoEstado, cabecalhoTela, estado, marcarAba, numero, placa, selo } from './blocos';
@@ -1380,13 +1380,13 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
       try {
         const api = await servidor();
         // Time e apelido precisam estar no servidor; sessão nova (aparelho limpo) regrava.
-        if (!FALSO) await sincronizarTorcedor();
+        if (!FALSO) await sincronizarParaJogar();
         const pedir = async (pedido: PedidoLances) => {
           try {
             return await api.novaPartidaLances(pedido);
           } catch (e) {
             if (!(e instanceof ErroServidor) || e.codigo !== 'sem_time') throw e;
-            await sincronizarTorcedor(true);
+            await sincronizarParaJogar(true);
             return await api.novaPartidaLances(pedido);
           }
         };

@@ -47,7 +47,7 @@ import {
   type FechamentoDoServidor,
 } from '../servidor/api';
 import { comMotivo, preencherAviso } from '../servidor/motivo';
-import { sincronizarTorcedor } from '../servidor/torcedor';
+import { sincronizarParaJogar } from '../servidor/torcedor';
 import { vestimentaDeCampo } from './bonecoEmCampo';
 import { bonecoDaPessoaEmCampo, bonecoDeQuemChamouEmCampo } from './bonecoEmCampoCena';
 import { criarCena, facil, limitar01, suave } from './cena';
@@ -190,6 +190,11 @@ export function telaPartida(root: HTMLElement, rota: Rota): () => void {
   let semente = sementeNova();
   let dificuldade = dificuldadePorDia(diaEmBrasilia());
   let partidaId: string | null = null;
+  /** 1ª disputa de quem é novo: a mira não espera o servidor (o adversário e a regra já são conhecidos aqui). */
+  const miraAntes = rota.tela === 'partida' && !!rota.primeira && !codigoDesafio;
+  /** Resolve quando o servidor abriu a partida ou não deu (aí ela segue local, com o aviso). Nunca falha. */
+  let partidaAberta: Promise<void> = Promise.resolve();
+  let partidaPendente = true;
   // Lance a lance: a semente fica no servidor, que resolve cada lance e manda a dica da próxima defesa.
   let lanceALance = false;
   let dicaDoServidor: number | null = null;
@@ -497,7 +502,7 @@ export function telaPartida(root: HTMLElement, rota: Rota): () => void {
     fase = { tipo: 'pausa', inicio: agora, ate: agora + ms, depois: fn };
   }
 
-  const emLanceALance = () => lanceALance && !!partidaId && !aviso;
+  const emLanceALance = () => lanceALance && !!partidaId && !aviso && !acabou;
 
   /** O servidor não respondeu um lance: a partida segue no celular, sem valer pontos. */
   function caiuALigacao(e?: unknown): void {
@@ -507,6 +512,13 @@ export function telaPartida(root: HTMLElement, rota: Rota): () => void {
   }
 
   async function resultadoDaCobranca(gq: GestoCobranca, i: number): Promise<ResultadoCobranca> {
+    // Chutou antes de o servidor abrir a partida: o batedor segura no embalo e, se passar de 1 s, a faixa explica.
+    if (partidaPendente) {
+      const explicar = window.setTimeout(() => !acabou && instruir('Preparando a partida…'), 1000);
+      await partidaAberta;
+      window.clearTimeout(explicar);
+      if (!acabou) instruir('');
+    }
     if (emLanceALance()) {
       try {
         const pediu = performance.now();
@@ -551,6 +563,7 @@ export function telaPartida(root: HTMLElement, rota: Rota): () => void {
     const chute: Fase & { tipo: 'chute' } = { tipo: 'chute', inicio: relogio(), r: null, gesto: gq, alvo: null };
     fase = chute;
     instruir('');
+    const esperouAbrir = partidaPendente;
     void resultadoDaCobranca(gq, rodada).then((r) => {
       if (acabou || fase !== chute) return;
       const agora = relogio();
@@ -560,7 +573,8 @@ export function telaPartida(root: HTMLElement, rota: Rota): () => void {
       // tela e a bola sai quando o pé encontra a bola. O som sai com ela. A latência nova só vale para o próximo chute.
       const esperou = agora - chute.inicio;
       chute.inicio = inicioDoVoo(chute.inicio, agora, latencia, BATIDA);
-      latencia = novaLatencia(latencia, esperou);
+      // A espera da abertura não é a demora de um lance: não estica os passos dos próximos.
+      if (!esperouAbrir) latencia = novaLatencia(latencia, esperou);
       window.setTimeout(() => !acabou && somChute(), Math.max(0, chute.inicio + BATIDA - agora));
     });
   }
@@ -757,11 +771,9 @@ export function telaPartida(root: HTMLElement, rota: Rota): () => void {
   }
 
   // ---------- apito ----------
-  let servidorPronto = false;
-
-  /** A mira começa quando o servidor respondeu (as regras ficam no "?"); o apito sai no "VALENDO!". */
+  /** A mira começa quando dá para jogar (as regras ficam no "?"); o apito sai no "VALENDO!". */
   function talvezComecar(): void {
-    if (!servidorPronto || acabou || fase.tipo !== 'preparando') return;
+    if (acabou || fase.tipo !== 'preparando') return;
     comecarCobranca();
   }
 
@@ -799,22 +811,34 @@ export function telaPartida(root: HTMLElement, rota: Rota): () => void {
     );
   }
 
-  /** Pede a semente ao servidor. Sem resposta, a partida segue local e sem valer pontos. */
+  /**
+   * Monta o som e abre a partida no servidor. Na 1ª disputa de quem é novo (`miraAntes`), a mira abre assim que o som
+   * fica pronto e o servidor prepara por trás: a cobrança só é decidida depois que ele responde (partidaAberta).
+   */
   async function preparar(): Promise<void> {
     instruir('Preparando a partida…');
-    // A sala do estádio e os ruídos se montam agora, em pedaços, e não no apito (o som sai igual).
-    const somPronto = prepararSom();
+    // A sala do estádio e os ruídos se montam agora, em pedaços, e não no apito (o som sai igual). O apito espera o som
+    // terminar de montar, com teto (som que demorar monta na hora, igual).
+    const somPronto = Promise.race([prepararSom(), new Promise((ok) => setTimeout(ok, 1500))]);
     if (codigoDesafio) void buscarBonecoDeQuemChamou(codigoDesafio);
+    partidaAberta = abrirNoServidor().finally(() => (partidaPendente = false));
+    if (!miraAntes) await partidaAberta;
+    await somPronto;
+    talvezComecar();
+  }
+
+  /** Pede a semente ao servidor. Sem resposta, a partida segue local e sem valer pontos. */
+  async function abrirNoServidor(): Promise<void> {
     try {
       // Time e apelido precisam estar no servidor; sessão nova (aparelho limpo) regrava.
       const pedir = async (codigo?: string) => {
         if (FALSO) return (await servidor()).novaPartida(codigo, codigo ? undefined : disputa?.id);
-        await sincronizarTorcedor();
+        await sincronizarParaJogar();
         try {
           return await SERVIDOR.novaPartida(codigo, codigo ? undefined : disputa?.id);
         } catch (e) {
           if (!(e instanceof ErroServidor) || e.codigo !== 'sem_time') throw e;
-          await sincronizarTorcedor(true);
+          await sincronizarParaJogar(true);
           return SERVIDOR.novaPartida(codigo, codigo ? undefined : disputa?.id);
         }
       };
@@ -871,10 +895,6 @@ export function telaPartida(root: HTMLElement, rota: Rota): () => void {
           : comMotivo(AVISO_SEM_PONTOS, e));
       }
     }
-    // O apito espera o som terminar de montar, com teto (som que demorar monta na hora, igual).
-    await Promise.race([somPronto, new Promise((ok) => setTimeout(ok, 1500))]);
-    servidorPronto = true;
-    talvezComecar();
   }
 
   const gestosAtuais = (escolha?: EscolhaParOuImpar) => ({

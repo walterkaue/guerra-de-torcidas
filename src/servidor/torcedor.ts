@@ -4,7 +4,7 @@
 
 import { esquecerTorcedor, faixaDoAparelho, guardarFaixa, prefs } from '../estado';
 import { FAIXAS, podeTerApelido, type FaixaEtaria } from '../jogo/faixaEtaria';
-import { entrarNaConta, ErroServidor, meuTorcedor, pedirEntrada, salvarFaixaEtaria, salvarTorcedor, type TorcedorNoServidor } from './api';
+import { contaCriadaAgora, entrarNaConta, ErroServidor, garantirSessao, meuTorcedor, pedirEntrada, salvarFaixaEtaria, salvarTorcedor, type TorcedorNoServidor } from './api';
 
 export const marcaDe = (time: string, apelido: string | null | undefined) => `${time}|${apelido ?? ''}`;
 /** A faixa do servidor é mais nova (mais protetora) que a do aparelho. */
@@ -34,6 +34,9 @@ let mudancaPorAvisar = false;
 export function puxarTorcedor(forcar = false): Promise<boolean> {
   if (forcar) puxado = null;
   puxado ??= (async () => {
+    await garantirSessao();
+    // Conta que este carregamento acabou de criar: ainda não há torcedor no servidor nem outro aparelho.
+    if (!forcar && contaCriadaAgora()) return false;
     const t = await meuTorcedor();
     if (!t) return false;
     const p = prefs.get();
@@ -68,6 +71,21 @@ export function puxarTorcedor(forcar = false): Promise<boolean> {
  * mudarem por isso (a tela redesenha).
  */
 export async function sincronizarTorcedor(forcar = false): Promise<boolean> {
+  const { mudou, subirFaixa } = await sincronizarTime(forcar);
+  await subirFaixa();
+  return mudou;
+}
+
+/**
+ * O mesmo, para a partida que vai abrir: volta assim que o torcedor e o time estão no servidor. A faixa de idade
+ * sobe por trás (abrir a partida não depende dela), e a que falhar sobe na próxima sincronização.
+ */
+export async function sincronizarParaJogar(forcar = false): Promise<void> {
+  const { subirFaixa } = await sincronizarTime(forcar);
+  subirFaixa().catch(() => {});
+}
+
+async function sincronizarTime(forcar: boolean): Promise<{ mudou: boolean; subirFaixa: () => Promise<void> }> {
   if (!prefs.get().time) throw new ErroServidor('sem_time');
   if (!forcar) await puxarTorcedor();
   const mudou = mudancaPorAvisar;
@@ -97,14 +115,16 @@ export async function sincronizarTorcedor(forcar = false): Promise<boolean> {
   } else if (p.apelidoConferido === false && p.sincronizado === marca) {
     prefs.set({ apelidoConferido: undefined });
   }
-  await sincronizarFaixa();
-  // Jogador novo que já tinha respondido a triagem: a faixa só subiu agora, então tenta o apelido mais uma vez.
-  const q = prefs.get();
-  if (recusado && !faixaJaEstava && q.time && q.apelido && podeTerApelido(faixaDoAparelho()) && q.faixaSincronizada === faixaDoAparelho()) {
-    const r = await salvarTorcedor(q.time, q.apelido);
-    if (!r.apelidoRecusado) prefs.set({ sincronizado: marcaDe(q.time, q.apelido), apelidoConferido: undefined });
-  }
-  return mudou;
+  const subirFaixa = async (): Promise<void> => {
+    await sincronizarFaixa();
+    // Jogador novo que já tinha respondido a triagem: a faixa só subiu agora, então tenta o apelido mais uma vez.
+    const q = prefs.get();
+    if (recusado && !faixaJaEstava && q.time && q.apelido && podeTerApelido(faixaDoAparelho()) && q.faixaSincronizada === faixaDoAparelho()) {
+      const r = await salvarTorcedor(q.time, q.apelido);
+      if (!r.apelidoRecusado) prefs.set({ sincronizado: marcaDe(q.time, q.apelido), apelidoConferido: undefined });
+    }
+  };
+  return { mudou, subirFaixa };
 }
 
 /**
