@@ -6,6 +6,7 @@ import { TABELA_LANCES_UNIFICADA, type Lance } from './lances';
 import { type ItemDaLista } from './lancesTextos';
 import { itemPenaltis } from './regraLances';
 import type { Disputa } from './disputas';
+import { notaNoConvite } from './suaNota';
 
 export type TipoDoItem = 'penaltis' | 'falta' | 'finalizacao';
 export type TipoDaTela = 'todos' | TipoDoItem;
@@ -120,14 +121,16 @@ export function fraseNeutraDoX1(venceu: boolean): string {
 }
 
 /** Texto que acompanha o link no WhatsApp: com desafio chama alguém; sem, só convida. */
-export function conviteLances(pontos: number, paraTime: string | null, comX1: boolean): string {
+export function conviteLances(pontos: number, paraTime: string | null, comX1: boolean, nota?: number | null): string {
   const quanto = paraTime ? `${pontos} ${paraTime}` : `${pontos} ${pontos === 1 ? 'ponto' : 'pontos'}`;
-  return comX1 ? `Te desafio nos Lances do Jogo: fiz ${quanto}. Faz mais?` : `Fiz ${quanto} nos Lances do Jogo. Vem pro jogo:`;
+  return comX1
+    ? `Te desafio nos Lances do Jogo: fiz ${quanto}${notaNoConvite(nota)}. Faz mais?`
+    : `Fiz ${quanto} nos Lances do Jogo${notaNoConvite(nota)}. Vem pro jogo:`;
 }
 
-/** O texto completo do WhatsApp: convite, emojis (com a medalha na mesma linha, se houver) e o link na última linha. */
-export const textoShareLances = (convite: string, emojis: string, medalha: string | null, link: string): string =>
-  [convite, medalha ? `${emojis} ${medalha}` : emojis, link].join('\n');
+/** O texto completo do WhatsApp: convite, emojis (com a medalha nova ou, sem ela, a zoeira da nota) e o link na última linha. */
+export const textoShareLances = (convite: string, emojis: string, medalha: string | null, link: string, zoeira?: string | null): string =>
+  [convite, [emojis, medalha ?? zoeira].filter(Boolean).join(' '), link].join('\n');
 
 /** As 3 tentativas do resultado: o título da placa é o do lance, as linhas são "Tentativa N". */
 export function linhasDeTentativas(n: number): string[] {

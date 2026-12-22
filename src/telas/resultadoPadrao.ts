@@ -16,7 +16,7 @@ import { htmlDoAviso } from '../servidor/motivo';
 import { corDeTexto, type Time } from '../dados/times';
 import type { JogoFunil, Meio, TipoX1 } from '../jogo/funil';
 import { textoDoCompartilhar, type DadosDoCard } from '../jogo/cardPersonalizado';
-import { contarResultado, perguntaCurtiu } from '../jogo/curtiu';
+import { contarResultado, jogoDoFunil, perguntaCurtiu } from '../jogo/curtiu';
 import { criarComemoracao, pedacosDoConfete, type MotivoDoConfete } from '../jogo/confete';
 import { selosDaPosicao, type Desempenho, type Minigame } from '../jogo/posicao';
 import {
@@ -27,6 +27,7 @@ import {
   passaNaFrente,
   type TipoDestaque,
 } from '../jogo/resultadoDuasCamadas';
+import { escreverNota, type SuaNota } from '../jogo/suaNota';
 import { seloPre, selo } from './blocos';
 import { abrirCardPersonalizado, desenharComAsEscolhas, prepararBonecoDoCard } from './cardPersonalizado';
 import { medirBarraDeBaixo } from './alturaBarra';
@@ -60,6 +61,8 @@ export interface PartesDoResultado {
   placar: string;
   /** Pontos pro time; null quando o jogo não dá pontos. */
   pontos: { total: number; paraTime: string | null } | null;
+  /** "Sua nota" (jogo/suaNota.ts), ao lado dos pontos; a zoeira dela é a primeira das frases. Só em partida que valeu. */
+  nota?: SuaNota | null;
   /** Linha curta de situação embaixo dos pontos: o selo "Tá no placar" ou "Subindo pro placar…" (HTML). */
   situacao?: string;
   /** Detalhe em placas (HTML), em "Ver detalhes da partida". */
@@ -175,20 +178,26 @@ const htmlDoMandar = (p: PartesDoResultado) => `<section class="mandar" aria-lab
       <div class="formatos${p.mandarCard ? ' tres' : ''}">${formatos(!p.mandarCard)}</div>
     </section>`;
 
+/** A plaquinha "Sua nota": o leitor de tela ouve "Sua nota: 4,5 de 10". */
+const htmlDaNota = (n: SuaNota) =>
+  `<p class="res-sua-nota"><span class="so-leitor">Sua nota: ${escreverNota(n.valor)} de 10.</span><span aria-hidden="true">Sua nota</span><strong aria-hidden="true">${escreverNota(n.valor)}</strong></p>`;
+
 export function htmlResultado(p: PartesDoResultado): string {
   const t = p.time;
+  const nota = p.pontos ? (p.nota ?? null) : null;
+  const todasAsFrases = nota ? [nota.zoeira, ...p.frases] : p.frases;
   const candidatos: { tipo: TipoDestaque; html: string; soNaDobra?: boolean }[] = [
     ...(p.aviso
       ? [{ tipo: 'aviso' as const, html: `<p class="res-aviso${p.aviso.forte ? ' forte' : ''}" role="note">${htmlDoAviso(p.aviso.texto, esc)}</p>` }]
       : []),
     ...(p.destaques ?? []).filter((d): d is Destaque => !!d),
-    ...(p.frases.length ? [{ tipo: 'frase' as const, html: `<p class="adesivo">${esc(p.frases[0])}</p>` }] : []),
+    ...(todasAsFrases.length ? [{ tipo: 'frase' as const, html: `<p class="adesivo">${esc(todasAsFrases[0])}</p>` }] : []),
   ];
   // A frase que não virou destaque continua na lista das frases; os outros descem para o topo dos detalhes.
   const { destaque, resto: desce } = dividirDestaques(candidatos);
   const tipo = destaque?.tipo ?? null;
   const resto = desce.map((c) => c.html).join('');
-  const frases = tipo === 'frase' ? p.frases.slice(1) : p.frases;
+  const frases = tipo === 'frase' ? todasAsFrases.slice(1) : todasAsFrases;
   return `
     <main class="tela ${p.classe} res-padrao"
       style="--c1:${t.cores[0]};--c2:${t.cores[1]};--txt:${corDeTexto(t.cores[0])}">
@@ -201,8 +210,9 @@ export function htmlResultado(p: PartesDoResultado): string {
 
       ${
         p.pontos
-          ? `<div class="res-pontos">
+          ? `<div class="res-pontos${nota ? ' com-nota' : ''}">
               <p class="res-total"><strong data-contador>+${p.pontos.total}</strong>${p.pontos.paraTime ? `<span>${esc(p.pontos.paraTime)}</span>` : ''}</p>
+              ${nota ? htmlDaNota(nota) : ''}
               ${p.situacao ? `<div class="res-situacao" aria-live="polite">${p.situacao}</div>` : ''}
             </div>`
           : ''
@@ -487,7 +497,7 @@ export function ligarResultado(root: HTMLElement, o: Compartilhar): void {
   const partidaDeVerdade = !(o.funil.tipo === 'resultado' && o.funil.jogo === 'time_do_dia');
   if (partidaDeVerdade) {
     prefs.set({ resultados: contarResultado(prefs.get()) });
-    if (perguntaCurtiu(prefs.get(), podeConvidarCidade())) perguntarSeCurtiu(umConvite(root, 'curtiu'));
+    if (perguntaCurtiu(prefs.get(), podeConvidarCidade())) perguntarSeCurtiu(umConvite(root, 'curtiu'), jogoDoFunil(o.funil));
   }
 
   // Resultado da 1ª partida de qualquer jogo: convite para a cidade (uma vez por aparelho), se nenhum outro já está na tela.

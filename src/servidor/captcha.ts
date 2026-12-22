@@ -6,6 +6,7 @@
 
 const CHAVE_SITE = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() || '';
 const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+/** Prazo do CAPTCHA inteiro: baixar o script da Cloudflare e responder. */
 const TEMPO_LIMITE_MS = 20000;
 
 interface Turnstile {
@@ -18,6 +19,14 @@ export const captchaLigado = (chave = CHAVE_SITE) => chave !== '';
 /** Opções do signInAnonymously / signInWithPassword: com token, o Supabase confere o CAPTCHA. */
 export function opcoesComCaptcha(token: string | undefined): { captchaToken?: string } {
   return token ? { captchaToken: token } : {};
+}
+
+/** A promessa, ou a falha `captcha_tempo` no fim do prazo: rede presa não dá `onload` nem `onerror`. */
+export function comPrazo<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((ok, falha) => {
+    const tempo = setTimeout(() => falha(new Error('captcha_tempo')), ms);
+    p.then(ok, falha).finally(() => clearTimeout(tempo));
+  });
 }
 
 let script: Promise<Turnstile> | null = null;
@@ -47,14 +56,18 @@ function carregarScript(): Promise<Turnstile> {
  */
 export async function tokenCaptcha(): Promise<string | undefined> {
   if (!captchaLigado()) return undefined;
-  const turnstile = await carregarScript();
+  const fim = Date.now() + TEMPO_LIMITE_MS;
+  const turnstile = await comPrazo(carregarScript(), TEMPO_LIMITE_MS).catch((e) => {
+    script = null; // baixa de novo na próxima
+    throw e;
+  });
   const caixa = document.createElement('div');
   caixa.className = 'captcha';
   document.body.append(caixa);
   let id = '';
   try {
     return await new Promise<string>((ok, falha) => {
-      const tempo = setTimeout(() => falha(new Error('captcha_tempo')), TEMPO_LIMITE_MS);
+      const tempo = setTimeout(() => falha(new Error('captcha_tempo')), Math.max(0, fim - Date.now()));
       id = turnstile.render(caixa, {
         sitekey: CHAVE_SITE,
         appearance: 'interaction-only',

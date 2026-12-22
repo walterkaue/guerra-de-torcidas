@@ -10,6 +10,7 @@ import { apelidoDoCard, prefs } from '../estado';
 import { tipoDoJogo, type DadosDoCard } from '../jogo/cardPersonalizado';
 import { linhaDoTorcedor } from '../jogo/cardTextos';
 import { conviteX1Penaltis, textoSharePenaltis } from '../jogo/convites';
+import { notaDosPenaltis } from '../jogo/suaNota';
 import { BOTAO_DEPOIS_DA_PRIMEIRA, ehPrimeiraPartida, lanceDepoisDaPrimeira, LINHA_DE_AMANHA } from '../jogo/depoisDaPrimeira';
 import { ID_SELECAO, lembrancaDaDisputa } from '../jogo/disputas';
 import { placarEmoji } from '../jogo/emoji';
@@ -110,8 +111,10 @@ export function telaResultado(root: HTMLElement, rota: Rota): (() => void) | voi
 
   const codigo = d.servidor?.desafio?.codigo;
   const link = codigo ? `${SITE}/?d=${codigo}` : `${SITE}/?time=${time.id}`;
-  const convite = conviteX1Penaltis(p.total, paraTime, !!codigo);
-  const textoShare = textoSharePenaltis(convite, link);
+  // "Sua nota": só com a partida fechada pelo servidor e sem suspeita.
+  const nota = d.valendo && d.servidor && !d.servidor.sobSuspeita ? notaDosPenaltis(r.cobrancas, r.defesas) : null;
+  const convite = conviteX1Penaltis(p.total, paraTime, !!codigo, nota?.valor);
+  const textoShare = textoSharePenaltis(convite, link, nota?.zoeira);
   const emoji = placarEmoji({
     resultado: r,
     nomeJogador: outro && !d.disputa ? 'Eu' : nomeDoLado,
@@ -196,6 +199,7 @@ export function telaResultado(root: HTMLElement, rota: Rota): (() => void) | voi
       </section>
       ${d.disputa ? `<p class="res-disputa rotulo">${esc(lembrancaDaDisputa(d.disputa))}</p>` : ''}`,
     pontos,
+    nota,
     situacao: esperaRanking ? selo('Subindo pro placar…', undefined, 'data-selo-ranking') : !situacao ? selo('Tá no placar') : '',
     detalhe: `${
       pontos && detalhes.length > 1 // uma parcela só repetiria o total de cima (J24)

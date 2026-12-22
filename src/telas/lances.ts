@@ -54,6 +54,7 @@ import { diaBrasilia } from '../servidor/tempo';
 import { escolherFrase } from '../narrador/escolher';
 import { contextoDoTime } from '../narrador/sessao';
 import type { Desempenho } from '../jogo/posicao';
+import { notaDosLances } from '../jogo/suaNota';
 import * as SERVIDOR from '../servidor/api';
 import { ErroServidor, type PedidoLances } from '../servidor/api';
 import { comMotivo, preencherAviso } from '../servidor/motivo';
@@ -587,7 +588,9 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
     // Funil do X1: terminou a partida de um X1 recebido (resultado() roda uma vez por partida).
     if (x1Recebido) contarFunil({ ev: 'terminou', tipo: 'x1_lances', x1: x1Recebido });
     const desfechos = resultados.map((r) => r.desfecho);
-    const textoShare = textoShareLances(conviteLances(pontos, paraTime, !!codigoX1), emojisDaPartida(desfechos), medalhas[0] ?? null, link);
+    // "Sua nota": só com a partida fechada pelo servidor e sem suspeita.
+    const nota = fim && !fim.sobSuspeita ? notaDosLances(resultados) : null;
+    const textoShare = textoShareLances(conviteLances(pontos, paraTime, !!codigoX1, nota?.valor), emojisDaPartida(desfechos), medalhas[0] ?? null, link, nota?.zoeira);
     // Telão e lista: as 3 tentativas do mesmo lance, o título do lance uma vez só.
     const tituloDoLance = lances[0].titulo;
     const cmp = fim?.comparacao ?? null;
@@ -650,6 +653,7 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
         </section>`,
       // Sem valer pontos (limite do dia, sem conexão), não mostra o total: o aviso explica.
       pontos: !valendo ? null : { total: pontos, paraTime },
+      nota,
       detalhe: placa(
         `<ul class="resumo-lances">
           ${lances

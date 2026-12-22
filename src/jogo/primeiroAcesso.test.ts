@@ -8,6 +8,7 @@ import {
   contaComoEntrada,
   destinoDepoisDoTime,
   entrarPelo,
+  esperaOServidor,
   PRIMEIRA_DISPUTA,
   timeDaFaixa,
 } from './primeiroAcesso';
@@ -119,5 +120,24 @@ describe('entrada com um toque no time (Rota 1, 19/12)', () => {
     expect(timeDaFaixa(true, undefined)).toBeUndefined();
     expect(timeDaFaixa(true, 'nao-existe')).toBeUndefined();
     expect(timeDaFaixa(true, 'outro')).toBeUndefined();
+  });
+});
+
+describe('o toque no time não espera o servidor (C15, 21/12)', () => {
+  it('quem vai jogar troca de tela na hora: a partida, a Prova, os Lances e o Time do Dia já sincronizam sozinhos', () => {
+    for (const depois of ['primeiraDisputa', 'partida', 'prova', 'lances', 'timeDoDia', undefined] as const) {
+      expect(esperaOServidor({ depois, comApelido: false })).toBe(false);
+    }
+  });
+
+  it('com o campo de apelido espera: é o servidor que diz se o apelido passa', () => {
+    expect(esperaOServidor({ depois: 'perfil', comApelido: true })).toBe(true);
+    expect(esperaOServidor({ depois: 'partida', comApelido: true })).toBe(true);
+  });
+
+  it('a troca de time do Perfil, dos Palpites e do Início espera, para a tela já abrir com o time novo', () => {
+    for (const depois of ['perfil', 'palpites', 'inicio'] as const) {
+      expect(esperaOServidor({ depois, comApelido: false })).toBe(true);
+    }
   });
 });
