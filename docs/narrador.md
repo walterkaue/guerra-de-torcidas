@@ -469,6 +469,21 @@ Colunas do gol: 0 e 2 são os cantos, 1 é o meio. Linhas: 0 é baixo, 1 é alto
 - Cinco defesas! A torcida {do_time} já tá encomendando estátua.
 - ⭐ 5 de 5! O gol pediu folga porque não teve trabalho.
 
+### Sua nota (texto fixo pela situação, sem sorteio; `src/jogo/suaNota.ts`)
+
+Uma linha curta (até 42 letras) embaixo da nota de 0 a 10, na tela e na mensagem do WhatsApp. Fala do erro que mais apareceu nos chutes e tem de ser verdade com um chute só daquele tipo. Zoa a jogada, nunca a pessoa.
+
+- **Nota 9 ou mais:** Essa vai pra moldura. · A rede ainda tá balançando. · Dá pra passar no telão.
+- **Nota 7 ou mais, sem chute errado:** A rede trabalhou hoje. · Faltou pouco pra moldura. · Goleiro buscando bola no fundo.
+- **Pra fora:** A arquibancada ganhou uma bola. · Teve bola indo parar na rua. · Teve bola errando o endereço.
+- **O goleiro pegou:** O goleiro saiu de luva quente. · A luva do goleiro trabalhou. · Teve bola no colo do goleiro.
+- **Trave:** A trave entrou na marcação. · Teve beijo na trave. · A trave jogou contra.
+- **Barreira:** A barreira fez hora extra. · Teve bola cumprimentando a barreira. · A barreira não abriu nem com jeitinho.
+- **Abaixo de 7, sem chute errado:** Passou de ano raspando. · Deu pro gasto. · Entrou, mas sem moldura.
+- **Nota 2,5 ou menos:** A bola pediu substituição. · Bola pro centro que tem jogo de volta. · Dia de treino. Amanhã tem mais.
+
+No convite: "Te desafio nos pênaltis: fiz 27 pro São Paulo, nota 4,5. Faz mais?".
+
 ## 6. Desafio (por link)
 
 O texto que vai com o link é fixo, sem sorteio (`src/jogo/convites.ts`): "Te desafio nos pênaltis: fiz {pontos} {pro_time}. Faz mais?", e o mesmo formato nos Lances e na Prova. Por isso não existe a situação `desafio_convite`.

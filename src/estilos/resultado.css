@@ -598,6 +598,49 @@
   font-size: 24px;
 }
 
+/* Pontos, "Sua nota" e a situação: a nota ao lado dos pontos; se não couber (nome longo, fonte grande), ela desce para
+   a linha da situação, sem abrir uma linha nova na dobra. */
+.res-pontos.com-nota {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.res-pontos.com-nota .res-situacao {
+  flex: 1 1 58%;
+}
+
+/* A nota é clara e menor que os pontos: o amarelo da dobra é o "+N". */
+.res-sua-nota {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline: 5px;
+  padding: 3px 10px 3px 9px;
+  border-left: 4px solid var(--c2, #fff);
+  background: rgb(0 0 0 / 0.42);
+  line-height: 1;
+}
+
+.res-sua-nota span {
+  max-width: 4ch;
+  font-family: var(--fonte-rotulo);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.res-sua-nota .so-leitor {
+  max-width: none;
+}
+
+.res-sua-nota strong {
+  font-family: var(--fonte-placar);
+  font-size: 32px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
 .res-situacao {
   display: flex;
   justify-content: center;
