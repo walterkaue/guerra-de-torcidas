@@ -62,6 +62,17 @@ export function destinoDepoisDoTime(depois: DepoisDoTime, desafio?: string, lanc
   return { tela: d };
 }
 
+/** Telas de jogo: cada uma já chama `sincronizarTorcedor` antes de pedir a partida ao servidor. */
+const JOGO_SINCRONIZA: readonly DepoisDoTime[] = ['primeiraDisputa', 'partida', 'prova', 'lances', 'timeDoDia'];
+
+/**
+ * A escolha do time espera a resposta do servidor antes de trocar de tela? Para quem vai jogar, não: a entrada anônima
+ * (com o CAPTCHA) corre por trás enquanto a pessoa responde a idade, e o próprio jogo espera o que faltar. Espera quem
+ * mandou apelido (o servidor é que diz se passa) e quem volta ao Perfil, aos Palpites ou ao Início com outro time.
+ */
+export const esperaOServidor = (o: { depois: DepoisDoTime; comApelido: boolean }): boolean =>
+  o.comApelido || !JOGO_SINCRONIZA.includes(o.depois ?? 'partida');
+
 export interface Entrada {
   /** Já tinha time neste aparelho antes desta visita (o `?time=` do link não conta: só sugere). */
   jaTinhaTime: boolean;

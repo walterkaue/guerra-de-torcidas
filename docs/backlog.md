@@ -83,7 +83,7 @@
 | C10 | ~~Prazo de validade dos desafios~~ **feito em 09/11/2026** | C | Link vale 7 dias, desafio apagado com 30, chamando `funil_contar_gerados()` antes (`jogos/penaltis.md`, "Desafio por link"; `jogos/contas.md`). No ar desde 09/11. | — | — | — |
 | C13 | ~~Busca e prévia do site~~ **feito em 29/11/2026** | C | Título e descrição com as palavras da busca ("quiz" só neles), imagem de prévia 1200×630 (`public/previa.png`, refeita por `npm run previa`), `canonical`, `twitter:card`, `<noscript>`, JSON-LD `WebSite` e `VideoGame`, verificação do Google, `robots.txt`, `sitemap.xml` e a página estática `/sobre/`. `docs/visual.md`, 4.8. Search Console e Bing ligados pelo Kauê em 29 e 30/11. | — | — | — |
 | C14 | Páginas estáticas da Casa | C | Uma página por clube (`/casa/<clube>/`) com os fatos da Casa, para a busca e os assistentes acharem. Só depois do C13. | P3 | M | Claude |
-| C15 | Toque no time sem esperar o servidor | C | Desde a entrada com um toque (19/12/2026), o toque no time fica em "Salvando…" enquanto o jogo faz a entrada anônima e grava o torcedor (~1,3 s medidos em 09/12, mais o CAPTCHA). Trocar de tela na hora e gravar por trás, como a faixa etária (proposta A3.1 da auditoria de conversão, na base do projeto). Uma frase em `jogos/contas.md`. Só depois de ler o efeito da entrada com um toque. | P2 | P | Code |
+| C15 | ~~Toque no time sem esperar o servidor~~ **feito em 21/12/2026** | C | A tela troca na hora e a entrada anônima corre por trás (`jogos/contas.md`, "Primeiro acesso"). | P2 | P | Code |
 
 ### D. Jogo e conteúdo
 

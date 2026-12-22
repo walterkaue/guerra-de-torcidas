@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import { captchaLigado, opcoesComCaptcha, tokenCaptcha } from './captcha';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { captchaLigado, comPrazo, opcoesComCaptcha, tokenCaptcha } from './captcha';
 
 describe('CAPTCHA no login', () => {
   it('desligado com a chave do site vazia', async () => {
@@ -26,5 +26,22 @@ describe('CAPTCHA no login', () => {
       // Chave secreta do Turnstile: 0x4AAAA... com "secret" no nome da variável.
       expect(texto).not.toMatch(/TURNSTILE_SECRET|SECRET_KEY\s*=\s*\S/i);
     }
+  });
+});
+
+describe('prazo do CAPTCHA', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('script que nunca chega (rede presa, bloqueador) desiste no prazo, em vez de segurar a tela para sempre', async () => {
+    vi.useFakeTimers();
+    const preso = comPrazo(new Promise<string>(() => {}), 20000);
+    const fim = expect(preso).rejects.toThrow('captcha_tempo');
+    await vi.advanceTimersByTimeAsync(20000);
+    await fim;
+  });
+
+  it('quem responde antes do prazo passa direto, e a falha chega como veio', async () => {
+    await expect(comPrazo(Promise.resolve('tok'), 20000)).resolves.toBe('tok');
+    await expect(comPrazo(Promise.reject(new Error('turnstile_rede')), 20000)).rejects.toThrow('turnstile_rede');
   });
 });

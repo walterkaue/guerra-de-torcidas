@@ -11,6 +11,7 @@ import {
   DICA_DA_FAIXA,
   DICA_DO_PRIMEIRO_ACESSO,
   entrarPelo,
+  esperaOServidor,
   PERGUNTA_DO_TIME,
   timeDaFaixa,
 } from '../jogo/primeiroAcesso';
@@ -130,7 +131,10 @@ export function telaTimes(root: HTMLElement, rota: Rota): void {
       prefs.set({ time: escolhido });
     }
     try {
-      await sincronizarTorcedor();
+      const gravando = sincronizarTorcedor();
+      // Quem vai jogar não espera: a entrada segue por trás, e o que falhar aqui a partida tenta de novo.
+      if (esperaOServidor({ depois, comApelido: !!input })) await gravando;
+      else gravando.catch(() => {});
     } catch (e) {
       if (input && erro && e instanceof ErroServidor && e.codigo === 'apelido_bloqueado') {
         // Volta o apelido anterior e pede outro.
