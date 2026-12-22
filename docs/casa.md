@@ -181,6 +181,15 @@ Só entra na tela a linha `revisada` com `aposta_na_pagina` = `não` (`ativa` n�
 - Tipos em `src/dados/casa/tipos.ts`; competições em `src/dados/competicoes.ts`; cores do clube vêm do `times.ts` (nunca duplicadas).
 - Para não conflitar com a sessão dos pênaltis: nenhum arquivo de partida é tocado; os pontos de contato são o registro da rota no `app.ts` e os ganchos em `inicio.ts`, `ranking.ts` e `timeDoDia.ts`.
 
+## 9.1 Páginas para a busca (22/12/2026)
+
+- **O que são:** `/casa/` (a lista) e `/casa/<id>/`, uma por clube com Casa, em HTML próprio, sem o pacote do jogo, para o Google, o Bing e os assistentes acharem os fatos. Mostram só o que a Casa já mostra e está revisado: fundação e cidade, estádio, títulos por competição com os anos e as notas, artilheiros, mais jogos, goleadas aplicadas e fontes. Bloco sem dado some. Ficam de fora o manto, a história das cores e o "Seja sócio" (é só 18+, e ali não há triagem de idade).
+- **De onde saem:** de `scripts/casa/paginas.ts`, a cada `npm run build` (plugin em `vite.config.ts`), dos mesmos dados do jogo. Nada gerado entra no repositório, e clube novo ganha página sozinho quando sai de `SEM_CASA_AINDA`; só o `public/sitemap.xml` pede a linha à mão, e o teste cobra. O estilo e o aviso de saída vêm da `/sobre/`.
+- **Cabeçalho:** "<Time>: títulos, recordes e estádio | Guerra de Torcidas, o jogo" (sem "recordes" quando não há), descrição com "jogo de futebol grátis", endereço canônico, a prévia de sempre e dados estruturados só de página e trilha.
+- **Regras:** nome de pessoa só na ficha, nunca em título, descrição, cabeçalho ou botão; sem escudo, camisa, foto, "quiz" ou palavra de aposta; "Página de torcedor, sem ligação com o clube." no pé. `scripts/casa/paginas.test.ts` confere tudo isso em cada página.
+- **Botão:** "Jogar pelo <Time>", para `/?time=<id>`.
+- **Tirar um clube:** id em `SEM_CASA_AINDA`, as linhas dele nos CSVs de volta a `rascunho` (`npm run importar-casa`) e a linha dele fora do `sitemap.xml`. Somem a página e a Casa no jogo.
+
 ## 10. Ordem de construção
 
 1. **Dados:** sessão de escrita → sessão de revisão (pode correr antes do upgrade dos pênaltis).

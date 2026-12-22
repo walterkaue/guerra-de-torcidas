@@ -207,6 +207,7 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
 - Competições pelo nome real da entidade, **sem patrocinador**. Títulos: na Casa vale o lado da torcida (com nota neutra do que a entidade reconhece); fora da Casa, a lista oficial.
 - Estático, fora do bundle inicial, sem servidor (exceto a contagem de cliques do "Seja sócio").
 - **"Seja sócio":** link direto para o programa oficial de sócio torcedor, igual para todos os clubes com Casa, só texto, com aviso de saída e `utm_source=guerradetorcidas`; cliques contados por clube e dia, sem dado pessoal; sem afiliado ou comissão; se a página promover aposta, o clube fica sem o bloco. **Só 18+.**
+- Os mesmos fatos têm página própria para a busca (`/casa/<id>/`), sem "Seja sócio".
 - Detalhe: `docs/casa.md`.
 
 ## 12. Fase 2: comunidade
