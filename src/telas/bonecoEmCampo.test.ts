@@ -51,7 +51,7 @@ describe('boneco em campo: o que entra e o que fica de fora', () => {
     }
   });
 
-  it('a roupa da cena vale em qualquer cena (clube do lance, adversário trocado, goleiro do Gol 100)', () => {
+  it('a roupa da cena vale em qualquer cena (clube do lance, adversário trocado, goleiro)', () => {
     const u = uniformesDaPartida(['#006437', '#ffffff'], ['#c8102e', '#111111'], 1);
     for (const cena of [u.jogador, u.adversario, u.goleiroJogador]) {
       expect(em(vest(), true, cena)!.uniforme).toEqual(cena);

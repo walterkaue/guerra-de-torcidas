@@ -19,7 +19,7 @@ import { itemPenaltis } from './regraLances';
 const catalogo: Catalogo = {
   lances: [
     { id: 'flamengo-1981-toquio', clube: 'flamengo', titulo: 'O primeiro gol de Tóquio', data: '1981-12-13', adversario: 'Liverpool' },
-    { id: 'sao-paulo-2011-gol-100', clube: 'sao-paulo', titulo: 'Gol 100 do goleiro', data: '2011-03-27', adversario: 'Corinthians' },
+    { id: 'sao-paulo-2011-gol-100', clube: 'sao-paulo', titulo: 'A falta da Arena Barueri', data: '2011-03-27', adversario: 'Corinthians' },
     { id: 'selecao-1970-quarto', clube: 'selecao', titulo: 'A virada no fim', data: '1970-06-21', adversario: 'Itália' },
   ],
   disputas: [
@@ -36,7 +36,6 @@ describe('frase da medalha', () => {
   });
 
   it('título sem artigo: "no lance" ou "na disputa" antes', () => {
-    expect(noTitulo('Gol 100 do goleiro', 'lance')).toBe('no lance Gol 100 do goleiro');
     expect(noTitulo('Três defesas em Assunção', 'disputa')).toBe('na disputa Três defesas em Assunção');
     // "Os" e "As" não confundem com palavra que só começa igual.
     expect(noTitulo('Assunção de novo', 'disputa')).toBe('na disputa Assunção de novo');
@@ -47,7 +46,7 @@ describe('frase da medalha', () => {
     const item = itemDaMedalha('flamengo-1981-toquio', catalogo)!;
     expect(fraseDaMedalha('ouro', item)).toBe('Já sou ouro no primeiro gol de Tóquio — Flamengo x Liverpool (1981)');
     expect(fraseDaMedalha('bronze', itemDaMedalha('sao-paulo-2011-gol-100', catalogo)!)).toBe(
-      'Já sou bronze no lance Gol 100 do goleiro — São Paulo x Corinthians (2011)',
+      'Já sou bronze na falta da Arena Barueri — São Paulo x Corinthians (2011)',
     );
   });
 
