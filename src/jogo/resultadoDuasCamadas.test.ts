@@ -4,15 +4,14 @@ import { linhaDoCard } from './cardProva';
 import { conviteLances, textoShareLances } from './lancesTelaUnica';
 import { emojisDaPartida, textoDaMedalhaNova } from './lancesTextos';
 import {
-  dividirDestaques,
-  escolherDestaque,
+  dividirFrases,
   htmlDoBalao,
   juntarPedacos,
   linkDoWhatsApp,
   mensagemParaLeitor,
-  ORDEM_DO_DESTAQUE,
-  passaNaFrente,
+  ordenarNovidades,
   pedacosDaMensagem,
+  temEstrela,
 } from './resultadoDuasCamadas';
 
 const SITE = 'https://torcida.kauewalter.com.br';
@@ -78,40 +77,27 @@ describe('prévia da mensagem do desafio', () => {
   });
 });
 
-describe('destaque da dobra', () => {
-  it('a ordem decidida', () => {
-    expect(ORDEM_DO_DESTAQUE).toEqual(['aviso', 'desafio', 'medalha', 'peca', 'recorde', 'top3', 'frase']);
+describe('o que fica na 1ª dobra e o que desce para os detalhes', () => {
+  it('a frase da placa é a zoeira da nota; sem nota, a melhor do narrador; o resto vai para os detalhes', () => {
+    expect(dividirFrases({ zoeira: 'Bateu no meio e rezou.', frases: ['A', 'B'], comDuelo: false })).toEqual({ naPlaca: 'Bateu no meio e rezou.', nosDetalhes: ['A', 'B'] });
+    expect(dividirFrases({ zoeira: null, frases: ['A', 'B'], comDuelo: false })).toEqual({ naPlaca: 'A', nosDetalhes: ['B'] });
+    expect(dividirFrases({ zoeira: null, frases: [], comDuelo: false })).toEqual({ naPlaca: null, nosDetalhes: [] });
   });
 
-  it('um só: o primeiro da ordem que a partida tem', () => {
-    expect(escolherDestaque(['frase', 'recorde', 'top3'])).toBe('recorde');
-    expect(escolherDestaque(['frase', 'desafio', 'aviso'])).toBe('aviso');
-    expect(escolherDestaque(['medalha', 'desafio'])).toBe('desafio');
-    expect(escolherDestaque(['frase'])).toBe('frase');
-    expect(escolherDestaque([])).toBeNull();
+  it('desafio recebido: o placar do desafio ocupa o lugar da frase, e todas as frases descem', () => {
+    expect(dividirFrases({ zoeira: 'Z', frases: ['A'], comDuelo: true })).toEqual({ naPlaca: null, nosDetalhes: ['Z', 'A'] });
   });
 
-  it('divide: um destaque na dobra; o resto desce, menos a frase (fica nas frases) e o resumo só da dobra', () => {
-    const c = [
-      { tipo: 'aviso' as const, id: 'aviso' },
-      { tipo: 'desafio' as const, id: 'duelo-curto', soNaDobra: true },
-      { tipo: 'recorde' as const, id: 'selos' },
-      { tipo: 'frase' as const, id: 'frase' },
-    ];
-    const { destaque, resto } = dividirDestaques(c);
-    expect(destaque?.id).toBe('aviso');
-    expect(resto.map((r) => r.id)).toEqual(['selos']);
-    expect(dividirDestaques([{ tipo: 'frase' as const }]).resto).toEqual([]);
-    expect(dividirDestaques([{ tipo: 'desafio' as const, soNaDobra: true }]).destaque?.tipo).toBe('desafio');
-    expect(dividirDestaques([])).toEqual({ destaque: null, resto: [] });
+  it('as novidades descem nesta ordem: medalha, recorde, 3 melhores do dia', () => {
+    const n = [{ tipo: 'top3' as const }, { tipo: 'recorde' as const }, { tipo: 'medalha' as const }];
+    expect(ordenarNovidades(n).map((x) => x.tipo)).toEqual(['medalha', 'recorde', 'top3']);
+    expect(n[0].tipo).toBe('top3'); // não mexe na lista de quem chamou
   });
 
-  it('o que chega depois só passa na frente de quem vem depois na ordem', () => {
-    expect(passaNaFrente('peca', 'frase')).toBe(true);
-    expect(passaNaFrente('peca', 'recorde')).toBe(true);
-    expect(passaNaFrente('peca', 'medalha')).toBe(false);
-    expect(passaNaFrente('peca', 'aviso')).toBe(false);
-    expect(passaNaFrente('medalha', 'desafio')).toBe(false);
-    expect(passaNaFrente('medalha', null)).toBe(true);
+  it('a estrela no "Ver detalhes" é só para medalha e recorde (3 melhores do dia acontece quase sempre)', () => {
+    expect(temEstrela([{ tipo: 'medalha' }])).toBe(true);
+    expect(temEstrela([{ tipo: 'top3' }, { tipo: 'recorde' }])).toBe(true);
+    expect(temEstrela([{ tipo: 'top3' }])).toBe(false);
+    expect(temEstrela([])).toBe(false);
   });
 });

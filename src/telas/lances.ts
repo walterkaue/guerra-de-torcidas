@@ -64,16 +64,15 @@ import { mostrarCarreiraNoResultado, nivelParaCard } from './carreira';
 import { abas, aoTocarNoEstado, cabecalhoTela, estado, marcarAba, numero, placa, selo } from './blocos';
 import { ligarEfeitoNoRanking } from './efeitoRanking';
 import {
+  avisarNovidade,
   contar,
-  destaqueDaPeca,
-  destaqueDoDuelo,
-  destaqueDoRecorde,
-  destaqueDoTop3,
+  htmlDoDuelo,
   htmlResultado,
   htmlSelosDaPosicao,
   ligarConfete,
   ligarResultado,
-  promoverDestaque,
+  novidadeDoRecorde,
+  novidadeDoTop3,
 } from './resultadoPadrao';
 import {
   LANCES_POR_PARTIDA,
@@ -676,25 +675,24 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
         : valendo && situacao.tipo === 'ranking' && outro
           ? selo('Tá no placar')
           : '',
-      // Destaque da dobra: o desafio recebido, a medalha nova, o recorde ou as 3 melhores do dia (a peça chega depois).
-      destaques: [
-        cmp ? (() => {
-          const x = placarDoX1(pontos, cmp);
-          return destaqueDoDuelo({ voce: x.voce, outro: x.outro, nomeDoOutro: x.nomeDoOutro, venceu: x.venceu });
-        })() : null,
+      duelo: cmp ? (() => {
+        const x = placarDoX1(pontos, cmp);
+        return htmlDoDuelo({ voce: x.voce, outro: x.outro, nomeDoOutro: x.nomeDoOutro, venceu: x.venceu });
+      })() : null,
+      novidades: [
         medalhas.length
           ? { tipo: 'medalha', html: `<div class="selos">${medalhas.map((t) => selo(`${icone('estrela')} ${esc(t)}`, 'ouro')).join('')}</div>` }
           : null,
-        destaqueDoRecorde(desempenho, 'lances'),
-        destaqueDoTop3(linhaMelhores),
+        novidadeDoRecorde(desempenho, 'lances'),
+        novidadeDoTop3(linhaMelhores),
       ],
       selos: desempenho?.novoRecorde ? '' : htmlSelosDaPosicao(desempenho, 'lances'),
       mensagem: textoShare,
-      // O desafio recebido não gera código; sem rede ou sem valer, também não: o "Mandar no grupo" de hoje, com o card.
+      // O desafio recebido não gera código; sem rede ou sem valer, também não: "Mandar no grupo", com o card.
       comDesafio: !!codigoX1 && valendo,
       mandarCard: true,
       maisUma: 'Mais uma',
-      linhaDoRodape: ehPrimeiraPartida(prefs.get(), !!x1Recebido) ? LINHA_DE_AMANHA : undefined,
+      linhaDeAmanha: ehPrimeiraPartida(prefs.get(), !!x1Recebido) ? LINHA_DE_AMANHA : undefined,
     });
     if (cmp) void import('./bustosDoDuelo').then((m) => m.bustosDoDuelo(root, quemChamouX1?.boneco, quemChamouX1?.timeId));
     contar(root.querySelector<HTMLElement>('[data-contador]'), pontos);
@@ -745,7 +743,7 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
         bronzeNoDev: true,
       }),
     )
-      .then((novas) => novas.length && promoverDestaque(root, destaqueDaPeca(novas.map((p) => p.nome))))
+      .then((novas) => novas.length && avisarNovidade(root))
       .catch(() => {});
     // Efeito no ranking: selo "No ranking em 1 min" que vira "Subiu de 5º pra 3º" (mesmo fluxo dos pênaltis).
     let pararEfeito: (() => void) | null = null;

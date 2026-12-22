@@ -42,8 +42,8 @@ export function montarZonas(marcas: readonly MarcaDeCobranca[]): ZonasDoGol {
   return { zonas, fora };
 }
 
-/** A frase ao lado das bolinhas da dobra. */
-export function fraseDaDobra(n: number, m: number): string {
+/** Quantas cobranças de quem chamou a pessoa pegou, em cima do gol, nos detalhes. */
+export function fraseDasPegas(n: number, m: number): string {
   if (m === 1) return n === 1 ? 'Você pegou a cobrança' : 'Você não pegou a cobrança';
   return `Você pegou ${n} das ${m} cobranças`;
 }

@@ -168,13 +168,6 @@
   opacity: 0.7;
 }
 
-.res-pontos {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
 .res-total {
   display: flex;
   align-items: baseline;
@@ -347,17 +340,6 @@
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   background: #061a0e; /* opaco: o texto que rola não aparece atrás (S06) */
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.res-acoes-linha {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--cal);
-  font-family: var(--fonte-rotulo);
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.15;
-  text-align: center;
 }
 
 .res-acoes .botao {
@@ -553,11 +535,11 @@
   }
 }
 
-/* ---------- resultado em duas camadas (B02 + C02, Rota B de 09/11/2026; telas/resultadoPadrao.ts) ----------
-   Primeira dobra: título, placar, pontos com a situação, um destaque, a prévia da mensagem e "Desafiar a galera",
-   sem rolar em 390 × 844 e em 360 × 740 com a fonte do sistema em 130%. */
+/* ---------- resultado padrão, enxuto (telas/resultadoPadrao.ts) ----------
+   Primeira dobra: título, placar, a placa com os pontos e a "Sua nota", "Desafiar a galera" e "Mostrar o resultado",
+   sem rolar em 390 × 844 e em 360 × 740 com a fonte do sistema em 130%. Um botão forte só: o amarelo do rodapé. */
 .res-padrao {
-  gap: 12px;
+  gap: 14px;
 }
 
 .res-padrao .res-topo-linha {
@@ -574,71 +556,79 @@
 }
 
 .res-padrao .res-placar strong {
-  font-size: 60px;
+  font-size: 56px;
 }
 
 .res-padrao .res-placar em {
-  font-size: 28px;
+  font-size: 26px;
 }
 
-.res-padrao .res-disputa {
-  margin-top: -4px;
-  font-size: 13px;
-}
-
-.res-padrao .res-pontos {
-  gap: 6px;
-}
-
-.res-padrao .res-total strong {
-  font-size: 48px;
-}
-
-.res-padrao .res-total span {
-  font-size: 24px;
-}
-
-/* Pontos, "Sua nota" e a situação: a nota ao lado dos pontos; se não couber (nome longo, fonte grande), ela desce para
-   a linha da situação, sem abrir uma linha nova na dobra. */
-.res-pontos.com-nota {
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.res-pontos.com-nota .res-situacao {
-  flex: 1 1 58%;
-}
-
-/* A nota é clara e menor que os pontos: o amarelo da dobra é o "+N". */
-.res-sua-nota {
+/* A placa do que valeu: dois números em bloco, uma frase e a situação. */
+.res-valeu {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin-inline: 5px;
-  padding: 3px 10px 3px 9px;
-  border-left: 4px solid var(--c2, #fff);
-  background: rgb(0 0 0 / 0.42);
+  gap: 12px;
+  padding: 16px 12px 14px;
+  border-radius: var(--raio);
+  background: var(--placa);
+  box-shadow: inset 0 4px 0 var(--c1), var(--sombra-placa);
+}
+
+/* Partida sem valer, Time do Dia que não saiu: só a frase, sem placa. */
+.res-valeu.sem-pontos {
+  padding: 4px 0;
+  background: none;
+  box-shadow: none;
+}
+
+.res-numeros {
+  display: flex;
+  align-self: stretch;
+}
+
+.res-numeros > p {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 6px;
+  text-align: center;
   line-height: 1;
 }
 
-.res-sua-nota span {
-  max-width: 4ch;
+.res-numeros > p + p {
+  border-left: 1px solid rgba(245, 245, 240, 0.16);
+}
+
+.res-numeros strong {
+  font-family: var(--fonte-placar);
+  font-weight: 400;
+  font-size: 54px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.res-numeros span:not(.so-leitor) {
   font-family: var(--fonte-rotulo);
-  font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.15;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-.res-sua-nota .so-leitor {
-  max-width: none;
+.res-valeu .adesivo {
+  align-self: center;
+  max-width: 100%;
+  font-size: 17px;
 }
 
-.res-sua-nota strong {
-  font-family: var(--fonte-placar);
-  font-size: 32px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
+/* Nome com hífen ("Athletico-PR") não parte no hífen. */
+.res-numeros .sem-quebra {
+  white-space: nowrap;
 }
 
 .res-situacao {
@@ -646,8 +636,21 @@
   justify-content: center;
 }
 
+/* A situação é uma linha de texto, sem placa: "Tá no placar", "▲ Subiu de 5º pra 3º". */
 .res-situacao .selo {
+  min-height: 0;
+  padding: 0;
   font-size: 15px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.res-situacao .selo:not(.subiu, .caiu) {
+  color: var(--texto-suave);
+}
+
+.res-situacao .selo::before {
+  content: none;
 }
 
 .res-situacao-texto {
@@ -657,40 +660,12 @@
   color: var(--texto-suave);
 }
 
-/* O destaque: um só. */
-.res-destaque {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e2);
-}
-
-.res-destaque:empty {
-  display: none;
-}
-
-.res-destaque .adesivo {
-  font-size: 18px;
-  align-self: center;
-}
-
-.res-destaque .selos {
-  justify-content: center;
-}
-
-.res-destaque .duelo-desafio strong {
-  font-size: 34px;
-}
-
-.res-destaque .duelo-desafio .adesivo {
-  font-size: 15px;
-}
-
-/* Desafio recebido na dobra: uma linha, você × quem desafiou; o número de quem venceu em amarelo. */
+/* Desafio recebido: uma linha, você × quem desafiou; o número de quem venceu em amarelo. */
 .res-duelo-curto {
-  padding: 6px 12px;
-  border-radius: var(--raio);
-  background: var(--placa);
-  box-shadow: inset 0 3px 0 var(--c1), var(--sombra-placa);
+  align-self: stretch;
+  padding: 4px 10px;
+  border-radius: var(--raio-p);
+  background: var(--placa-alta);
 }
 
 .res-duelo-linha {
@@ -717,7 +692,7 @@
 .res-duelo-linha strong {
   font-family: var(--fonte-placar);
   font-weight: 400;
-  font-size: 32px;
+  font-size: 30px;
   line-height: 1.1;
   color: var(--cal);
 }
@@ -733,25 +708,219 @@
   opacity: 0.6;
 }
 
-.res-linha-destaque {
+/* ---------- mandar ---------- */
+.res-mandar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* "Desafiar a galera" e "Mandar no grupo": placa escura com contorno e ícone verdes (sem a logo do WhatsApp). */
+.botao-mandar {
+  align-self: stretch;
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  background: var(--placa-alta);
+  color: var(--cal);
+  box-shadow: inset 0 0 0 2px #2fbf6d, 0 4px 0 rgba(0, 0, 0, 0.45);
+  font-size: 21px;
+  text-decoration: none;
+}
+
+.botao-mandar .ico {
+  font-size: 23px;
+  color: #3ddc84;
+}
+
+.res-mostrar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--raio-p);
+  background: none;
+  color: var(--cal);
+  font-family: var(--fonte-texto);
+  font-size: 15px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.res-mostrar:active {
+  background: var(--placa);
+}
+
+.res-mostrar span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.res-mostrar i {
+  display: inline-flex;
+  gap: 5px;
+  color: var(--texto-suave);
+  font-size: 16px;
+}
+
+/* ---------- uma linha só do que tem depois ---------- */
+.res-depois {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--raio-p);
+  background: var(--placa-alta);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.res-depois > .ico {
+  flex: none;
+  font-size: 20px;
+  color: var(--texto-suave);
+}
+
+.res-depois.palpite {
+  padding: 8px 8px 8px 12px;
+}
+
+.res-depois.palpite p {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.res-depois.palpite strong {
+  font-family: var(--fonte-rotulo);
+  font-size: 16px;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.res-depois.palpite span {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.res-palpitar {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--raio-p);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(245, 245, 240, 0.6);
+  color: var(--cal);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+}
+
+/* ---------- "Ver detalhes da partida": abre logo embaixo ---------- */
+.res-detalhes-caixa,
+.res-detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.res-detalhes[hidden] {
+  display: none;
+}
+
+.res-linha-novidade {
+  display: flex;
+  align-items: center;
   gap: var(--e2);
   font-size: 15px;
   font-weight: 700;
-  text-align: center;
 }
 
-.res-linha-destaque .ico {
+.res-linha-novidade .ico,
+.res-ver-novo .ico {
   color: var(--amarelo);
 }
 
-/* ---------- a prévia da mensagem ---------- */
-.res-desafio {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e2);
+.res-ver {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--raio-p);
+  background: none;
+  color: var(--cal);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+}
+
+.res-ver:active {
+  background: var(--placa);
+}
+
+.res-ver-novo {
+  display: inline-flex;
+}
+
+.res-ver-novo[hidden] {
+  display: none;
+}
+
+.res-ver::after {
+  content: '\25BE';
+  font-size: 18px;
+  transition: transform var(--medio) var(--mola-firme);
+}
+
+.res-ver[aria-expanded='true']::after {
+  transform: rotate(180deg);
+}
+
+/* Convites: um por vez; sem nenhum, a caixa não ocupa espaço. */
+.res-convites:not(:has(> :not(:empty))) {
+  display: none;
+}
+
+.res-convites > :empty {
+  display: none;
+}
+
+/* ---------- a folha do "Mostrar o resultado" (base em trofeus.css, .ficha-lance) ---------- */
+.res-folha-titulo {
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.res-folha .formatos button {
+  background: var(--placa-alta);
+}
+
+.formatos.tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .res-msg {
@@ -771,17 +940,12 @@
   color: #3ddc84;
 }
 
-.res-msg-caixa {
-  position: relative;
-  max-width: 90%;
-  margin-right: 7px; /* o rabinho */
-}
-
 .res-msg-balao {
   position: relative;
   /* Contém o "agora" (float) mesmo quando a última linha ocupa a largura toda. */
   display: flow-root;
-  margin: 0;
+  max-width: 90%;
+  margin: 0 7px 0 0; /* o rabinho */
   padding: 7px 10px 6px 12px;
   border-radius: 14px 14px 3px 14px;
   background: #e7f5dc;
@@ -795,7 +959,6 @@
   /* As quebras de linha da mensagem ficam; nada corta nem vira reticências. */
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  transform-origin: 100% 100%;
 }
 
 /* O rabinho, no canto de baixo à direita. */
@@ -839,201 +1002,7 @@
   stroke-linejoin: round;
 }
 
-/* Antes de entrar: o espaço já está ali, o balão não aparece. */
-.res-msg.espera .res-msg-balao {
-  visibility: hidden;
-}
-
-.res-msg-digitando {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: none;
-  gap: 4px;
-  padding: 11px 13px;
-  border-radius: 14px 14px 3px 14px;
-  background: #e7f5dc;
-  box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.35);
-}
-
-.res-msg.digitando .res-msg-digitando {
-  display: inline-flex;
-}
-
-.res-msg-digitando i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #7d8a81;
-  animation: res-digita 0.9s ease-in-out infinite;
-}
-
-.res-msg-digitando i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.res-msg-digitando i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-.res-msg.entra .res-msg-balao {
-  animation: res-pulinho 180ms var(--mola-firme) both;
-}
-
-@keyframes res-digita {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.5;
-  }
-  30% {
-    transform: translateY(-3px);
-    opacity: 1;
-  }
-}
-
-@keyframes res-pulinho {
-  from {
-    transform: scale(0.96);
-    opacity: 0.6;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-/* "Desafiar a galera": verde largo, texto verde-escuro, ícone de balão (sem a logo do WhatsApp). */
-.botao-desafiar {
-  flex-direction: row;
-  justify-content: center;
-  gap: 10px;
-  min-height: 60px;
-  background: #25d366;
-  color: #0b3d1f;
-  box-shadow: 0 5px 0 #158a41;
-  font-size: 24px;
-  text-decoration: none;
-}
-
-.botao-desafiar .ico {
-  font-size: 26px;
-}
-
-/* "Mostrar o resultado": a linha pequena com os botões de hoje. */
-.res-mostrar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.res-mostrar-rotulo {
-  font-family: var(--fonte-rotulo);
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--texto-suave);
-}
-
-.res-mostrar-botoes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 2px;
-}
-
-.res-mostrar-botoes button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--raio-p);
-  background: none;
-  color: var(--cal);
-  font-family: var(--fonte-rotulo);
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  touch-action: manipulation;
-}
-
-.res-mostrar-botoes button:active {
-  background: var(--placa);
-}
-
-.res-mostrar-botoes .ico {
-  font-size: 18px;
-}
-
-.formatos.tres {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-/* ---------- "Ver detalhes da partida": abre logo embaixo ---------- */
-.res-detalhes-caixa,
-.res-detalhes,
-.res-detalhes-resto {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.res-detalhes[hidden],
-.res-detalhes-resto:empty {
-  display: none;
-}
-
-.res-detalhes-resto .selos {
-  justify-content: flex-start;
-}
-
-.res-ver {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  border: 1px solid rgba(245, 245, 240, 0.28);
-  border-radius: var(--raio);
-  background: transparent;
-  color: var(--cal);
-  font-family: var(--fonte-rotulo);
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  touch-action: manipulation;
-}
-
-.res-ver::after {
-  content: '\25BE';
-  font-size: 18px;
-  transition: transform var(--medio) var(--mola-firme);
-}
-
-.res-ver[aria-expanded='true']::after {
-  transform: rotate(180deg);
-}
-
-/* Convites: um por vez; sem nenhum, a caixa não ocupa espaço. */
-.res-convites:not(:has(> :not(:empty))) {
-  display: none;
-}
-
-.res-convites > :empty {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .res-msg-digitando i,
-  .res-msg.entra .res-msg-balao {
-    animation: none;
-  }
   .res-ver::after {
     transition: none;
   }
@@ -1042,32 +1011,20 @@
 /* ---------- celular estreito (360 px, inclusive com a fonte do sistema grande) ---------- */
 @media (max-width: 380px) {
   .res-padrao {
-    gap: 8px;
+    gap: 11px;
   }
   .res-padrao .res-topo-linha {
     min-height: 28px;
   }
   .res-padrao .res-titulo {
-    font-size: 36px;
+    font-size: 40px;
     margin-top: 0.08em;
   }
   .res-padrao .res-placar {
     padding: 4px 10px;
   }
   .res-padrao .res-placar strong {
-    font-size: 44px;
-  }
-  .res-padrao .res-pontos {
-    gap: 4px;
-  }
-  .res-situacao .selo {
-    font-size: 14px;
-  }
-  .res-desafio {
-    gap: 6px;
-  }
-  .res-msg {
-    gap: 4px;
+    font-size: 46px;
   }
   .res-padrao .res-placar .rotulo {
     font-size: 13px;
@@ -1075,49 +1032,24 @@
   .res-padrao .res-placar em {
     font-size: 24px;
   }
-  .res-padrao .res-total strong {
-    font-size: 42px;
+  .res-valeu {
+    gap: 10px;
+    padding: 14px 10px 12px;
   }
-  .res-padrao .res-total span {
-    font-size: 21px;
-  }
-  .res-destaque .placa {
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
-  .res-destaque .duelo-desafio strong {
-    font-size: 30px;
-  }
-  .botao-desafiar {
-    min-height: 56px;
-    font-size: 22px;
-  }
-  /* Card, Stories, Emoji e Link numa linha só, também com a fonte grande. */
-  .res-mostrar-botoes {
-    gap: 0;
-  }
-  .res-mostrar-botoes button {
-    gap: 4px;
-    padding: 0 4px;
-  }
-  .res-padrao .botao-zap {
-    min-height: 58px;
-    font-size: 22px;
+  .res-numeros strong {
+    font-size: 48px;
   }
 }
 
-/* Não coube na dobra (ajustarDobra, em telas/resultadoPadrao.ts): primeiro o destaque e os espaços, depois a letra do
-   balão (14 px e, no fim, 13 px). Nunca corta texto. */
+/* Não coube na dobra (ajustarDobra, em telas/resultadoPadrao.ts): primeiro os espaços, depois os números e, no fim, a
+   letra da frase. Nunca corta texto. */
 .res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) {
-  gap: 6px;
-}
-
-.res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) {
+  gap: 8px;
   padding-top: calc(4px + env(safe-area-inset-top));
 }
 
 .res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) .res-titulo {
-  font-size: 32px;
+  font-size: 34px;
   margin-top: 0;
 }
 
@@ -1125,85 +1057,43 @@
   padding-block: 2px;
 }
 
-.res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) :is(.res-pontos, .res-msg) {
-  gap: 2px;
+.res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) .res-valeu:not(.sem-pontos) {
+  gap: 8px;
+  padding-block: 12px 9px;
 }
 
-.res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) .res-desafio {
-  gap: 4px;
+.res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) .res-mandar {
+  gap: 0;
 }
 
-.res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) .botao-desafiar {
-  min-height: 52px;
-  padding-block: 10px;
-}
-
-.res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) .res-placar strong {
+.res-padrao:is([data-aperto='2'], [data-aperto='3']) :is(.res-placar strong, .res-numeros strong) {
   font-size: 38px;
 }
 
-.res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) .res-destaque .adesivo {
+.res-padrao:is([data-aperto='2'], [data-aperto='3']) .res-duelo-linha strong {
+  font-size: 25px;
+}
+
+.res-padrao[data-aperto='3'] {
+  gap: 5px;
+}
+
+.res-padrao[data-aperto='3'] .res-valeu .adesivo {
   font-size: 15px;
 }
 
-.res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) .res-duelo-linha strong {
-  font-size: 26px;
+.res-padrao[data-aperto='3'] .botao-mandar {
+  min-height: 50px;
+  padding-block: 8px;
 }
 
-.res-padrao:is([data-aperto='1'], [data-aperto='2'], [data-aperto='3']) .res-msg-balao {
-  padding-top: 5px;
-  padding-bottom: 4px;
-}
-
-.res-padrao[data-aperto='2'] .res-msg-balao {
-  font-size: 14px;
-}
-
-.res-padrao[data-aperto='3'] .res-msg-balao {
-  font-size: 13px;
-}
-
-/* Onde quem chamou bateu (desafio de pênaltis recebido). Dobra: uma linha só, bolinhas + frase. */
-.res-onde-dobra {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.ob-bolas {
-  display: flex;
-  gap: 4px;
-}
-
-.ob-bola {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  font-size: 14px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #14202b;
-}
-
-.ob-bola.pegou {
-  background: var(--amarelo);
-}
-
-.ob-bola.fora {
-  background: none;
-  border: 1.5px dashed rgba(255, 255, 255, 0.7);
-  color: inherit;
-}
-
+/* Onde quem chamou bateu (desafio de pênaltis recebido), nos detalhes: quantas pegou e o gol visto de trás de quem
+   bate, 3 × 2, sem rótulo de zona. */
 .ob-frase {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 
-/* Detalhes: o gol visto de trás de quem bate, 3 × 2, sem rótulo de zona. */
 .res-onde {
   display: flex;
   flex-direction: column;

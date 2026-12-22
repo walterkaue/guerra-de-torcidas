@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ariaDoOndeBateu, contarMarcas, fraseDaDobra, marcasDasGravadas, montarZonas, rotuloOndeBateu } from './ondeBateu';
+import { ariaDoOndeBateu, contarMarcas, fraseDasPegas, marcasDasGravadas, montarZonas, rotuloOndeBateu } from './ondeBateu';
 
 const def = (alvo: number, desfecho: 'defesa' | 'gol' | 'fora', contraGravada = true) => ({ alvo, desfecho, contraGravada });
 const defesas = [def(5, 'defesa'), def(1, 'gol'), def(5, 'gol'), def(0, 'fora'), def(2, 'defesa'), def(4, 'gol', false)];
@@ -25,11 +25,11 @@ describe('onde quem chamou bateu', () => {
     expect(fora.map((x) => x.n)).toEqual([4]);
   });
 
-  it('frase da dobra', () => {
-    expect(fraseDaDobra(2, 5)).toBe('Você pegou 2 das 5 cobranças');
-    expect(fraseDaDobra(0, 5)).toBe('Você pegou 0 das 5 cobranças');
-    expect(fraseDaDobra(1, 1)).toBe('Você pegou a cobrança');
-    expect(fraseDaDobra(0, 1)).toBe('Você não pegou a cobrança');
+  it('frase das pegas', () => {
+    expect(fraseDasPegas(2, 5)).toBe('Você pegou 2 das 5 cobranças');
+    expect(fraseDasPegas(0, 5)).toBe('Você pegou 0 das 5 cobranças');
+    expect(fraseDasPegas(1, 1)).toBe('Você pegou a cobrança');
+    expect(fraseDasPegas(0, 1)).toBe('Você não pegou a cobrança');
   });
 
   it('rótulo com e sem apelido', () => {

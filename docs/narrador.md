@@ -484,6 +484,13 @@ Uma linha curta (até 42 letras) embaixo da nota de 0 a 10, na tela e na mensage
 
 No convite: "Te desafio nos pênaltis: fiz 27 pro São Paulo, nota 4,5. Faz mais?".
 
+### Linha do que tem depois (texto fixo, sem sorteio; `src/jogo/palpiteAberto.ts` e `src/jogo/depoisDaPrimeira.ts`)
+
+No máximo uma no resultado, e só informa: sem prazo, contagem nem "fecha em".
+
+- Time com jogo aberto e sem palpite: "{Mandante} x {Visitante}", "Dom 17/01, 17h. Qual é o seu palpite?" e o botão "Palpitar".
+- 1ª partida do aparelho: Amanhã tem Time do Dia novo. Volta aí!
+
 ## 6. Desafio (por link)
 
 O texto que vai com o link é fixo, sem sorteio (`src/jogo/convites.ts`): "Te desafio nos pênaltis: fiz {pontos} {pro_time}. Faz mais?", e o mesmo formato nos Lances e na Prova. Por isso não existe a situação `desafio_convite`.

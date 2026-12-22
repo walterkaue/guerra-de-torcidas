@@ -59,7 +59,7 @@ export default {
       } else r = await jogarLance(s, { chute: (n) => ({ u: [0.3, -0.3, 0.1][n % 3], forca: 70 }), limiteMs: 60000 });
       const aviso = await p.locator('.aviso-partida').first().innerText().catch(() => '');
       if (/hoje j[aá] deu|treino/i.test(aviso) || r.textos?.some((t) => /hoje as \d+ valendo|j[aá] foram/i.test(t))) viuTreino = true;
-      await p.locator('[data-acao="mais-uma"], [data-acao="card"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
+      await p.locator('[data-acao="mais-uma"], [data-acao="mostrar"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
       feitas++;
       return { ms: Date.now() - t0, aviso, r };
     };
@@ -124,7 +124,7 @@ export default {
       if (!viuTreino) s.achado({ regra: 'limite-sem-aviso', gravidade: 'atrapalha', tipo: 'regra do jogo.md', oQue: 'Com a variação de limite, não vi o aviso de partida de treino.', talvezSimulador: true });
     }
     await s.passo('resultado de treino (acima do limite)', async () => {
-      await p.locator('[data-acao="mais-uma"], [data-acao="card"]').first().waitFor({ state: 'visible', timeout: 20000 });
+      await p.locator('[data-acao="mais-uma"], [data-acao="mostrar"]').first().waitFor({ state: 'visible', timeout: 20000 });
     }, { paginaInteira: true });
     }
 

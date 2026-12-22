@@ -62,7 +62,7 @@
 | B03 | ~~Regra de "um aviso por vez" na Home~~ **feito em 09/11/2026, dentro do HOME2** | C | A vaga do momento, logo abaixo do "Jogar agora": fim do mês, depois Troféu novo, depois Termos (`jogo/vagaDoMomento.ts`); o resto espera a próxima abertura até a central (B01). | — | — | — |
 | B04 | "O que mudou" para quem já jogava | C | Uma placa, uma vez, depois de mudança de regra (ex.: 3 tentativas do mesmo lance, 3 melhores). Também vai para a central. | P2 | P | Claude |
 | B05 | ~~Nome longo no placar grande do resultado~~ **feito em 09/11/2026** | P | Quebra em duas linhas, sem reticências ("JUNIOR BARRANQUILLA" a 360 px com fonte 130%). | — | — | — |
-| B06 | Barra de navegação opaca, como a do resultado | C | Hoje é 96% opaca, e dá para ver um pouco do que rola atrás. | P3 | P | Claude |
+| B06 | ~~Barra de navegação opaca, como a do resultado~~ **feito em 22/12/2026** | C | Nada do que rola aparece atrás da barra. | — | — | — |
 | B07 | Dois amarelos na tela "Seu card" e no vestiário (Salvar duplo) | P | O simulador acusou na rodada de 07/11. | P2 | P | Claude |
 
 ### C. Compartilhar, desafio e crescimento (pontos 2 e 3 do Kauê)

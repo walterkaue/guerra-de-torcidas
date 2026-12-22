@@ -6,19 +6,21 @@
 //   pen-recebido    desafio recebido e vencido por "Camisa10", desafio gerado; as defesas vêm contra 5 cobranças gravadas
 //                   (pegou alto esq., entrou meio baixo, entrou alto dir., pra fora, pegou baixo dir.) e uma 6ª da máquina,
 //                   que não entra em "onde quem chamou bateu"
-//   pen-sem-rede    partida sem rede: não vale, sem código (volta o "Mandar no grupo")
+//   pen-sem-rede    partida sem rede: não vale, sem código ("Mandar no grupo")
 //   pen-recorde     vitória com recorde novo
 //   prova-desafio   Prova com desafio gerado
 //   prova-recebido  Prova de um desafio recebido e perdido (Jogo de volta)
 //   lances-vitoria  Lances com 2 gols, prata nova e desafio gerado (junte &lancesFalsos)
 //   lances-recebido desafio recebido e vencido nos Lances: sem código, volta o "Mandar no grupo" com o card; na placa
 //                   "Desafio", as duas fitas e "Ver os gols" (tentativas de src/dev/tentativasFalsas.ts; &x1SemGols, &x1SemTentativas)
+// Junte &palpiteFalso para o convite ao Palpite.
 // Nunca entra no build de produção (o import fica atrás de import.meta.env.DEV).
 
 import { irPara, type DadosResultado } from '../app';
 import { prefs } from '../estado';
 import { DISPUTAS } from '../dados/disputas';
 import { LANCES } from '../dados/lances';
+import { guardarDoPalpite } from '../jogo/palpiteAberto';
 import type { ResultadoLance } from '../jogo/lances';
 import type { FechamentoLances } from '../jogo/lancesPartida';
 import type { ResultadoCobranca, ResultadoDefesa, ResultadoPartida } from '../jogo/penaltis';
@@ -156,10 +158,11 @@ function medirDobra() {
   };
   return {
     dobra: rodape ? Math.round(innerHeight - rodape.getBoundingClientRect().height) : null,
-    destaque: fim('.res-destaque'),
-    tipo: document.querySelector<HTMLElement>('[data-destaque]')?.dataset.tipo ?? null,
-    balao: fim('.res-msg'),
-    botao: fim('.botao-desafiar') ?? fim('.botao-zap'),
+    placa: fim('.res-valeu'),
+    botao: fim('.botao-mandar'),
+    mostrar: fim('.res-mostrar'),
+    depois: fim('.res-depois'),
+    detalhes: fim('.res-ver'),
     larguraDaPagina: document.documentElement.scrollWidth,
     aperto: document.querySelector<HTMLElement>('.res-padrao')?.dataset.aperto ?? '0',
   };
@@ -219,8 +222,21 @@ function lances(cenario: string): void {
   chamar(50);
 }
 
+/** ?palpiteFalso: um clássico do time da pessoa daqui a 3 dias, sem palpite (o convite na linha do que tem depois). */
+function palpiteFalso(): void {
+  const time = prefs.get().time ?? 'cruzeiro';
+  guardarDoPalpite(
+    [{
+      id: 'falso', rodada: 1101, competicao: 'Estadual', fase: null, mandante_id: time, visitante_id: time === 'atletico-mg' ? 'cruzeiro' : 'atletico-mg',
+      inicio: new Date(Date.now() + 3 * 24 * 3600_000).toISOString(), status_api: 'TIMED', confirmado_em: null, anulado: false,
+    }],
+    new Set(),
+  );
+}
+
 export function abrirResultadoFalso(cenario: string | null): void {
   const c = cenario ?? 'pen-vitoria';
+  if (new URLSearchParams(location.search).has('palpiteFalso')) palpiteFalso();
   if (c.startsWith('prova')) irPara({ tela: 'provaResultado', dados: prova(c) });
   else if (c.startsWith('lances')) lances(c);
   else irPara({ tela: 'resultado', dados: penaltis(c) });

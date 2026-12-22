@@ -9,6 +9,7 @@ import { fecharAbandonado, limparPendente } from '../jogo/aquecimento';
 import { anoDaTemporada, AVISO_RESENHA, ehEspecial, linhaPosicaoFinal, rodadaEmFoco, torcidaQueMaisPontuou } from '../jogo/cravaTela';
 import { arrumar, avisosDaCaixa, idDoTermos, lerEstado, numeroDoSininho, rotuloDoSininho, type EntradaDaCaixa } from '../jogo/avisosCaixa';
 import { avisoDosTermos, DATA_DA_VERSAO } from '../jogo/termos';
+import { guardarDoPalpite } from '../jogo/palpiteAberto';
 import { barraDoTime, TEXTO_SEM_REDE, type BarraDoTime, type LinhaDaSemana } from '../jogo/barraDoTime';
 import { avisoDaVaga, ORDEM_DA_VAGA, type AvisoDaVaga, type AvisosDaAbertura } from '../jogo/vagaDoMomento';
 import type { BlocoDasDivisoes } from '../jogo/temporada';
@@ -518,6 +519,8 @@ export function telaInicio(root: HTMLElement, _rota: Rota): () => void {
       Promise.all([api.jogosDoCrava(), time ? api.meusDadosDoCrava().then((m) => m.palpites).catch(() => null) : Promise.resolve(null)]),
     )
     .then(([jogos, palpites]) => {
+      // O resultado usa isto para o convite ao Palpite, sem chamada nova (jogo/palpiteAberto.ts).
+      guardarDoPalpite(jogos, palpites && new Set(palpites.keys()));
       if (!saiu) crava = { jogos, palpites };
     })
     .catch(() => {

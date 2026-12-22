@@ -107,7 +107,7 @@ export default {
     }, { limiteMs: 175000 });
     if (jogo && !jogo.terminou) s.achado({ regra: 'partida-nao-terminou', gravidade: 'bloqueia', tipo: 'erro', oQue: `A partida não chegou ao resultado (${jogo.cobrancas} cobranças, ${jogo.defesas} defesas).`, talvezSimulador: true });
     await s.passo('resultado da partida', async () => {
-      await p.locator('[data-acao="mais-uma"], [data-acao="card"], [data-acao="inicio"]').first().waitFor({ state: 'visible', timeout: 30000 });
+      await p.locator('[data-acao="mais-uma"], [data-acao="mostrar"], [data-acao="inicio"]').first().waitFor({ state: 'visible', timeout: 30000 });
     }, { paginaInteira: true });
 
     // ---- Lances: a rede cai no 2º chute ----
@@ -144,7 +144,7 @@ export default {
     }, { limiteMs: 130000 });
     if (lance && !lance.terminou) s.achado({ regra: 'partida-nao-terminou', gravidade: 'atrapalha', tipo: 'erro', oQue: `Os Lances não chegaram ao resultado depois da rede cair no 2º chute (${lance.tentativas} tentativas).`, talvezSimulador: true });
     await s.passo('resultado dos Lances depois da queda', async () => {
-      await p.locator('[data-acao="mais-uma"], [data-acao="card"], [data-acao="inicio"], [data-estado-acao], [data-tentar]').first().waitFor({ state: 'visible', timeout: 25000 });
+      await p.locator('[data-acao="mais-uma"], [data-acao="mostrar"], [data-acao="inicio"], [data-estado-acao], [data-tentar]').first().waitFor({ state: 'visible', timeout: 25000 });
     }, { paginaInteira: true });
 
     // ---- Toque duplo: Jogar ----

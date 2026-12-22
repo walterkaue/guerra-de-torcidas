@@ -1,37 +1,41 @@
-// Resultado padrão dos jogos de partida, em duas camadas (B02 + C02, Rota B de 09/11/2026; docs/visual.md, "Resultado").
-// 1. Primeira dobra: título → placar → pontos com a linha curta de situação → UM destaque → prévia da mensagem →
-//    "Desafiar a galera" (verde) → "Mostrar o resultado" (Card, Stories, Emoji, Link). Sem código de desafio, no lugar
-//    da prévia e do botão verde fica o "Mandar no grupo" de hoje.
-// 2. "Ver detalhes da partida" abre logo embaixo, na mesma tela: placas, as outras frases, selos, Carreira, peça nova.
-// 3. Um convite por vez (aviso de domingo, apoio, cidade, "Curtiu o jogo?"), depois dos detalhes. Início e "Mais uma" fixos no rodapé.
-// O destaque segue jogo/resultadoDuasCamadas.ts; o que chega depois (peça nova, medalha da disputa) só passa na frente
-// de um destaque que vem depois dele na ordem, e o que sai desce para os detalhes.
+// Resultado padrão dos jogos de partida, enxuto e em duas camadas (docs/visual.md, "Resultado").
+// 1. Primeira dobra: título → placar → aviso, se não valeu → placa com os pontos e a "Sua nota", uma frase e a situação →
+//    "Desafiar a galera" (ou "Mandar no grupo", sem código) → "Mostrar o resultado" → uma linha do que tem depois →
+//    "Ver detalhes da partida". O único botão forte é o amarelo do rodapé.
+// 2. "Mostrar o resultado" abre uma folha: a prévia da mensagem, Card, Stories, Emoji e Link.
+// 3. "Ver detalhes da partida" abre logo embaixo, na mesma tela: a lembrança da disputa, as novidades (medalha, recorde,
+//    3 melhores do dia), as placas, as outras frases, selos, Carreira e peça nova. Medalha, peça ou recorde: estrela no botão.
+// 4. Um convite por vez (aviso de domingo, apoio, cidade, "Curtiu o jogo?"), depois dos detalhes.
 // Comemoração (ligarConfete): papel picado nas cores do time e vibração, uma vez por resultado, em vitória, recorde
 // novo, partida nas 3 melhores do dia, Time do Dia acertado e medalha nova (jogo/confete.ts).
 
-import { esc } from '../app';
+import '../estilos/trofeus.css';
+import { esc, irPara } from '../app';
 import { prefs } from '../estado';
 import { contar as contarFunil } from '../servidor/funil';
 import { htmlDoAviso } from '../servidor/motivo';
-import { corDeTexto, type Time } from '../dados/times';
+import { corDeTexto, timePorId, type Time } from '../dados/times';
 import type { JogoFunil, Meio, TipoX1 } from '../jogo/funil';
 import { textoDoCompartilhar, type DadosDoCard } from '../jogo/cardPersonalizado';
 import { contarResultado, jogoDoFunil, perguntaCurtiu } from '../jogo/curtiu';
 import { criarComemoracao, pedacosDoConfete, type MotivoDoConfete } from '../jogo/confete';
 import { selosDaPosicao, type Desempenho, type Minigame } from '../jogo/posicao';
+import { convitePalpite } from '../jogo/palpiteAberto';
 import {
-  dividirDestaques,
+  dividirFrases,
   htmlDoBalao,
   linkDoWhatsApp,
   mensagemParaLeitor,
-  passaNaFrente,
-  type TipoDestaque,
+  ordenarNovidades,
+  temEstrela,
+  type TipoNovidade,
 } from '../jogo/resultadoDuasCamadas';
 import { escreverNota, type SuaNota } from '../jogo/suaNota';
 import { seloPre, selo } from './blocos';
 import { abrirCardPersonalizado, desenharComAsEscolhas, prepararBonecoDoCard } from './cardPersonalizado';
 import { medirBarraDeBaixo } from './alturaBarra';
 import { convidarParaCidade, podeConvidarCidade } from './conviteCidade';
+import { folhaNoHistorico, type FolhaNoHistorico } from './folhaNoHistorico';
 import { icone } from './icones';
 import { perguntarSeCurtiu } from './perguntaCurtiu';
 import { qualidade } from './qualidade';
@@ -39,12 +43,10 @@ import { vibrar } from './toque';
 
 const semMovimento = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-/** Um candidato a destaque, já em HTML. O que não vira destaque desce para os detalhes. */
-export interface Destaque {
-  tipo: Exclude<TipoDestaque, 'aviso' | 'frase'>;
+/** Uma novidade da partida, já em HTML: desce para o topo de "Ver detalhes da partida". */
+export interface Novidade {
+  tipo: TipoNovidade;
   html: string;
-  /** Resumo que só existe na dobra: a versão inteira já está nos detalhes, então, se não virar destaque, some. */
-  soNaDobra?: boolean;
 }
 
 export interface PartesDoResultado {
@@ -59,6 +61,8 @@ export interface PartesDoResultado {
   ganhou: boolean;
   /** Placar (HTML). */
   placar: string;
+  /** Disputa histórica: o placar de verdade ("Final de 2018: foi 4 x 3."), em texto, no topo dos detalhes. */
+  lembranca?: string;
   /** Pontos pro time; null quando o jogo não dá pontos. */
   pontos: { total: number; paraTime: string | null } | null;
   /** "Sua nota" (jogo/suaNota.ts), ao lado dos pontos; a zoeira dela é a primeira das frases. Só em partida que valeu. */
@@ -67,17 +71,19 @@ export interface PartesDoResultado {
   situacao?: string;
   /** Detalhe em placas (HTML), em "Ver detalhes da partida". */
   detalhe: string;
-  /** Frases do narrador (texto). A primeira é a candidata a destaque. */
+  /** Frases do narrador (texto). A primeira vai na placa quando não há nota nem desafio recebido. */
   frases: readonly string[];
   /** Selos já prontos (HTML), nos detalhes. */
   selos?: string;
-  /** Aviso de partida sem valer (sem rede, treino, sob suspeita…), em texto: o destaque que passa na frente de todos. */
+  /** Aviso de partida sem valer (sem rede, treino, sob suspeita…), em texto: na dobra, acima da placa. */
   aviso?: { texto: string; forte: boolean } | null;
-  /** Os outros candidatos a destaque (desafio recebido, medalha, recorde, 3 melhores do dia). */
-  destaques?: readonly (Destaque | null)[];
+  /** Desafio recebido: a linha "você x quem desafiou" (`htmlDoDuelo`), na placa, no lugar da frase. */
+  duelo?: string | null;
+  /** Medalha, recorde e 3 melhores do dia: no topo dos detalhes. */
+  novidades?: readonly (Novidade | null)[];
   /** O texto que vai ao WhatsApp, inteiro (as funções do TEXTOS: textoShareLances, textoSharePenaltis…). */
   mensagem: string;
-  /** A partida gerou código de desafio: prévia da mensagem e "Desafiar a galera". Sem: o "Mandar no grupo" de hoje. */
+  /** A partida gerou código de desafio: "Desafiar a galera". Sem: "Mandar no grupo". */
   comDesafio: boolean;
   /**
    * J16 (06/11/2026), só nos Lances: "Mandar no grupo" manda o card com o texto pela folha de compartilhar (o link do
@@ -86,8 +92,8 @@ export interface PartesDoResultado {
   mandarCard?: boolean;
   /** Texto do botão principal. */
   maisUma: string;
-  /** Linha curta em cima dos botões do rodapé (1ª partida: o que tem amanhã). */
-  linhaDoRodape?: string;
+  /** 1ª partida: o que tem amanhã. Só aparece se não houver o convite ao Palpite (uma linha só). */
+  linhaDeAmanha?: string;
 }
 
 /** Selos da posição naquele jogo (novo recorde, posição na semana, recorde). */
@@ -97,49 +103,26 @@ export function htmlSelosDaPosicao(d: Desempenho | null, minigame: Minigame): st
     .join('');
 }
 
-/** O candidato "recorde novo": os selos da posição, quando a partida bateu o recorde (aí eles saem dos detalhes). */
-export const destaqueDoRecorde = (d: Desempenho | null, minigame: Minigame): Destaque | null =>
+/** Recorde novo: os selos da posição, quando a partida bateu o recorde (aí eles não repetem no fim dos detalhes). */
+export const novidadeDoRecorde = (d: Desempenho | null, minigame: Minigame): Novidade | null =>
   d?.novoRecorde ? { tipo: 'recorde', html: `<div class="selos">${htmlSelosDaPosicao(d, minigame)}</div>` } : null;
 
+/** Entrou nas 3 melhores do dia, com a lista de hoje. */
+export const novidadeDoTop3 = (linha: string | null): Novidade | null =>
+  linha ? { tipo: 'top3', html: `<p class="res-linha-novidade">${icone('estrela')}<span>${esc(linha)}</span></p>` } : null;
+
 /**
- * O candidato "resultado do desafio recebido": uma linha só, você × quem desafiou (sem apelido, "Rival do dia"), com o
- * número de quem venceu em amarelo. A placa inteira do duelo (bustos, gols, frase) fica nos detalhes.
+ * O resultado do desafio recebido: uma linha só, você × quem desafiou (sem apelido, "Rival do dia"), com o número de
+ * quem venceu em amarelo. A placa inteira do duelo (bustos, gols, frase) fica nos detalhes.
  */
-export function destaqueDoDuelo(o: {
-  voce: number;
-  outro: number;
-  nomeDoOutro: string | null;
-  venceu: boolean;
-  /** HTML opcional logo abaixo da linha (pênaltis: a fileira de onde quem chamou bateu). */
-  abaixo?: string;
-}): Destaque {
+export function htmlDoDuelo(o: { voce: number; outro: number; nomeDoOutro: string | null; venceu: boolean }): string {
   const nome = o.nomeDoOutro?.trim() || 'Rival do dia';
-  return {
-    tipo: 'desafio',
-    soNaDobra: true,
-    html: `<p class="res-duelo-curto ${o.venceu ? 'venceu' : 'perdeu'}"><span class="so-leitor">${esc(`Desafio: você ${o.voce}, ${nome} ${o.outro}.`)}</span><span class="res-duelo-linha" aria-hidden="true">
+  return `<p class="res-duelo-curto ${o.venceu ? 'venceu' : 'perdeu'}"><span class="so-leitor">${esc(`Desafio: você ${o.voce}, ${nome} ${o.outro}.`)}</span><span class="res-duelo-linha" aria-hidden="true">
         <span class="lado">Você</span><strong class="voce">${o.voce}</strong><em>x</em><strong class="outro">${o.outro}</strong><span class="lado">${esc(nome)}</span>
-      </span></p>${o.abaixo ?? ''}`,
-  };
+      </span></p>`;
 }
 
-/** Uma linha de destaque com a estrela: curta, para caber na dobra. */
-const linhaDeDestaque = (texto: string) => `<p class="res-linha-destaque">${icone('estrela')}<span>${esc(texto)}</span></p>`;
-
-/** O candidato "entrou nas 3 melhores do dia", com a lista de hoje. */
-export const destaqueDoTop3 = (linha: string | null): Destaque | null => (linha ? { tipo: 'top3', html: linhaDeDestaque(linha) } : null);
-
-/** Peça nova no vestiário, em uma linha (a placa com o boneco e o "Vestir agora" fica nos detalhes). */
-export const destaqueDaPeca = (nomes: readonly string[]): Destaque => ({
-  tipo: 'peca',
-  soNaDobra: true,
-  html: linhaDeDestaque(`Peça nova no vestiário: ${nomes.join(', ')}`),
-});
-
-/** Medalha nova da disputa, em uma linha (o rumo às medalhas, com o botão de mandar, fica nos detalhes). */
-export const destaqueDaMedalha = (texto: string): Destaque => ({ tipo: 'medalha', soNaDobra: true, html: linhaDeDestaque(texto) });
-
-/** Os botões de hoje (Card, Stories, Emoji onde existe, Link). */
+/** Os formatos: Card, Stories, Emoji (onde existe) e Link. */
 const formatos = (comEmoji: boolean) => `
   <button type="button" data-acao="card">${icone('imagem')}Card</button>
   <button type="button" data-acao="share">${icone('celular')}Stories</button>
@@ -150,54 +133,58 @@ const formatos = (comEmoji: boolean) => `
 const TIQUES = '<svg class="res-msg-tiques" viewBox="0 0 18 11" aria-hidden="true"><path d="M1 6l3 3 6-7M7 8l1 1 6-7"/></svg>';
 
 /**
- * Prévia da mensagem, "Desafiar a galera" e a linha "Mostrar o resultado". O balão é a mensagem de verdade (a mesma
- * do link do botão), fica escondido do leitor de tela e de quem navega por foco; o leitor lê a versão `so-leitor`,
- * uma vez, antes do botão. O espaço do balão já existe desde o começo (só fica invisível até entrar).
+ * A folha do "Mostrar o resultado": a prévia da mensagem e os formatos. O balão é a mensagem de verdade (a mesma do link
+ * do botão), escondido do leitor de tela, que lê a versão `so-leitor`, uma vez.
  */
-function htmlDoDesafio(p: PartesDoResultado): string {
-  return `<section class="res-desafio" aria-label="Desafiar a galera">
-      <div class="res-msg espera" data-msg>
-        <p class="res-msg-rotulo" aria-hidden="true">Vai junto no WhatsApp</p>
-        <p class="so-leitor">${esc(mensagemParaLeitor(p.mensagem))}</p>
-        <div class="res-msg-caixa" aria-hidden="true">
-          <p class="res-msg-balao"><span class="res-msg-texto">${htmlDoBalao(p.mensagem, esc)}</span><span class="res-msg-hora">agora${TIQUES}</span></p>
-          <span class="res-msg-digitando"><i></i><i></i><i></i></span>
+const htmlDaFolha = (p: PartesDoResultado) => `<dialog class="ficha-lance res-folha" data-folha aria-labelledby="res-folha-titulo">
+      <div class="ficha-corpo">
+        <div class="ficha-topo">
+          <h2 id="res-folha-titulo" class="res-folha-titulo">Mostrar o resultado</h2>
+          <button type="button" class="ficha-fechar" data-fechar-folha aria-label="Fechar">✕</button>
         </div>
+        <div class="res-msg">
+          <p class="res-msg-rotulo" aria-hidden="true">Vai junto no WhatsApp</p>
+          <p class="so-leitor">${esc(mensagemParaLeitor(p.mensagem))}</p>
+          <p class="res-msg-balao" aria-hidden="true"><span class="res-msg-texto">${htmlDoBalao(p.mensagem, esc)}</span><span class="res-msg-hora">agora${TIQUES}</span></p>
+        </div>
+        <div class="formatos${p.mandarCard ? ' tres' : ''}" role="group" aria-label="Formatos">${formatos(!p.mandarCard)}</div>
       </div>
-      <a class="botao botao-desafiar" data-desafiar data-sem-aviso target="_blank" rel="noopener" href="${linkDoWhatsApp(p.mensagem)}">${icone('balao')}Desafiar a galera</a>
-      <div class="res-mostrar" role="group" aria-label="Mostrar o resultado">
-        <p class="res-mostrar-rotulo" aria-hidden="true">Mostrar o resultado</p>
-        <div class="res-mostrar-botoes">${formatos(!p.mandarCard)}</div>
-      </div>
+    </dialog>`;
+
+/** "Desafiar a galera" (com código) ou "Mandar no grupo": o mesmo estilo, o mesmo link do wa.me e a mesma contagem. */
+const htmlDoMandar = (p: PartesDoResultado) => `<section class="res-mandar" aria-label="Compartilhar">
+      <a class="botao botao-mandar" data-mandar data-sem-aviso${!p.comDesafio && p.mandarCard ? ' data-mandar-card' : ''} target="_blank" rel="noopener" href="${linkDoWhatsApp(p.mensagem)}">${icone('balao')}${p.comDesafio ? 'Desafiar a galera' : 'Mandar no grupo'}</a>
+      <button type="button" class="res-mostrar" data-acao="mostrar" aria-haspopup="dialog"><span>Mostrar o resultado</span><i aria-hidden="true">${icone('imagem')}${icone('celular')}${p.mandarCard ? '' : icone('sorriso')}${icone('corrente')}</i></button>
     </section>`;
+
+/** Os dois números da placa: "+85 pro Cruzeiro" em amarelo e, se houver, "8,5 Sua nota" em claro. */
+function htmlDosNumeros(p: PartesDoResultado, nota: SuaNota | null): string {
+  if (!p.pontos) return '';
+  return `<div class="res-numeros">
+        <p class="res-total"><strong data-contador>+${p.pontos.total}</strong><span>${esc(p.pontos.paraTime ?? 'pontos').replace(/\S+-\S+/g, '<span class="sem-quebra">$&</span>')}</span></p>
+        ${nota ? `<p class="res-sua-nota"><span class="so-leitor">Sua nota: ${escreverNota(nota.valor)} de 10.</span><strong aria-hidden="true">${escreverNota(nota.valor)}</strong><span aria-hidden="true">Sua nota</span></p>` : ''}
+      </div>`;
 }
 
-/** O "Mandar no grupo" de hoje (sem código de desafio). */
-const htmlDoMandar = (p: PartesDoResultado) => `<section class="mandar" aria-label="Compartilhar">
-      <a class="botao botao-zap" data-sem-aviso${p.mandarCard ? ' data-mandar-card' : ''} target="_blank" rel="noopener" href="${linkDoWhatsApp(p.mensagem)}">Mandar no grupo</a>
-      <div class="formatos${p.mandarCard ? ' tres' : ''}">${formatos(!p.mandarCard)}</div>
-    </section>`;
-
-/** A plaquinha "Sua nota": o leitor de tela ouve "Sua nota: 4,5 de 10". */
-const htmlDaNota = (n: SuaNota) =>
-  `<p class="res-sua-nota"><span class="so-leitor">Sua nota: ${escreverNota(n.valor)} de 10.</span><span aria-hidden="true">Sua nota</span><strong aria-hidden="true">${escreverNota(n.valor)}</strong></p>`;
+/** Uma linha só do que tem depois: o jogo do time que ainda espera palpite ou, na 1ª partida, o Time do Dia de amanhã. */
+function htmlDoDepois(p: PartesDoResultado): string {
+  const c = convitePalpite(p.time.id, new Date(), (id) => timePorId(id)?.nome ?? id);
+  if (c)
+    return `<section class="res-depois palpite" aria-label="Palpite da Rodada">${icone('calendario')}
+        <p><strong>${esc(c.jogo)}</strong><span>${esc(c.linha)}</span></p>
+        <button type="button" class="res-palpitar" data-acao="palpitar">Palpitar</button>
+      </section>`;
+  return p.linhaDeAmanha ? `<p class="res-depois">${icone('calendario')}<span>${esc(p.linhaDeAmanha)}</span></p>` : '';
+}
 
 export function htmlResultado(p: PartesDoResultado): string {
   const t = p.time;
   const nota = p.pontos ? (p.nota ?? null) : null;
-  const todasAsFrases = nota ? [nota.zoeira, ...p.frases] : p.frases;
-  const candidatos: { tipo: TipoDestaque; html: string; soNaDobra?: boolean }[] = [
-    ...(p.aviso
-      ? [{ tipo: 'aviso' as const, html: `<p class="res-aviso${p.aviso.forte ? ' forte' : ''}" role="note">${htmlDoAviso(p.aviso.texto, esc)}</p>` }]
-      : []),
-    ...(p.destaques ?? []).filter((d): d is Destaque => !!d),
-    ...(todasAsFrases.length ? [{ tipo: 'frase' as const, html: `<p class="adesivo">${esc(todasAsFrases[0])}</p>` }] : []),
-  ];
-  // A frase que não virou destaque continua na lista das frases; os outros descem para o topo dos detalhes.
-  const { destaque, resto: desce } = dividirDestaques(candidatos);
-  const tipo = destaque?.tipo ?? null;
-  const resto = desce.map((c) => c.html).join('');
-  const frases = tipo === 'frase' ? todasAsFrases.slice(1) : todasAsFrases;
+  const { naPlaca, nosDetalhes } = dividirFrases({ zoeira: nota?.zoeira ?? null, frases: p.frases, comDuelo: !!p.duelo });
+  const novidades = ordenarNovidades((p.novidades ?? []).filter((n): n is Novidade => !!n));
+  const dentroDaPlaca = `${htmlDosNumeros(p, nota)}
+        ${p.duelo ?? (naPlaca ? `<p class="adesivo">${esc(naPlaca)}</p>` : '')}
+        ${p.situacao ? `<div class="res-situacao" aria-live="polite">${p.situacao}</div>` : ''}`;
   return `
     <main class="tela ${p.classe} res-padrao"
       style="--c1:${t.cores[0]};--c2:${t.cores[1]};--txt:${corDeTexto(t.cores[0])}">
@@ -208,26 +195,21 @@ export function htmlResultado(p: PartesDoResultado): string {
 
       ${p.placar}
 
-      ${
-        p.pontos
-          ? `<div class="res-pontos${nota ? ' com-nota' : ''}">
-              <p class="res-total"><strong data-contador>+${p.pontos.total}</strong>${p.pontos.paraTime ? `<span>${esc(p.pontos.paraTime)}</span>` : ''}</p>
-              ${nota ? htmlDaNota(nota) : ''}
-              ${p.situacao ? `<div class="res-situacao" aria-live="polite">${p.situacao}</div>` : ''}
-            </div>`
-          : ''
-      }
+      ${p.aviso ? `<p class="res-aviso${p.aviso.forte ? ' forte' : ''}" role="note">${htmlDoAviso(p.aviso.texto, esc)}</p>` : ''}
 
-      <div class="res-destaque" data-destaque${tipo ? ` data-tipo="${tipo}"` : ''}${destaque?.soNaDobra ? ' data-so-na-dobra' : ''}>${destaque?.html ?? ''}</div>
+      ${dentroDaPlaca.trim() ? `<div class="res-valeu${p.pontos ? '' : ' sem-pontos'}">${dentroDaPlaca}</div>` : ''}
 
-      ${p.comDesafio ? htmlDoDesafio(p) : htmlDoMandar(p)}
+      ${htmlDoMandar(p)}
+
+      ${htmlDoDepois(p)}
 
       <div class="res-detalhes-caixa">
-        <button type="button" class="res-ver" data-acao="detalhes" aria-expanded="false" aria-controls="res-detalhes">Ver detalhes da partida</button>
+        <button type="button" class="res-ver" data-acao="detalhes" aria-expanded="false" aria-controls="res-detalhes"><span class="res-ver-novo" data-novidade${temEstrela(novidades) ? '' : ' hidden'}>${icone('estrela')}<span class="so-leitor">Tem novidade.</span></span>Ver detalhes da partida</button>
         <section id="res-detalhes" class="res-detalhes" aria-label="Detalhes da partida" hidden>
-          <div class="res-detalhes-resto" data-destaque-resto>${resto}</div>
+          ${p.lembranca ? `<p class="res-disputa rotulo">${esc(p.lembranca)}</p>` : ''}
+          ${novidades.map((n) => n.html).join('')}
           ${p.detalhe}
-          ${frases.map((f, i) => `<p class="adesivo${i ? ' segundo' : ''}">${esc(f)}</p>`).join('')}
+          ${nosDetalhes.map((f, i) => `<p class="adesivo${i ? ' segundo' : ''}">${esc(f)}</p>`).join('')}
           <section class="res-selos" aria-label="Seus números" aria-live="polite">
             <div class="selos" data-selos>${p.selos ?? ''}</div>
             <p class="res-nota" data-nota hidden></p>
@@ -245,11 +227,12 @@ export function htmlResultado(p: PartesDoResultado): string {
         <div data-convite="curtiu"></div>
       </div>
 
-      <div class="res-acoes${p.linhaDoRodape ? ' com-linha' : ''}">
-        ${p.linhaDoRodape ? `<p class="res-acoes-linha">${esc(p.linhaDoRodape)}</p>` : ''}
+      <div class="res-acoes">
         <button class="botao botao-sec" type="button" data-acao="inicio">Início</button>
         <button class="botao" type="button" data-acao="mais-uma">${esc(p.maisUma)}</button>
       </div>
+
+      ${htmlDaFolha(p)}
     </main>`;
 }
 
@@ -263,30 +246,15 @@ export function umConvite(root: HTMLElement, qual: 'push' | 'apoio' | 'cidade' |
   return lugares.find((el) => el.dataset.convite === qual) ?? null;
 }
 
-/**
- * Destaque que chegou depois (peça nova no vestiário, medalha da disputa): toma o lugar do destaque da dobra se vem
- * antes dele na ordem; o que estava lá desce para o topo dos detalhes. Devolve se passou na frente. Só o destaque
- * muda de altura; o balão e o botão verde descem juntos, sem pular de novo.
- */
-export function promoverDestaque(root: HTMLElement, d: Destaque): boolean {
-  const lugar = root.querySelector<HTMLElement>('[data-destaque]');
-  const resto = root.querySelector<HTMLElement>('[data-destaque-resto]');
-  if (!lugar || !resto || !lugar.isConnected) return false;
-  const atual = (lugar.dataset.tipo as TipoDestaque | undefined) ?? null;
-  if (!passaNaFrente(d.tipo, atual)) return false;
-  // O resumo que só existe na dobra some; o resto desce para o topo dos detalhes.
-  if (lugar.dataset.soNaDobra === undefined) resto.prepend(...lugar.childNodes);
-  lugar.innerHTML = d.html;
-  lugar.dataset.tipo = d.tipo;
-  lugar.toggleAttribute('data-so-na-dobra', !!d.soNaDobra);
-  ajustarDobra(root);
-  return true;
+/** Peça nova ou medalha que chegou depois (leem a Carreira e as medalhas): acende a estrela no "Ver detalhes". */
+export function avisarNovidade(root: HTMLElement): void {
+  root.querySelector<HTMLElement>('[data-novidade]')?.removeAttribute('hidden');
 }
 
 /**
- * A primeira dobra (360 × 740 com a fonte do sistema em 130%). O balão e o "Desafiar a galera" inteiros nela: se o
- * botão passa da dobra, aperta em degraus (`data-aperto`, resultado.css) — primeiro o destaque e os espaços, depois a
- * letra do balão (14 px, e no fim 13 px). E nenhum convite nela: em tela curta, ele desce para depois da dobra.
+ * A primeira dobra (360 × 740 com a fonte do sistema em 130%): tudo até "Mostrar o resultado" sem rolar. Se passa da
+ * dobra, aperta em degraus (`data-aperto`, resultado.css): espaços, depois números, depois letra. O que vem embaixo
+ * nunca fica cortado pela barra, e nenhum convite entra na dobra: em tela curta, desce para depois dela.
  */
 export function ajustarDobra(root: HTMLElement): void {
   const tela = root.querySelector<HTMLElement>('.res-padrao');
@@ -295,28 +263,18 @@ export function ajustarDobra(root: HTMLElement): void {
   // O rodapé numa linha antes de medir a dobra: ele não cresce e não cobre o "Mostrar o resultado".
   for (const b of rodape.querySelectorAll<HTMLElement>('.botao')) caberNumaLinha(b);
   const dobra = () => innerHeight - rodape.getBoundingClientRect().height;
-  const fundo = (el: Element) => el.getBoundingClientRect().bottom + scrollY;
-  const botao = root.querySelector<HTMLElement>('[data-desafiar]');
-  if (botao) {
-    let n = 0;
-    for (; n <= 3; n++) {
-      tela.dataset.aperto = String(n);
-      if (fundo(botao) <= dobra()) break;
-    }
-    // "Mostrar o resultado" inteiro na dobra, se o 1º degrau (só espaços) bastar; senão a tela não aperta por ele.
-    const mostrar = root.querySelector<HTMLElement>('.res-mostrar');
-    if (n === 0 && mostrar && fundo(mostrar) > dobra()) {
-      tela.dataset.aperto = '1';
-      if (fundo(mostrar) > dobra()) tela.dataset.aperto = '0';
-    }
-  }
-  // Nada cortado pela barra de baixo: o bloco de toque que a dobra cortaria ao meio ("Mostrar o resultado", "Ver
-  // detalhes") desce até começar nela, inteiro para baixo. Convite nunca na primeira dobra: em tela curta (sem
-  // desafio, sem rede), ele desce até logo depois dela.
   const topo = (el: Element) => el.getBoundingClientRect().top + scrollY;
+  const fundo = (el: Element) => el.getBoundingClientRect().bottom + scrollY;
+  const mostrar = root.querySelector<HTMLElement>('.res-mostrar');
+  if (mostrar)
+    for (let n = 0; n <= 3; n++) {
+      tela.dataset.aperto = String(n);
+      if (fundo(mostrar) <= dobra()) break;
+    }
+  // O bloco de toque que a dobra cortaria ao meio (a linha do que tem depois, "Ver detalhes") desce até começar nela.
   const convites = root.querySelector<HTMLElement>('.res-convites');
   const blocos: [HTMLElement | null, Element | null][] = [
-    [root.querySelector<HTMLElement>('.res-mostrar'), root.querySelector('.res-mostrar')],
+    [root.querySelector<HTMLElement>('.res-depois'), root.querySelector('.res-depois')],
     [root.querySelector<HTMLElement>('.res-detalhes-caixa'), root.querySelector('.res-ver')],
   ];
   for (const [bloco] of blocos) if (bloco) bloco.style.marginTop = '';
@@ -410,19 +368,11 @@ export function ligarConfete(root: HTMLElement, time: Time): (motivo: MotivoDoCo
   return (motivo) => root.isConnected && soltar(motivo);
 }
 
-/** Evento que o contador solta quando chega ao total (o balão da mensagem entra nessa hora). */
-const CONTOU = 'contador-fim';
-
-/** Conta de 0 até `total` em ~700 ms (sem animação para quem pediu menos movimento). No fim, `data-contou`. */
+/** Conta de 0 até `total` em ~700 ms (sem animação para quem pediu menos movimento). */
 export function contar(el: HTMLElement | null, total: number): void {
   if (!el) return;
-  const acabou = () => {
-    el.dataset.contou = '';
-    el.dispatchEvent(new Event(CONTOU, { bubbles: true }));
-  };
   if (semMovimento() || total <= 0) {
     el.textContent = `+${total}`;
-    acabou();
     return;
   }
   el.textContent = '+0';
@@ -431,33 +381,8 @@ export function contar(el: HTMLElement | null, total: number): void {
     const t = Math.min(1, (agora - inicio) / 700);
     el.textContent = `+${Math.round(total * (1 - (1 - t) ** 3))}`;
     if (t < 1) requestAnimationFrame(passo);
-    else acabou();
   };
   requestAnimationFrame(passo);
-}
-
-/**
- * O balão entra quando o contador de pontos termina: três pontinhos de "digitando" por ~0,6 s e um pulinho
- * (escala 0,96 → 1, ~180 ms). Com movimento reduzido, aparece direto. O espaço já estava reservado.
- */
-function entrarComOBalao(root: HTMLElement, msg: HTMLElement): void {
-  const mostrar = () => msg.classList.remove('espera', 'digitando');
-  if (semMovimento()) return mostrar();
-  let foi = false;
-  const digitar = () => {
-    if (foi || !msg.isConnected) return;
-    foi = true;
-    msg.classList.add('digitando');
-    window.setTimeout(() => {
-      if (!msg.isConnected) return;
-      mostrar();
-      msg.classList.add('entra');
-    }, 600);
-  };
-  const contador = root.querySelector<HTMLElement>('[data-contador]');
-  if (!contador || contador.dataset.contou !== undefined) return void window.setTimeout(digitar, 200);
-  contador.addEventListener(CONTOU, digitar, { once: true });
-  window.setTimeout(digitar, 1500); // contador que não terminou (aba no fundo): o balão não fica esperando
 }
 
 /** Desliga o ajuste da dobra do último resultado (um por vez). */
@@ -479,7 +404,7 @@ export interface Compartilhar {
   funil: { tipo: TipoX1; x1: string } | { tipo: 'resultado'; jogo: JogoFunil };
 }
 
-/** Liga "Desafiar a galera", "Mandar no grupo", Card, Stories, Emoji, Link, os detalhes, Início e "Mais uma". */
+/** Liga "Desafiar a galera" (ou "Mandar no grupo"), a folha dos formatos, os detalhes, Início e "Mais uma". */
 export function ligarResultado(root: HTMLElement, o: Compartilhar): void {
   const avisar = (botao: HTMLButtonElement, texto: string) => {
     const antes = botao.innerHTML;
@@ -515,12 +440,29 @@ export function ligarResultado(root: HTMLElement, o: Compartilhar): void {
     ver.setAttribute('aria-expanded', String(abrir));
   });
 
-  // "Desafiar a galera": o link do wa.me com a mensagem inteira, direto do toque (sem await nem share com o card), para
-  // o link do desafio ir sempre. O toque só conta (meio "grupo", com o tipo do desafio).
-  // A dobra se ajusta já (antes do balão aparecer: o espaço dele já está ali) e de novo quando a tela ou um convite
-  // muda de tamanho: a fonte chegou, a letra do sistema cresceu, o aparelho girou, o convite entrou. O ajuste sai num
-  // setTimeout curto, fora da entrega do ResizeObserver (sem laço) e sem depender de quadro de animação. Um observador por vez: o do resultado anterior
-  // sai aqui (o root é o do app inteiro e não avisa a saída).
+  // "Mostrar o resultado": a folha com a prévia da mensagem e os formatos. O voltar do celular fecha a folha.
+  const folha = root.querySelector<HTMLDialogElement>('[data-folha]')!;
+  let noHistorico: FolhaNoHistorico | null = null;
+  const fecharFolha = () => noHistorico?.fechar();
+  botao('mostrar').addEventListener('click', () => {
+    if (folha.open) return;
+    noHistorico = folhaNoHistorico(() => folha.open && folha.close());
+    if (typeof folha.showModal === 'function') folha.showModal();
+    else folha.setAttribute('open', '');
+    if (semMovimento()) folha.style.animation = 'none';
+  });
+  folha.addEventListener('close', fecharFolha); // Esc
+  folha.addEventListener('click', (e) => {
+    if (e.target === folha) fecharFolha(); // tocou fora
+  });
+  folha.querySelector('[data-fechar-folha]')!.addEventListener('click', fecharFolha);
+
+  root.querySelector('[data-acao="palpitar"]')?.addEventListener('click', () => irPara({ tela: 'palpites' }));
+
+  // A dobra se ajusta já e de novo quando a tela ou um convite muda de tamanho: a fonte chegou, a letra do sistema
+  // cresceu, o aparelho girou, o convite entrou. O ajuste sai num setTimeout curto, fora da entrega do ResizeObserver
+  // (sem laço) e sem depender de quadro de animação. Um observador por vez: o do resultado anterior sai aqui (o root é
+  // o do app inteiro e não avisa a saída).
   ajustarDobra(root);
   pararDeAjustar?.();
   const tela = root.querySelector<HTMLElement>('.res-padrao');
@@ -538,9 +480,10 @@ export function ligarResultado(root: HTMLElement, o: Compartilhar): void {
     observador?.disconnect();
     pararDeAjustar = null;
   };
-  const msg = root.querySelector<HTMLElement>('[data-msg]');
-  if (msg) entrarComOBalao(root, msg);
-  root.querySelector('[data-desafiar]')?.addEventListener('click', () => contarMeio('grupo'));
+
+  // "Desafiar a galera" e "Mandar no grupo": o link do wa.me com a mensagem inteira, direto do toque (sem await), para o
+  // link do desafio ir sempre. O toque só conta (meio "grupo", com o tipo do desafio).
+  root.querySelector('[data-mandar]')!.addEventListener('click', () => contarMeio('grupo'));
 
   botao('card').addEventListener('click', () => {
     contarMeio('card');
@@ -565,8 +508,6 @@ export function ligarResultado(root: HTMLElement, o: Compartilhar): void {
 
   // "Mandar no grupo" com o card (Lances, J16). O card fica pronto de antemão porque, no iPhone, o share tem de sair
   // direto do toque, sem await antes. Sem card pronto ou sem share com arquivo, o link do wa.me segue como sempre.
-  // O link do WhatsApp (ou o share com o card) só conta; o comportamento segue com quem trata o toque.
-  root.querySelector('.botao-zap')?.addEventListener('click', () => contarMeio('grupo'));
   const zap = root.querySelector<HTMLAnchorElement>('[data-mandar-card]');
   if (zap) {
     let pronto: { arquivo: File; texto: string; assinatura: string } | null = null;
@@ -583,7 +524,7 @@ export function ligarResultado(root: HTMLElement, o: Compartilhar): void {
     };
     preparar();
     // Voltou da tela "Seu card": as escolhas podem ter mudado.
-    root.addEventListener('close', () => { pronto = null; preparar(); }, true);
+    root.addEventListener('close', (e) => { if (e.target !== folha) { pronto = null; preparar(); } }, true);
     zap.addEventListener('click', (e) => {
       const p = pronto;
       if (!p || p.assinatura !== assinatura() || !navigator.canShare?.({ files: [p.arquivo] })) {

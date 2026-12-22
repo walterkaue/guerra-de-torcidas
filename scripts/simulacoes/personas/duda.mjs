@@ -51,7 +51,7 @@ export default {
     }, { limiteMs: 115000 });
     if (jogo && !jogo.terminou) s.achado({ regra: 'partida-nao-terminou', gravidade: 'bloqueia', tipo: 'erro', oQue: `O lance não chegou ao resultado (${jogo.tentativas} tentativas).`, talvezSimulador: true });
     await s.passo('resultado do lance', async () => {
-      await p.locator('[data-acao="card"]').waitFor({ state: 'visible', timeout: 30000 });
+      await p.locator('[data-acao="mostrar"]').waitFor({ state: 'visible', timeout: 30000 });
     }, { paginaInteira: true });
 
     // O WebKit do Windows às vezes cai na cena 3D dos Lances (limite do simulador): se a página morreu, segue numa aba nova
@@ -70,7 +70,10 @@ export default {
 
     // O card no Stories, com o Pôster.
     await s.passo('abre SEU CARD', async () => {
-      if (!(await p.locator('dialog[open] [data-palco]').count())) await s.tocar(p.locator('[data-acao="card"]'));
+      if (!(await p.locator('dialog[open] [data-palco]').count())) {
+        if (!(await p.locator('[data-folha][open]').count())) await s.tocar(p.locator('[data-acao="mostrar"]'));
+        await s.tocar(p.locator('[data-acao="card"]'));
+      }
       await p.locator('dialog[open] [data-palco]').waitFor({ state: 'visible', timeout: 15000 });
       await p.locator('dialog[open] [data-palco][aria-busy="true"]').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
     });

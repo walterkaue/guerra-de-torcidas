@@ -14,6 +14,7 @@ Inspirado na rotina de rodada do Cartola e no prode argentino, **sem jogador rea
 - **Jogo da certeza:** 1 por rodada, marcado e trocado até o início do primeiro jogo da rodada; depois trava.
 - **Jogo adiado:** o palpite fica guardado e reabre até o novo horário. Jogo não disputado até o fim da 38ª rodada do ano dele é anulado, sem pontos (se era o da certeza, o dobro se perde).
 - **Porcentagem da torcida** ("71% cravou vitória do mandante"): só depois do início do jogo e com pelo menos 20 palpites nele; abaixo disso, "pouca gente cravou esse". Nunca aparece como "cotação".
+- **Convite no resultado dos outros jogos** (`src/jogo/palpiteAberto.ts`): quando o time da pessoa tem jogo aberto na rodada em foco e ela ainda não palpitou, a linha do que tem depois mostra "Cruzeiro x Atlético-MG", "Dom 17/01, 17h. Qual é o seu palpite?" e "Palpitar", que abre a aba. Usa só o que a Home leu na visita, sem chamada nova; sem prazo, contagem nem "fecha em". Some depois de palpitar.
 
 ### Temporada (o ano do Brasileirão)
 - Cada ano do Brasileirão é uma temporada separada: rodadas 1 a 38 (em 2026, o Palpite entrou na 32ª). A 32ª de 2027 não se mistura com a de 2026: palpites, jogo da certeza, teto de 300 e ranking da rodada são de cada uma.

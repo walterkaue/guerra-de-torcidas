@@ -82,7 +82,7 @@ export default {
       if (!jogo.terminou) s.achado({ regra: 'partida-nao-terminou', gravidade: 'bloqueia', tipo: 'erro', oQue: `A partida não chegou ao resultado (${jogo.cobrancas} cobranças, ${jogo.defesas} defesas) com o mouse.`, talvezSimulador: true });
     }
     await s.passo('resultado da partida', async () => {
-      await p.locator('[data-acao="mais-uma"], [data-acao="card"], [data-acao="inicio"]').first().waitFor({ state: 'visible', timeout: 30000 });
+      await p.locator('[data-acao="mais-uma"], [data-acao="mostrar"], [data-acao="inicio"]').first().waitFor({ state: 'visible', timeout: 30000 });
     }, { paginaInteira: true });
 
     // ---- Lances (faltas) ----
