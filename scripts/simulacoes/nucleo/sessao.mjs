@@ -171,6 +171,11 @@ export class Sessao {
     this.ultimoEndereco = url;
     const t0 = Date.now();
     await this.pagina.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    // Quem é novo cai no chute de abertura: um toque e segue, a não ser que a jornada espere por ele.
+    if (esperarPor !== '.chute-toque') {
+      const chute = this.pagina.locator('.chute-toque');
+      if (await chute.isVisible().catch(() => false)) await chute.click().catch(() => {});
+    }
     if (esperarPor) {
       const alvo = typeof esperarPor === 'string' ? this.pagina.locator(esperarPor).first() : esperarPor;
       try {

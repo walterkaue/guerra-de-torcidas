@@ -5,7 +5,7 @@
 
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { bancoDeTeste } from './banco';
+import { bancoDeTeste, longeDaViradaDoMinuto } from './banco';
 import { processar, type Servicos } from '../functions/erro/fluxo';
 import type { ErroDoNavegador } from '../functions/_shared/jogo/erros';
 
@@ -126,6 +126,8 @@ describe('erros: gravação', () => {
 });
 
 describe('erros: limites', () => {
+  beforeEach(longeDaViradaDoMinuto);
+
   it('10 por minuto por aparelho; a sessão vale mais que o IP, e outro aparelho tem o seu', async () => {
     const s = servicos('s-limite');
     let contou = 0;
