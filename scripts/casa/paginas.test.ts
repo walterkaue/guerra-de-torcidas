@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CASAS } from '../../src/dados/casa/dados.gerado';
 import { SEM_CASA_AINDA } from '../../src/dados/casa/semCasa';
 import { TIMES } from '../../src/dados/times';
-import { CLUBES_COM_PAGINA, notasJuntas, paginasDaCasa, SEM_LIGACAO } from './paginas';
+import { CLUBES_COM_PAGINA, cabecalhoDaPagina, notasJuntas, paginasDaCasa, SEM_LIGACAO } from './paginas';
 
 const ler = (rel: string) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
 const paginas = paginasDaCasa(ler('public/sobre/index.html'));
@@ -57,6 +57,11 @@ describe.each(paginas.map((p) => [p.arquivo, p.html] as const))('%s', (arquivo, 
     expect(texto(semFontes(html))).not.toMatch(/s[óo]cio|escudo|mascote|oficial d[oa] clube/i);
   });
 
+  it('nunca se chama "Casa do <time>": numa página pública, o nome pode parecer do clube', () => {
+    // Vale também para o que não aparece: dados estruturados e o assunto do e-mail de erro.
+    expect(decodeURIComponent(semFontes(html).replace(/%(?![0-9A-F]{2})/g, ''))).not.toMatch(/\bCasas?\b/);
+  });
+
   it('sem palavra proibida (docs/jogo.md, seção 3) nem "quiz"', () => {
     expect(texto(semFontes(html))).not.toMatch(/\b(apostas?|apostar|bets?|odds?|cota[çc][ãa]o|banca|bol[ãa]o|green|red|quiz)\b/i);
   });
@@ -83,10 +88,22 @@ describe('o que cada página mostra', () => {
     }
   });
 
+  it('o cabeçalho diz o clube e o jogo, e os links levam o nome do clube', () => {
+    for (const p of doClube) {
+      const t = CLUBES_COM_PAGINA.find((x) => x.id === idDe(p.arquivo))!;
+      expect(p.html).toContain(`<h1>${cabecalhoDaPagina(t, CASAS[t.id]!)}</h1>`);
+    }
+    const botafogo = doClube.find((p) => p.arquivo === 'casa/botafogo/index.html')!.html;
+    expect(botafogo).toContain('<h1>Botafogo: títulos e recordes no Guerra de Torcidas</h1>');
+    expect(botafogo).toContain('<a href="/casa/flamengo/">Flamengo <span>o rival</span></a>');
+    for (const arquivo of ['index.html', 'public/sobre/index.html']) expect(ler(arquivo)).not.toMatch(/Casa d[aeo]s? /);
+  });
+
   it('bloco sem dado some, e o título não promete recorde que não existe', () => {
     const vitoria = doClube.find((p) => p.arquivo === 'casa/vitoria/index.html')!.html;
     expect(vitoria).not.toContain('Livro de recordes');
     expect(vitoria).toContain('<title>Vitória: títulos e estádio | Guerra de Torcidas, o jogo</title>');
+    expect(vitoria).toContain('<h1>Vitória: títulos e estádio no Guerra de Torcidas</h1>');
   });
 
   it('a mesma nota em vários anos sai uma vez só', () => {
