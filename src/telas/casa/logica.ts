@@ -92,6 +92,9 @@ export function dataDosRecordes(r: CasaDoClube['recordes']): string {
   return datas.length ? dataBR(datas[datas.length - 1]) : '';
 }
 
+/** Título do bloco das cores: clube sem desenho de camisa publicado não promete manto (docs/casa.md, seção 5). */
+export const tituloDasCores = (mantos: readonly unknown[]): string => (mantos.length ? 'Cores e manto' : 'Cores');
+
 /** Manto principal: o do período "tradicional" (ou o de menor ordem); os outros vão para o varal. */
 export function separarMantos<M extends Pick<MantoCasa, 'ordem' | 'periodo'>>(mantos: readonly M[]): { principal?: M; varal: M[] } {
   const ordenados = [...mantos].sort((a, b) => a.ordem - b.ordem);

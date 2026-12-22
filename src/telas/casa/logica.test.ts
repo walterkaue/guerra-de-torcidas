@@ -12,6 +12,7 @@ import {
   rotuloDaFonte,
   rotuloDasGoleadas,
   separarMantos,
+  tituloDasCores,
   totalDeTitulos,
 } from './logica';
 
@@ -77,6 +78,11 @@ describe('Casa do [time]: lógica', () => {
     expect(p[1].nome).toBe('Campeonato Paulista');
     expect(p[1].notas).toEqual([{ ano: 1973, nota: 'título dividido com a Portuguesa' }]);
     expect(totalDeTitulos(p)).toBe(4);
+  });
+
+  it('clube sem desenho de camisa: o bloco se chama só "Cores"', () => {
+    expect(tituloDasCores([])).toBe('Cores');
+    expect(tituloDasCores([{}])).toBe('Cores e manto');
   });
 
   it('manto principal é o tradicional, mesmo fora da ordem 1', () => {

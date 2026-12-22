@@ -17,7 +17,7 @@ import { textoForaDasMelhores } from '../jogo/lancesTextos';
 import { numero, placa, selo } from './blocos';
 import { motivoDoConfete } from '../jogo/confete';
 import { contar as contarFunil } from '../servidor/funil';
-import { contar, destaqueDaPeca, destaqueDoDuelo, destaqueDoRecorde, htmlResultado, htmlSelosDaPosicao, ligarConfete, ligarResultado, promoverDestaque } from './resultadoPadrao';
+import { avisarNovidade, contar, htmlDoDuelo, htmlResultado, htmlSelosDaPosicao, ligarConfete, ligarResultado, novidadeDoRecorde } from './resultadoPadrao';
 
 const SITE = 'https://torcida.kauewalter.com.br';
 const maiuscula = (s: string) => s.charAt(0).toLocaleUpperCase('pt-BR') + s.slice(1);
@@ -84,10 +84,8 @@ export function telaProvaResultado(root: HTMLElement, rota: Rota): void {
     frases,
     aviso: situacao ? { texto: situacao, forte: false } : null,
     situacao: situacao ? '' : selo('Tá no placar'),
-    destaques: [
-      cmp ? destaqueDoDuelo({ voce: total, outro: cmp.pontosDesafiante, nomeDoOutro: cmp.desafiante, venceu: cmp.venceu }) : null,
-      destaqueDoRecorde(fim.desempenho, 'prova'),
-    ],
+    duelo: cmp ? htmlDoDuelo({ voce: total, outro: cmp.pontosDesafiante, nomeDoOutro: cmp.desafiante, venceu: cmp.venceu }) : null,
+    novidades: [novidadeDoRecorde(fim.desempenho, 'prova')],
     selos: novoRecorde ? '' : htmlSelosDaPosicao(fim.desempenho, 'prova'),
     mensagem: textoShare,
     comDesafio: !!codigo,
@@ -113,7 +111,7 @@ export function telaProvaResultado(root: HTMLElement, rota: Rota): void {
   void import('./pecaNovaBloco').then((m) =>
     m.pecaNovaDoResultado({ alvo: root.querySelector<HTMLElement>('[data-peca-nova]'), contou: !!fim.desempenho && !situacao, carreira, comemorar }),
   )
-    .then((novas) => novas.length && promoverDestaque(root, destaqueDaPeca(novas.map((p) => p.nome))))
+    .then((novas) => novas.length && avisarNovidade(root))
     .catch(() => {});
 
   // Card personalizável (jogo.md 14.6): o Card abre a tela "Seu card" e o Stories manda o card com as escolhas guardadas.

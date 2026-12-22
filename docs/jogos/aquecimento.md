@@ -5,7 +5,7 @@
 ## Regra
 
 ### Aquecimento
-- No primeiro acesso o aquecimento não abre sozinho: quem é novo toca no time, passa pela triagem de idade e vai direto ao 1º pênalti (`jogos/contas.md`, "Primeiro acesso"). Ele abre sozinho, uma vez, só depois da escolha feita pelo "Jogar agora" do Início de quem ainda não tinha time. A estação 5 é palpite valendo, por isso a triagem vem antes.
+- No primeiro acesso o aquecimento não abre sozinho: quem é novo dá o chute de abertura, toca no time, passa pela triagem de idade e vai direto ao 1º pênalti (`jogos/contas.md`, "Primeiro acesso"). Ele abre sozinho, uma vez, só depois da escolha feita pelo "Jogar agora" do Início de quem ainda não tinha time. A estação 5 é palpite valendo, por isso a triagem vem antes.
 - 5 estações de um toque (~1 min), com barrinha 1/5…5/5 e 'Pular' sempre visível. Em cada uma, a mão animada faz o gesto uma vez com a frase, e a pessoa repete:
   1. Pênalti: 'Arraste da bola pro gol.'
   2. Defesa: 'Olhe o pé de apoio, marcado em amarelo, e toque onde pular.'

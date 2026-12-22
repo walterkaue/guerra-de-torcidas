@@ -88,28 +88,33 @@
   </head>
   <body>
     <div id="app"></div>
+    <script id="chute">
+      // Moldura do chute de abertura (docs/jogos/contas.md, "Primeiro acesso"): a 1ª tela de quem é novo aparece antes de o
+      // JS chegar; o campo de verdade entra no .chute-palco (src/telas/chuteCena.ts). Não deixa rastro: nada de guardar no
+      // aparelho, contar ou chamar o servidor (src/telas/casca.test.ts confere).
+      window.__chute =
+        '<main class="partida chute"><header class="hud"><h1 class="marca-pequena">Guerra <span>de Torcidas</span></h1>' +
+        '<a class="chute-pular" href="#" data-acao="pular">Pular ›</a></header>' +
+        '<div class="chute-palco"></div><p class="instrucao" aria-live="polite">Entrando em campo…</p>' +
+        '<div class="grito" role="status"><p class="grito-frase"></p></div>' +
+        '<p class="chute-links"><a href="#termos" data-acao="termos">Termos e privacidade</a><a href="#entrar" data-acao="outro-aparelho">Já jogo em outro aparelho</a></p></main>';
+    </script>
     <script id="casca">
-      // Casca da 1ª tela: quem é novo vê a marca, a pergunta e a dica antes de o JS chegar. É a mesma tela de
-      // src/telas/times.ts, que entra no lugar (src/telas/casca.test.ts confere os textos). Quem já tem time, ou veio
-      // por um link que abre outra tela, não vê.
+      // Casca da 1ª tela: quem é novo já vê a moldura do chute de abertura antes de o JS chegar. Quem já tem time, saiu da
+      // conta ou veio por um link que abre outra tela não vê.
       (function () {
         var q = new URLSearchParams(location.search);
         if (location.hash || q.has('d') || q.has('l') || q.has('p') || q.has('dia')) return;
         try {
-          if (JSON.parse(localStorage.getItem('gdt:prefs') || '{}').time) return;
+          var p = JSON.parse(localStorage.getItem('gdt:prefs') || '{}');
+          if (p.time || p.saiuDaConta) return;
         } catch (e) {}
-        var cartoes = '';
-        for (var i = 0; i < 18; i++) cartoes += '<span class="casca-cartao"></span>';
-        document.getElementById('app').innerHTML =
-          '<main class="tela times" aria-busy="true"><div class="times-cena"><p class="marca-pequena">Guerra <span>de Torcidas</span></p></div>' +
-          '<header class="cab-tela"><h1 class="titulo-tela">Qual é a sua torcida?</h1></header>' +
-          '<p class="campo-dica">Toque no seu time e já bate o 1º pênalti. Sem cadastro, sem baixar.</p>' +
-          '<div class="grade-times" aria-hidden="true">' + cartoes + '</div></main>';
+        document.getElementById('app').innerHTML = window.__chute;
       })();
     </script>
     <noscript>
       <p>Guerra de Torcidas é um jogo de futebol grátis no navegador: pênaltis, faltas e perguntas em partidas rápidas.</p>
-      <p>Cada ponto que você faz vai pro placar da sua torcida. <a href="/sobre/">Ver como funciona</a></p>
+      <p>Cada ponto que você faz vai pro placar da sua torcida. <a href="/sobre/">Ver como funciona</a> <a href="/casa/">Ver títulos e recordes dos clubes</a></p>
     </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>

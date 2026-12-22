@@ -1,4 +1,6 @@
 import { defineConfig } from 'vitest/config';
+import type { Plugin } from 'vite';
+import { paginasDaCasa } from './scripts/casa/paginas';
 
 // Os worktrees das sessões do Claude Code ficam em .claude/worktrees, dentro desta pasta.
 // Sem isto, o `vite` (e o `vitest` em modo watch) da pasta principal vigia também as
@@ -11,9 +13,20 @@ const pastaClaude = decodeURIComponent(new URL('./.claude', import.meta.url).pat
   '',
 );
 
+// Páginas da Casa para a busca (/casa/ e /casa/<id>/): saem dos dados revisados a cada build (docs/casa.md).
+const paginasDosClubes = (): Plugin => ({
+  name: 'paginas-da-casa',
+  apply: 'build',
+  async generateBundle() {
+    const sobre = await this.fs.readFile('public/sobre/index.html', { encoding: 'utf8' });
+    for (const p of paginasDaCasa(sobre)) this.emitFile({ type: 'asset', fileName: p.arquivo, source: p.html });
+  },
+});
+
 // Publicado na raiz de torcida.kauewalter.com.br, então base = '/'.
 export default defineConfig({
   base: '/',
+  plugins: [paginasDosClubes()],
   build: {
     target: 'es2022',
   },

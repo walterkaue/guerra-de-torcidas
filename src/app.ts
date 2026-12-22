@@ -29,8 +29,17 @@ export interface DadosResultado {
   frasesFinais: string[];
 }
 
+/** O gol do chute de abertura: a foto do campo com a bola na rede (só na memória, telas/chuteCena.ts). */
+export interface GolDeAbertura {
+  foto: string;
+  /** A bola entrou na metade esquerda: o adesivo vai para a direita, sem cobrir. */
+  naEsquerda: boolean;
+}
+
 export type Rota =
   | { tela: 'inicio' }
+  /** Chute de abertura (docs/jogo.md, "Primeiro acesso"): a 1ª tela de quem é novo. Não é partida: não passa pela triagem. */
+  | { tela: 'chute' }
   /** `aba`: abre direto numa aba do Ranking; `sub`, na sub-aba (o bloco Conquistas do Perfil abre Medalhas ou Galeria). */
   | { tela: 'ranking'; aba?: 'conquistas' | 'cidades' | 'temporada'; sub?: 'galeria' | 'campeas' | '52semanas' }
   | { tela: 'palpites' }
@@ -38,7 +47,7 @@ export type Rota =
   /** Código do torcedor (docs/jogo.md, seção 14.1): mostrar o código deste aparelho. */
   | { tela: 'outroAparelho' }
   /** Entrar com o código de outro aparelho; `codigo` vem do QR (nunca fica no endereço); `de` é para onde o voltar leva. */
-  | { tela: 'entrar'; codigo?: string; de?: 'perfil' | 'times' | 'convite' }
+  | { tela: 'entrar'; codigo?: string; de?: 'perfil' | 'times' | 'convite' | 'chute' }
   | { tela: 'admin' }
   | { tela: 'apoie' }
   /** Faixa etária (docs/jogo.md, seção 13): depois de responder, segue para `depois`. */
@@ -48,7 +57,7 @@ export type Rota =
   | { tela: 'feedback'; de?: string; tipo?: 'bug' | 'ideia' | 'outro' }
   /** `apelido` já leva ao campo do apelido (Perfil, "Escolher apelido"). */
   /** `desafio`: o código do X1 que segue junto (pênaltis com `partida`, Prova com `prova`, Lances com `lances`). */
-  /** `primeira`: primeiro acesso (docs/jogo.md 14.8), a primeira tela de quem é novo: sem voltar; um toque no time já entra. */
+  /** `primeira`: primeiro acesso (docs/jogo.md 14.8): sem voltar; um toque no time já entra. `gol`: veio do chute de abertura. */
   | {
       tela: 'times';
       depois?: 'partida' | 'primeiraDisputa' | 'inicio' | 'palpites' | 'prova' | 'timeDoDia' | 'lances' | 'perfil';
@@ -57,6 +66,7 @@ export type Rota =
       lance?: string;
       apelido?: boolean;
       primeira?: boolean;
+      gol?: GolDeAbertura;
       /** Aberta pelo convite do desafio ("Outro time" ou "Escolher meu time"): "Bora pro jogo" conta o "aceitou". */
       convite?: boolean;
     }

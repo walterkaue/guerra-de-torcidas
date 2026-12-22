@@ -50,3 +50,13 @@
   font-size: 14px;
   opacity: 0.85;
 }
+
+/* Motivos do "Deu problema": um por linha, para o texto inteiro caber a 360 px. */
+.curtiu-botoes.curtiu-motivos {
+  grid-template-columns: 1fr;
+}
+
+.curtiu-motivos button {
+  padding: 6px 12px;
+  text-align: left;
+}

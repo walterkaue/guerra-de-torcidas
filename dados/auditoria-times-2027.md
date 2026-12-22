@@ -1,6 +1,6 @@
 # Conteúdo dos 4 times de 2027: escrita e auditoria (15/12/2026)
 
-Tarefa CONTEUDO-4-TIMES. **Conferência em 19/12/2026** (depois do ok do Kauê): 105 das 107 linhas da Casa e as 40 perguntas viraram `revisada`; os 4 saíram de `SEM_CASA_AINDA`. Ficam em `rascunho` o manto do Vila Nova ("lisa" sem fonte) e o sócio do Vila Nova (sem o bloco por enquanto), e os 7 lances (falta a conferência deles). Nada foi ao ar: publicar é decisão do Kauê, e importar as perguntas pede o link do Supabase.
+Tarefa CONTEUDO-4-TIMES. **Conferência em 19/12/2026** (depois do ok do Kauê): 105 das 107 linhas da Casa e as 40 perguntas viraram `revisada`; os 4 saíram de `SEM_CASA_AINDA`. Ficam em `rascunho` o manto do Vila Nova ("lisa" sem fonte) e o sócio do Vila Nova (sem o bloco por enquanto), e os 7 lances (falta a conferência deles). **A Casa dos 4 foi ao ar em 22/12/2026**, com o ok do Kauê e sem o desenho da camisa: os mantos de Novorizontino, Juventude e Fortaleza voltaram a `rascunho` (listras e faixas pedem licença do clube, segundo o advogado). Importar as perguntas pede o link do Supabase.
 
 ## Como foi feito
 

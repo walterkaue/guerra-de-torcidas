@@ -19,7 +19,7 @@
   z-index: 5;
 }
 
-/* 1ª tela de quem é novo: a marca e um pênalti desenhado, de ponta a ponta. A casca do index.html usa as mesmas classes. */
+/* 1ª tela de quem é novo: a marca e um pênalti desenhado, de ponta a ponta. Fica para quem não veio do chute de abertura. */
 .times:has(.times-cena) {
   gap: 10px;
 }
@@ -51,6 +51,49 @@
   text-wrap: balance;
 }
 
+/* Depois do chute de abertura: a foto do gol que a pessoa fez e o adesivo por cima. */
+.times-cena.com-gol {
+  position: relative;
+  height: calc(150px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 0 0;
+  overflow: hidden;
+  background: #07160d;
+}
+
+.chute-foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.times-cena .adesivo {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  margin: 0;
+  padding: 3px 12px;
+  font-family: var(--fonte-placar);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.15;
+  transform: rotate(-5deg);
+}
+
+.times-cena.na-esquerda .adesivo {
+  right: 12px;
+  left: auto;
+  transform: rotate(5deg);
+}
+
+.times-cena.com-gol .adesivo:not([hidden]) {
+  animation: none;
+}
+
+.times-cena.com-gol ~ .cab-tela .titulo-tela {
+  text-wrap: balance;
+}
+
 /* Tela estreita: a marca não encosta na bola. */
 @media (max-width: 375px) {
   .times-cena .marca-pequena {
@@ -64,16 +107,13 @@
     height: calc(88px + env(safe-area-inset-top));
   }
 
+  .times-cena.com-gol {
+    height: calc(104px + env(safe-area-inset-top));
+  }
+
   .times-cena .marca-pequena {
     font-size: 28px;
   }
-}
-
-/* Cartões vazios da casca, enquanto o jogo baixa. */
-.casca-cartao {
-  min-height: 72px;
-  border-radius: 12px;
-  background: rgba(245, 245, 240, 0.08);
 }
 
 /* Primeiro acesso: o toque no time já entra. O cartão tocado fica marcado enquanto salva; os outros apagam. */

@@ -38,7 +38,7 @@ import {
   clubesDoTipo,
   conviteLances,
   fraseNeutraDoX1,
-  idsDoLanceDoDia,
+  itemDoLanceDoDia,
   itensDaTelaUnica,
   itensDoFiltro,
   placarDoX1,
@@ -49,30 +49,30 @@ import {
   type ItemUnico,
   type TipoDaTela,
 } from '../jogo/lancesTelaUnica';
-import { itemPenaltis, lanceDoDia } from '../jogo/regraLances';
+import { itemPenaltis } from '../jogo/regraLances';
 import { diaBrasilia } from '../servidor/tempo';
 import { escolherFrase } from '../narrador/escolher';
 import { contextoDoTime } from '../narrador/sessao';
 import type { Desempenho } from '../jogo/posicao';
+import { notaDosLances } from '../jogo/suaNota';
 import * as SERVIDOR from '../servidor/api';
 import { ErroServidor, type PedidoLances } from '../servidor/api';
 import { comMotivo, preencherAviso } from '../servidor/motivo';
-import { sincronizarTorcedor } from '../servidor/torcedor';
+import { sincronizarParaJogar } from '../servidor/torcedor';
 import { sorteadorDeFrase } from './cardPersonalizado';
 import { mostrarCarreiraNoResultado, nivelParaCard } from './carreira';
 import { abas, aoTocarNoEstado, cabecalhoTela, estado, marcarAba, numero, placa, selo } from './blocos';
 import { ligarEfeitoNoRanking } from './efeitoRanking';
 import {
+  avisarNovidade,
   contar,
-  destaqueDaPeca,
-  destaqueDoDuelo,
-  destaqueDoRecorde,
-  destaqueDoTop3,
+  htmlDoDuelo,
   htmlResultado,
   htmlSelosDaPosicao,
   ligarConfete,
   ligarResultado,
-  promoverDestaque,
+  novidadeDoRecorde,
+  novidadeDoTop3,
 } from './resultadoPadrao';
 import {
   LANCES_POR_PARTIDA,
@@ -209,7 +209,14 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
   let quemChamouX1: { boneco: unknown; timeId: string; apelido: string | null; tentativas: TentativaDoDesafio[] | null } | null = null;
   let limparJogo: (() => void) | null = null;
   let filtroAlbum: FiltroAlbum = 'todos';
-  const medalhasDoAlbum = criarMedalhasDoAlbum(() => servidor().then((s) => s.minhasMedalhas()));
+  const medalhasDoAlbum = criarMedalhasDoAlbum(() => {
+    const lidas = servidor().then((s) => s.minhasMedalhas());
+    // Aparelho que nunca entrou não tem medalha: mostra zero na hora, sem esperar a entrada anônima (que segue por trás)
+    // nem dizer que está sem conexão.
+    if (prefs.get().sincronizado || FALSO) return lidas;
+    lidas.catch(() => {});
+    return Promise.resolve([]);
+  });
   /** As partidas valendo do dia já foram (o servidor disse): a partida avisa que vai de treino. */
   let valendoEsgotado = false;
   // ?disputasFalsas enche a lista em desenvolvimento, enquanto o catálogo está em rascunho (src/dev/disputasFalsas.ts).
@@ -224,7 +231,7 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
   // ---------- tela única (jogo.md 14.7) ----------
   const itensDaTela = (): ItemUnico[] => itensDaTelaUnica(LANCES, catalogoDisputas);
   /** O Lance do Dia sorteia entre todos os itens: disputas e lances (a mesma lista da Home). */
-  const idDoLanceDoDia = (): string | null => lanceDoDia(diaBrasilia(), idsDoLanceDoDia(LANCES, catalogoDisputas));
+  const idDoLanceDoDia = (): string | null => itemDoLanceDoDia(diaBrasilia(), LANCES, catalogoDisputas);
   const disputaDoItem = (id: string): Disputa | undefined => catalogoDisputas.find((d) => itemPenaltis(d.id) === id);
   const faixaDoCard = (l: Lance): string => {
     const f = faixaNaTela(l);
@@ -587,7 +594,9 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
     // Funil do X1: terminou a partida de um X1 recebido (resultado() roda uma vez por partida).
     if (x1Recebido) contarFunil({ ev: 'terminou', tipo: 'x1_lances', x1: x1Recebido });
     const desfechos = resultados.map((r) => r.desfecho);
-    const textoShare = textoShareLances(conviteLances(pontos, paraTime, !!codigoX1), emojisDaPartida(desfechos), medalhas[0] ?? null, link);
+    // "Sua nota": só com a partida fechada pelo servidor e sem suspeita.
+    const nota = fim && !fim.sobSuspeita ? notaDosLances(resultados) : null;
+    const textoShare = textoShareLances(conviteLances(pontos, paraTime, !!codigoX1, nota?.valor), emojisDaPartida(desfechos), medalhas[0] ?? null, link, nota?.zoeira);
     // Telão e lista: as 3 tentativas do mesmo lance, o título do lance uma vez só.
     const tituloDoLance = lances[0].titulo;
     const cmp = fim?.comparacao ?? null;
@@ -650,6 +659,7 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
         </section>`,
       // Sem valer pontos (limite do dia, sem conexão), não mostra o total: o aviso explica.
       pontos: !valendo ? null : { total: pontos, paraTime },
+      nota,
       detalhe: placa(
         `<ul class="resumo-lances">
           ${lances
@@ -672,25 +682,24 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
         : valendo && situacao.tipo === 'ranking' && outro
           ? selo('Tá no placar')
           : '',
-      // Destaque da dobra: o desafio recebido, a medalha nova, o recorde ou as 3 melhores do dia (a peça chega depois).
-      destaques: [
-        cmp ? (() => {
-          const x = placarDoX1(pontos, cmp);
-          return destaqueDoDuelo({ voce: x.voce, outro: x.outro, nomeDoOutro: x.nomeDoOutro, venceu: x.venceu });
-        })() : null,
+      duelo: cmp ? (() => {
+        const x = placarDoX1(pontos, cmp);
+        return htmlDoDuelo({ voce: x.voce, outro: x.outro, nomeDoOutro: x.nomeDoOutro, venceu: x.venceu });
+      })() : null,
+      novidades: [
         medalhas.length
           ? { tipo: 'medalha', html: `<div class="selos">${medalhas.map((t) => selo(`${icone('estrela')} ${esc(t)}`, 'ouro')).join('')}</div>` }
           : null,
-        destaqueDoRecorde(desempenho, 'lances'),
-        destaqueDoTop3(linhaMelhores),
+        novidadeDoRecorde(desempenho, 'lances'),
+        novidadeDoTop3(linhaMelhores),
       ],
       selos: desempenho?.novoRecorde ? '' : htmlSelosDaPosicao(desempenho, 'lances'),
       mensagem: textoShare,
-      // O desafio recebido não gera código; sem rede ou sem valer, também não: o "Mandar no grupo" de hoje, com o card.
+      // O desafio recebido não gera código; sem rede ou sem valer, também não: "Mandar no grupo", com o card.
       comDesafio: !!codigoX1 && valendo,
       mandarCard: true,
       maisUma: 'Mais uma',
-      linhaDoRodape: ehPrimeiraPartida(prefs.get(), !!x1Recebido) ? LINHA_DE_AMANHA : undefined,
+      linhaDeAmanha: ehPrimeiraPartida(prefs.get(), !!x1Recebido) ? LINHA_DE_AMANHA : undefined,
     });
     if (cmp) void import('./bustosDoDuelo').then((m) => m.bustosDoDuelo(root, quemChamouX1?.boneco, quemChamouX1?.timeId));
     contar(root.querySelector<HTMLElement>('[data-contador]'), pontos);
@@ -741,7 +750,7 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
         bronzeNoDev: true,
       }),
     )
-      .then((novas) => novas.length && promoverDestaque(root, destaqueDaPeca(novas.map((p) => p.nome))))
+      .then((novas) => novas.length && avisarNovidade(root))
       .catch(() => {});
     // Efeito no ranking: selo "No ranking em 1 min" que vira "Subiu de 5º pra 3º" (mesmo fluxo dos pênaltis).
     let pararEfeito: (() => void) | null = null;
@@ -1371,13 +1380,13 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
       try {
         const api = await servidor();
         // Time e apelido precisam estar no servidor; sessão nova (aparelho limpo) regrava.
-        if (!FALSO) await sincronizarTorcedor();
+        if (!FALSO) await sincronizarParaJogar();
         const pedir = async (pedido: PedidoLances) => {
           try {
             return await api.novaPartidaLances(pedido);
           } catch (e) {
             if (!(e instanceof ErroServidor) || e.codigo !== 'sem_time') throw e;
-            await sincronizarTorcedor(true);
+            await sincronizarParaJogar(true);
             return await api.novaPartidaLances(pedido);
           }
         };

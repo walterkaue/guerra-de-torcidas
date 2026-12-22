@@ -23,6 +23,7 @@ import {
   rotuloDaFonte,
   rotuloDasGoleadas,
   separarMantos,
+  tituloDasCores,
   totalDeTitulos,
 } from './logica';
 import { linkDoSocio, primeiroCliqueDoDia, socioParaMostrar, textosDoSocio } from './socio';
@@ -229,7 +230,7 @@ function blocoCores(casa: CasaDoClube, time: Time): string {
   if (!casa.historiaCores && !casa.apelidos.length && !casa.mantos.length) return '';
   const { principal: tradicional, varal } = separarMantos(casa.mantos);
   return `<details class="bloco-casa">
-    <summary class="rotulo">Cores e manto</summary>
+    <summary class="rotulo">${tituloDasCores(casa.mantos)}</summary>
     <div class="bloco-corpo">
       ${tradicional ? `<div class="manto-principal">${svgManto(tradicional, `Manto tradicional ${time.artigo === 'a' ? 'da' : 'do'} ${time.nome}`)}</div>` : ''}
       ${casa.historiaCores ? `<p class="historia">${esc(casa.historiaCores)}</p>` : ''}

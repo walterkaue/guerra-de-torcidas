@@ -1,41 +1,29 @@
-// Resultado em duas camadas (B02 + C02, Rota B de 09/11/2026; docs/visual.md, "Resultado"): a ordem do destaque
-// único da primeira dobra e a prévia da mensagem que o "Desafiar a galera" manda. Puro, sem DOM.
+// Resultado em duas camadas (docs/visual.md, "Resultado"): o que fica na primeira dobra, o que desce para "Ver detalhes
+// da partida" e a prévia da mensagem que o "Desafiar a galera" manda. Puro, sem DOM.
+
+/** Novidade da partida: desce para o topo de "Ver detalhes da partida", uma por linha, nesta ordem. */
+export const ORDEM_DAS_NOVIDADES = ['medalha', 'recorde', 'top3'] as const;
+export type TipoNovidade = (typeof ORDEM_DAS_NOVIDADES)[number];
+
+const lugar = (t: TipoNovidade) => ORDEM_DAS_NOVIDADES.indexOf(t);
+
+export const ordenarNovidades = <T extends { tipo: TipoNovidade }>(lista: readonly T[]): T[] =>
+  [...lista].sort((a, b) => lugar(a.tipo) - lugar(b.tipo));
+
+/** Estrela no "Ver detalhes da partida": tem medalha ou recorde lá dentro. Entrar nas 3 melhores do dia é comum demais. */
+export const temEstrela = (lista: readonly { tipo: TipoNovidade }[]): boolean => lista.some((n) => n.tipo !== 'top3');
 
 /**
- * O destaque da dobra é um só, o primeiro desta lista que a partida tiver: aviso de partida sem valer > resultado do
- * desafio recebido > medalha ou troféu novo > peça nova no vestiário > recorde novo > entrou nas 3 melhores do dia >
- * a melhor frase do narrador.
+ * Uma frase só na placa dos pontos: a zoeira da "Sua nota" ou, sem nota, a melhor do narrador. No desafio recebido, o
+ * placar do desafio ocupa esse lugar. As que sobram vão para os detalhes.
  */
-export const ORDEM_DO_DESTAQUE = ['aviso', 'desafio', 'medalha', 'peca', 'recorde', 'top3', 'frase'] as const;
-export type TipoDestaque = (typeof ORDEM_DO_DESTAQUE)[number];
-
-const lugar = (t: TipoDestaque) => ORDEM_DO_DESTAQUE.indexOf(t);
-
-/** O destaque entre os que a partida tem (null: nenhum). */
-export function escolherDestaque(tem: Iterable<TipoDestaque>): TipoDestaque | null {
-  let melhor: TipoDestaque | null = null;
-  for (const t of tem) if (melhor === null || lugar(t) < lugar(melhor)) melhor = t;
-  return melhor;
+export function dividirFrases(o: { zoeira: string | null; frases: readonly string[]; comDuelo: boolean }): {
+  naPlaca: string | null;
+  nosDetalhes: string[];
+} {
+  const todas = o.zoeira ? [o.zoeira, ...o.frases] : [...o.frases];
+  return o.comDuelo ? { naPlaca: null, nosDetalhes: todas } : { naPlaca: todas[0] ?? null, nosDetalhes: todas.slice(1) };
 }
-
-/** Candidato a destaque: o tipo e, se for um resumo que só existe na dobra, `soNaDobra` (a versão inteira já está nos detalhes). */
-export interface Candidato {
-  tipo: TipoDestaque;
-  soNaDobra?: boolean;
-}
-
-/**
- * Divide os candidatos: o destaque da dobra e o que desce para o topo dos detalhes. A frase não desce por aqui (fica
- * na lista das frases) e o resumo `soNaDobra` some (a versão inteira já está nos detalhes).
- */
-export function dividirDestaques<T extends Candidato>(candidatos: readonly T[]): { destaque: T | null; resto: T[] } {
-  const tipo = escolherDestaque(candidatos.map((c) => c.tipo));
-  const destaque = candidatos.find((c) => c.tipo === tipo) ?? null;
-  return { destaque, resto: candidatos.filter((c) => c !== destaque && c.tipo !== 'frase' && !c.soNaDobra) };
-}
-
-/** Um destaque que chegou depois (peça nova, medalha da disputa) só toma o lugar de um que vem depois dele na ordem. */
-export const passaNaFrente = (novo: TipoDestaque, atual: TipoDestaque | null): boolean => atual === null || lugar(novo) < lugar(atual);
 
 // ---------------------------------------------------------------- a mensagem
 

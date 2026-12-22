@@ -1,0 +1,59 @@
+/* Chute de abertura (index.html, <script id="chute">; telas/chuteDeAbertura.ts e chuteCena.ts): a tela da partida, com a
+   marca no lugar do placar e os links no pé. O campo ocupa o que sobra, sem rolar. */
+.chute .hud {
+  justify-content: space-between;
+  min-height: calc(60px + env(safe-area-inset-top));
+  padding-inline: 16px 8px;
+}
+
+.chute .marca-pequena {
+  margin: 0;
+}
+
+.chute-pular,
+.chute-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--texto-suave);
+  font-size: 15px;
+  text-underline-offset: 3px;
+}
+
+.chute-pular {
+  padding-inline: 8px;
+}
+
+.chute-palco {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  /* O mesmo verde do gramado, para o campo entrar sem piscar. */
+  background: linear-gradient(#04130a 0 24%, #14532d 24%);
+}
+
+.chute .aq-canvas {
+  border-radius: 0;
+}
+
+.chute .grito-frase {
+  font-family: var(--fonte-placar);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.chute .grito-frase:empty {
+  display: none;
+}
+
+.chute-links {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0 16px env(safe-area-inset-bottom);
+  background: var(--placa);
+}

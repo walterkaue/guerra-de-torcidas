@@ -469,6 +469,28 @@ Colunas do gol: 0 e 2 são os cantos, 1 é o meio. Linhas: 0 é baixo, 1 é alto
 - Cinco defesas! A torcida {do_time} já tá encomendando estátua.
 - ⭐ 5 de 5! O gol pediu folga porque não teve trabalho.
 
+### Sua nota (texto fixo pela situação, sem sorteio; `src/jogo/suaNota.ts`)
+
+Uma linha curta (até 42 letras) embaixo da nota de 0 a 10, na tela e na mensagem do WhatsApp. Fala do erro que mais apareceu nos chutes e tem de ser verdade com um chute só daquele tipo. Zoa a jogada, nunca a pessoa.
+
+- **Nota 9 ou mais:** Essa vai pra moldura. · A rede ainda tá balançando. · Dá pra passar no telão.
+- **Nota 7 ou mais, sem chute errado:** A rede trabalhou hoje. · Faltou pouco pra moldura. · Goleiro buscando bola no fundo.
+- **Pra fora:** A arquibancada ganhou uma bola. · Teve bola indo parar na rua. · Teve bola errando o endereço.
+- **O goleiro pegou:** O goleiro saiu de luva quente. · A luva do goleiro trabalhou. · Teve bola no colo do goleiro.
+- **Trave:** A trave entrou na marcação. · Teve beijo na trave. · A trave jogou contra.
+- **Barreira:** A barreira fez hora extra. · Teve bola cumprimentando a barreira. · A barreira não abriu nem com jeitinho.
+- **Abaixo de 7, sem chute errado:** Passou de ano raspando. · Deu pro gasto. · Entrou, mas sem moldura.
+- **Nota 2,5 ou menos:** A bola pediu substituição. · Bola pro centro que tem jogo de volta. · Dia de treino. Amanhã tem mais.
+
+No convite: "Te desafio nos pênaltis: fiz 27 pro São Paulo, nota 4,5. Faz mais?".
+
+### Linha do que tem depois (texto fixo, sem sorteio; `src/jogo/palpiteAberto.ts` e `src/jogo/depoisDaPrimeira.ts`)
+
+No máximo uma no resultado, e só informa: sem prazo, contagem nem "fecha em".
+
+- Time com jogo aberto e sem palpite: "{Mandante} x {Visitante}", "Dom 17/01, 17h. Qual é o seu palpite?" e o botão "Palpitar".
+- 1ª partida do aparelho: Amanhã tem Time do Dia novo. Volta aí!
+
 ## 6. Desafio (por link)
 
 O texto que vai com o link é fixo, sem sorteio (`src/jogo/convites.ts`): "Te desafio nos pênaltis: fiz {pontos} {pro_time}. Faz mais?", e o mesmo formato nos Lances e na Prova. Por isso não existe a situação `desafio_convite`.
@@ -484,7 +506,11 @@ A tela que o link abre antes do primeiro chute. Mesmo tom de resenha, neutra de 
 - **Quem já joga:** "Você joga pelo {time}" / "pela {time}" e o botão "Encarar o desafio".
 - **Avisos no lugar da placa:** "Apitou o fim: esse desafio valia 7 dias. Bora outro!", "Esse desafio não existe mais. Bora outro!" e "Sem rede: o desafio não carregou." (com "Tentar de novo").
 - **Triagem vinda do convite:** "Desafio de {apelido} nos pênaltis / nos Lances / na Prova" e "Você entra pelo {time}. {pontos} pontos pra bater."
-- **Escolha do time sem convite:** "Toque no seu time e já bate o 1º pênalti. Sem cadastro, sem baixar." (o apelido é só do Perfil). Com o time no link: a faixa "Entrar pelo {time}" / "pela {time}", o botão "Outro time" e "Dá pra trocar depois no Perfil.".
+- **Chute de abertura:** faixa "Entrando em campo…" enquanto o jogo baixa, "Chute de abertura: arraste da bola pro gol.", "Arraste pra cima, na direção do gol." (arraste que não vira chute) e "Não entrou. Bola na marca: bate de novo!"; adesivo "GOL!"; "Pular ›" no alto.
+- **Escolha do time depois do chute:** "Esse gol vai pra qual torcida?" e "Esse foi o chute de abertura. Os próximos já valem ponto pro seu time.". Com o time no link: "Esse gol vai pro {time}?" / "pra {time}?", a faixa "Vai pro {time}", o botão "Outro time" e "O link veio com o {time}. Dá pra trocar depois no Perfil.".
+- **Placa do lance que veio no link** (escolha do time e triagem): o título do lance e "{clube}, {ano}. Agora quem bate é você.".
+- **Triagem do primeiro acesso:** "Você entra pelo {time}" / "pela {time}" e "O próximo pênalti já vale ponto.".
+- **Escolha do time sem convite e sem chute** (saiu da conta, voltou do convite vencido): "Toque no seu time e já bate o 1º pênalti. Sem cadastro, sem baixar."; com o time guardado, a faixa "Entrar pelo {time}" / "pela {time}".
 
 ### `desafio_vitoria` — você venceu quem te desafiou
 - Venceu o desafio! Agora o placar fala por você.

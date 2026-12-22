@@ -25,9 +25,11 @@ import { telaInicio } from './telas/inicio';
 import { ligarAvisoDeSaida } from './telas/saida';
 import { telaTriagem } from './telas/triagem';
 import { telaTimes } from './telas/times';
+import { telaChute } from './telas/chuteDeAbertura';
 import { telaRanking } from './telas/ranking';
 import { telaFeedback } from './telas/feedback';
-import { telaCarregando, telaSemRede } from './telas/esqueleto';
+import { telaCarregando, telaSemRede, telaVersaoNova } from './telas/esqueleto';
+import { porQueFaltou, rotaRetomada } from './telas/pedacoQueFaltou';
 import { registrarServiceWorker } from './pwa';
 import { ligarRegistroDeErros } from './servidor/erros';
 import { ligarToqueDosBotoes } from './telas/toque';
@@ -45,7 +47,8 @@ type Tela = Parameters<typeof registrarTela>[1];
 /**
  * Tela que só baixa o código quando abre: as telas de jogo (cenas, bonecos, palpites) são mais da
  * metade do JS, e a Home abre mais rápido no 3G sem elas. Enquanto baixa, mostra o esqueleto da tela;
- * sem rede, oferece tentar de novo. Depois que a Home abre, `preaquecer` baixa tudo por trás.
+ * sem rede, oferece tentar de novo; se saiu versão nova com a aba aberta, a página recarrega sozinha uma vez e volta
+ * para cá (telas/pedacoQueFaltou.ts). Depois que a Home abre, `preaquecer` baixa tudo por trás.
  */
 function sobDemanda(rotulo: string, carregar: () => Promise<Tela>): Tela {
   return (root, rota) => {
@@ -59,10 +62,11 @@ function sobDemanda(rotulo: string, carregar: () => Promise<Tela>): Tela {
           const fim = tela(root, rota);
           if (typeof fim === 'function') limpar = fim;
         },
-        () => {
-          if (saiu) return;
-          root.innerHTML = telaSemRede();
-          root.querySelector('[data-tentar]')?.addEventListener('click', tentar);
+        async () => {
+          const motivo = await porQueFaltou(rota);
+          if (saiu || motivo === 'recarregar') return;
+          root.innerHTML = motivo === 'avisar' ? telaVersaoNova() : telaSemRede();
+          root.querySelector('[data-tentar]')?.addEventListener('click', motivo === 'avisar' ? () => location.reload() : tentar);
           root.querySelector('[data-inicio]')?.addEventListener('click', () => irPara({ tela: 'inicio' }));
         },
       );
@@ -89,6 +93,7 @@ const TELAS_DE_JOGO = {
 registrarTela('inicio', telaInicio);
 // O convite do desafio por link (C06) abre no caminho inicial, sem baixar telas de jogo nem catálogos.
 registrarTela('convite', telaConvite);
+registrarTela('chute', telaChute);
 registrarTela('times', telaTimes);
 registrarTela('ranking', telaRanking);
 registrarTela('feedback', telaFeedback);
@@ -197,8 +202,10 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
   // De qual rede a pessoa chegou (?de=tt, lista fechada): conta uma vez por carga e some do endereço; o resto fica.
   origem.chegar(location.search);
   if (semOrigem(location.search) !== location.search) history.replaceState(null, '', `${location.pathname}${semOrigem(location.search)}${location.hash}`);
+  // A página recarregou sozinha porque saiu versão nova: volta para onde a pessoa ia, sem contar a abertura de novo.
+  const retomada = rotaRetomada();
   // Funil do X1: o link que abriu o jogo, contado uma vez por carga (antes de rotaDoHash limpar o endereço).
-  {
+  if (!retomada) {
     const x1d = desafioDoLink();
     const x1l = desafioLancesDoLink();
     const x1p = desafioProvaDoLink();
@@ -213,6 +220,7 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
   // Link de desafio (?d=, ?l=, ?p=): a tela do convite, sem a Home atrás (C06, jogo/conviteDesafio.ts).
   const convite = conviteDoLink({ d: desafioDoLink(), l: desafioLancesDoLink(), p: desafioProvaDoLink() });
   const entrada: Rota =
+    retomada ??
     rotaDoHash() ??
     (convite
       ? { tela: 'convite', tipo: convite.tipo, codigo: convite.codigo }
@@ -222,8 +230,8 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
         : { tela: 'times', depois: 'timeDoDia' }
       : { tela: 'inicio' });
   const semTriagem = entrada.tela === 'admin' || entrada.tela === 'termos' || entrada.tela === 'entrar';
-  // Primeiro acesso (docs/jogo.md 14.8): quem é novo começa pela escolha do time; um toque no time leva à triagem e
-  // à 1ª disputa de pênaltis do time (times.ts). Link de desafio vai à tela do convite, que oferece as faixas.
+  // Primeiro acesso (docs/jogo.md 14.8): quem é novo começa pelo chute de abertura, que leva à escolha do time; um
+  // toque no time leva à triagem e à 1ª disputa de pênaltis do time (times.ts). Aparelho que saiu da conta não chuta. Link de desafio vai à tela do convite, que oferece as faixas.
   const comDesafio = !!convite;
   // No 4G ruim, o convite vem antes do resto da Home e das telas de jogo (telas/primeiraTela.ts). Só quando a
   // entrada é o convite (#termos, #perfil e companhia não seguram nada); a tela libera quando a placa resolve.
@@ -243,7 +251,7 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
   // Só em desenvolvimento: ?resultadoFalso=<cenário> abre o resultado com dados de mentira (src/dev/resultadoFalso.ts).
   else if (import.meta.env.DEV && new URLSearchParams(location.search).has('resultadoFalso'))
     void import('./dev/resultadoFalso').then((m) => m.abrirResultadoFalso(new URLSearchParams(location.search).get('resultadoFalso')));
-  else if (comecaPelaEscolha({ jaTinhaTime: jaJoga, tela: entrada.tela, comDesafio })) irPara({ tela: 'times', depois: 'primeiraDisputa', primeira: true });
+  else if (comecaPelaEscolha({ jaTinhaTime: jaJoga, tela: entrada.tela, comDesafio })) prefs.get().saiuDaConta ? irPara({ tela: 'times', depois: 'primeiraDisputa', primeira: true }) : irPara({ tela: 'chute' });
   else if (entrada.tela === 'convite') irPara(entradaDoConvite(convite!, jaJoga, !!faixaDoAparelho()));
   else irPara(jaJoga && !faixaDoAparelho() && !semTriagem ? { tela: 'triagem', depois: entrada } : entrada);
   // Só em desenvolvimento: ?cardFalso abre a tela "Seu card" com dados de mentira (src/dev/cardFalso.ts).

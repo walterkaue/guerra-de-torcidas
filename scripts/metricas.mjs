@@ -284,15 +284,15 @@ export function secoesDoFunil() {
        order by case tipo when 'triagem' then 0 when 'escolha_time' then 1 when 'aquecimento' then 2 else 3 end, jogo, x1 desc`,
     ],
     [
-      'De onde veio (últimos 30 dias, por dia e rede; chegou = abriu com ?de=, entrou = escolheu o time na mesma visita)',
-      `select dia, tipo as rede,
+      'De onde veio (últimos 30 dias, por dia, rede e por onde o link foi; chegou = abriu com ?de=, entrou = escolheu o time na mesma visita; "não informado" = o link só dizia a rede)',
+      `select dia, tipo as rede, coalesce(nullif(meio, ''), 'não informado') as por_onde,
          coalesce(sum(n) filter (where evento = 'chegou'), 0) as chegou,
          coalesce(sum(n) filter (where evento = 'entrou'), 0) as entrou,
          case when coalesce(sum(n) filter (where evento = 'chegou'), 0) = 0 then '-'
            else round(100.0 * coalesce(sum(n) filter (where evento = 'entrou'), 0) / sum(n) filter (where evento = 'chegou')) || '%' end as entrou_por_chegou
        from public.funil_contagem
        where evento in ('chegou', 'entrou') and dia >= public.hoje_brasilia() - 29
-       group by dia, tipo order by dia desc, chegou desc, tipo`,
+       group by dia, tipo, meio order by dia desc, tipo, chegou desc, meio`,
     ],
   ];
 }

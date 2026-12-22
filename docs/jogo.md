@@ -48,14 +48,13 @@ Minigames de futebol de 30 segundos em que **cada ponto que você faz vai para o
 
 ### Times do jogo
 - **24 times:** os 20 clubes da Série A 2026 e os 4 que subiram para a Série A 2027 (Novorizontino, Juventude, Vila Nova e Fortaleza), mais "Outro time". **Quem entra não sai:** um time que cai na Série A de verdade segue no jogo. A lista de 2028 se decide no fim de 2027.
-- Os 4 de 2027 valem em tudo desde a publicação (escolha, ranking da semana, Palpite) e entram nas divisões das torcidas em 01/02/2027, na Série B (`jogos/rankings.md`). Casa do [time] e perguntas da Prova deles chegam em janeiro; até lá, a Casa não lista o clube e a Prova sorteia só entre clubes com perguntas.
+- Os 4 de 2027 valem em tudo desde a publicação (escolha, ranking da semana, Palpite) e entram nas divisões das torcidas em 01/02/2027, na Série B (`jogos/rankings.md`). As perguntas da Prova deles chegam em janeiro; até lá, a Prova sorteia só entre clubes com perguntas.
 - **Só nome, cores e artigo (o/a).** Nada de escudo, uniforme oficial, mascote, hino ou foto de jogador. O artigo serve para o narrador acertar "do"/"da", "pro"/"pra".
 - **Camiseta lisa:** batedores em camiseta lisa nas 2 cores do time, sem escudo, listras, patrocínio ou desenho que imite a camisa. **Uniforme 1** (cor 1) e **uniforme 2** (cores invertidas), sorteado a cada partida; se os dois times ficarem parecidos, o adversário troca.
 - **Goleiros:** camiseta lisa num tom forte (amarelo, verde-limão, ciano, rosa ou lilás), que contraste com os dois times e com o outro goleiro.
 - **Card do time ("faixa de placar"):** cor 1 cheia, faixa reta na cor 2 embaixo (~1/4 da altura) e, nos clubes de três cores, um filete da 3ª cor. Nome em Barlow Condensed, caixa alta, cor de texto por `corDeTexto`. O mesmo desenho para todos: **nenhum padrão que imite a camisa**.
-- **Única exceção de desenho de camisa:** o manto da Casa do [time], com o padrão tradicional e sem escudo, símbolo, patrocínio ou fornecedor (`docs/casa.md`).
-- **Jogadores fictícios:** nenhum boneco imita jogador real, nem por número, tom de pele ou cabelo. Duas exceções, aceitas pelo Kauê cientes do risco de imagem:
-  - nos lances em que quem bateu foi o goleiro (hoje só o Gol 100), o batedor vai de goleiro (roupa lisa nas cores do dia, sem nome, número, rosto ou cabelo da pessoa);
+- **Única exceção de desenho de camisa:** o manto da Casa do [time], com o padrão tradicional e sem escudo, símbolo, patrocínio ou fornecedor; os 4 times de 2027 ficam sem o desenho (`docs/casa.md`, seção 5).
+- **Jogadores fictícios:** nenhum boneco imita jogador real, nem por número, tom de pele, cabelo ou roupa: nenhum lance tem roupa própria, nem o que foi batido por um goleiro. Uma exceção, aceita pelo Kauê ciente do risco de imagem:
   - o batedor da pessoa é o boneco montável dela, com o número que ela escolheu (`jogos/boneco-montavel.md`). A combinação de número, pele e cabelo é escolha da pessoa, nunca do jogo; os bonecos sorteados seguem sem número.
 - **Uniformes nos Lances:** cada lance veste os dois times dele (batedor nas cores do clube do lance; barreira e goleiro nas do adversário de verdade), sempre em camiseta lisa.
 - Cada time pode ter um **rival** (o clássico). Sem clássico, vale a regra da seção 6.
@@ -135,7 +134,8 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
   - em perguntas e respostas factuais dos jogos de conhecimento (Prova e Time do Dia): gols, títulos, recordes, transferências, escalações históricas;
   - nas fichas factuais da Casa do [time] (artilheiros, recordistas), só nome + número + data de referência + fonte;
   - na **ficha** de um lance histórico (Lances do Jogo e disputas de pênaltis), contando o que aconteceu como as notícias públicas contam, com fonte guardada junto. Ex.: "27/03/2011, Paulistão: Rogério Ceni marca o 100º gol da carreira, de falta, contra o Corinthians."
-- **Não pode no lance:** nome, apelido ou número da camisa no título, no card ou texto de compartilhar, no narrador e no boneco. O título conta o fato: "Gol 100 do goleiro".
+- **Não pode no lance:** nome, apelido ou número da camisa no título, no card ou texto de compartilhar, no narrador e no boneco. O título conta o fato sem apontar para quem fez: "A falta da Arena Barueri", e não "Gol 100 do goleiro".
+- **Fora também das fichas** (orientação do advogado, 22/12/2026; `src/dados/nomesForaDoJogo.test.ts` confere): os jogadores da campanha da Chapecoense na Sul-Americana de 2016 e Garrincha.
 - **Não pode nunca:**
   - imagem, foto, voz, caricatura ou boneco que imite pessoa real;
   - zoeira, apelido pejorativo ou opinião sobre a pessoa;
@@ -149,7 +149,7 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
 
 - **O jogo inteiro é seguro para menores**, não só uma área: as regras valem para todas as telas e para o que vier depois.
 - **Triagem de faixa etária:** uma vez por aparelho, antes da 1ª partida, neutra, com três botões (menos de 16, 16 ou 17, 18 ou mais). Guarda só a faixa, que decide só duas coisas: o que é para 18+ e o apelido (só 16+). O corte dos 16 vem do art. 24 da Lei 15.211 (contas de até 16 anos ligadas a um responsável): fica guardado para não perguntar de novo se um dia houver conta.
-- **Primeiro acesso:** um toque no time já entra; depois, a triagem e o 1º pênalti do time, sem aquecimento no caminho (vira aviso). Detalhe em jogos/contas.md, "Primeiro acesso".
+- **Primeiro acesso:** quem é novo bate antes um **chute de abertura**, no campo e com o arraste do jogo, que não vale ponto, não cria conta e não guarda, conta nem envia nada; depois toca no time e já entra: a triagem e o 1º pênalti do time, sem aquecimento no caminho (vira aviso). Antes da idade, nada de 18+. Detalhe em jogos/contas.md, "Primeiro acesso".
 - **Link do desafio:** quem é novo vê primeiro o convite com as torcidas (a de quem chamou e o rival dela); tocar no time aceita o desafio, a triagem vem em seguida e a resposta já entra em campo (2 toques até o 1º chute). Detalhe em jogos/contas.md, "Primeiro acesso".
 - **Só para 18+:** oferta de push (e o bloco do Aviso de domingo na central de avisos), "Apoie o jogo", "Oferecido por" e o "Seja sócio" da Casa.
 - **Central de avisos:** o sininho do topo da Home é a caixa de avisos do jogo, para todo mundo (Termos que mudaram, cidade, aquecimento, peça nova, troféu já visto, desafio aberto e não jogado). Número discreto com os novos, sem piscar, sem urgência nem prazo; cada aviso some quando a pessoa resolve ou dispensa. Guardada só no aparelho. Para menores de 18, só a caixa, sem push.
@@ -167,7 +167,7 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
 - Direção **"Transmissão de domingo"**, rota **"Grafismo de TV"**: placar de TV inclinado, grito do narrador como adesivo na cor do time, arquibancada nas cores do time, campo em perspectiva; placas quase pretas com cantos de 12 px e sombra suave sobre o gramado, números em Anton, rótulos em faixa inclinada, cor do time como filete no topo dos blocos. Tudo em variáveis CSS, sem biblioteca nova.
 - **Regras de tela:** **amarelo só no botão principal, um por tela**; aviso de pré-temporada como selo único no cabeçalho; números como bloco (número grande + rótulo curto); título de tela igual em todas; telas vazias e de erro com convite e "tentar de novo"; texto pequeno com contraste de pelo menos 4,5:1; alvo de toque de 44 px; par principal × secundário em 1 : 1,4.
 - **Home:** a arquibancada com a barra do time dentro e o "Jogar agora" no topo; os jogos e a Casa logo depois; a informação da guerra (placar do clássico, tabela do mês, cidade, giro) no fim. No máximo um aviso por abertura, logo abaixo do "Jogar agora"; o resto vai para a central de avisos. Detalhe em `docs/visual.md`, "Início".
-- **Resultado padrão** (`src/telas/resultadoPadrao.ts`), em duas camadas: a dobra tem título, placar, pontos, um destaque, a prévia da mensagem e "Desafiar a galera"; o resto fica em "Ver detalhes da partida". Detalhe em `docs/visual.md`, 4.6.
+- **Resultado padrão** (`src/telas/resultadoPadrao.ts`), em duas camadas: a dobra tem título, placar, os pontos e a "Sua nota" numa placa, o botão de mandar, "Mostrar o resultado" (Card, Stories, Emoji e Link) e uma linha do que tem depois; o resto fica em "Ver detalhes da partida". Detalhe em `docs/visual.md`, 4.6.
 - **Celular primeiro:** testar em 390×844; toque, nunca hover; nada de rolagem horizontal. Movimento e vibração respeitam "movimento reduzido" e o botão Vibração.
 - **Bonecos sorteados:** estilo "Silhueta premium Plus" (formas chapadas sem contorno, três tons por peça, camiseta lisa, tons de pele e cabelos variados, homens e mulheres; 5 batedores diferentes por lado e 1 goleiro, sorteados por partida). Detalhe em `docs/bonecos.md`.
 - **Fora:** nenhum espaço, aviso ou gatilho de compra em lugar nenhum.
@@ -202,11 +202,12 @@ O dia de cada jogador vale as **3 melhores partidas de Lances** (pênaltis, falt
 
 ## 11. Casa do [time]
 
-- Uma página por time do jogo (`#casa/<id>`; os 4 de 2027 em janeiro): estádio, sala de troféus, livro de recordes, cores e manto. Só fatos com fonte, revisados por uma segunda sessão.
+- Uma página por time do jogo (`#casa/<id>`): estádio, sala de troféus, livro de recordes, cores e manto. Só fatos com fonte, revisados por uma segunda sessão.
 - **Vitrine, não minigame:** não dá pontos, XP nem selo. Entra pela Home, pela Tabela (tocar numa torcida) e pelo fim do Time do Dia (depois que o dia termina).
 - Competições pelo nome real da entidade, **sem patrocinador**. Títulos: na Casa vale o lado da torcida (com nota neutra do que a entidade reconhece); fora da Casa, a lista oficial.
 - Estático, fora do bundle inicial, sem servidor (exceto a contagem de cliques do "Seja sócio").
 - **"Seja sócio":** link direto para o programa oficial de sócio torcedor, igual para todos os clubes com Casa, só texto, com aviso de saída e `utm_source=guerradetorcidas`; cliques contados por clube e dia, sem dado pessoal; sem afiliado ou comissão; se a página promover aposta ou mostrar marca de conteúdo adulto, o clube fica sem o bloco. **Só 18+.**
+- Os mesmos fatos têm página própria para a busca (`/casa/<id>/`), sem "Seja sócio".
 - Detalhe: `docs/casa.md`.
 
 ## 12. Fase 2: comunidade

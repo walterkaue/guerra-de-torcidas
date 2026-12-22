@@ -1,7 +1,7 @@
 // Estações 1 (Pênalti) e 2 (Defesa) do Aquecimento: uma cobrança e uma defesa na cena 2D de TV dos pênaltis.
 // Mesmo motor puro (jogo/penaltis.ts) com semente local, como o treino; o desenho é o mínimo da tela da partida.
 
-import { DIFICULDADE_DO_AQUECIMENTO, regraDoAquecimento, sementeDaDefesa, sementeDoPenalti } from '../../jogo/aquecimentoCena';
+import { DIFICULDADE_DO_AQUECIMENTO, regraDoAquecimento, sementeDaDefesa, sementeDoPenalti, sementeQueServe } from '../../jogo/aquecimentoCena';
 import {
   normalizarCobranca,
   planejarDefesa,
@@ -79,7 +79,8 @@ function montar(ctx: Parameters<Estacao>[0], tipo: 'penalti' | 'defesa'): () => 
   canvas.className = 'aq-canvas';
   palco.append(canvas);
   const relogio = () => performance.now();
-  const cena = criarCena(canvas, { cores: time.cores, relogio, reduzido });
+  const { abertura } = ctx;
+  const cena = criarCena(canvas, { cores: time.cores, torcida: abertura?.torcida, relogio, reduzido });
   const {
     c, g, efeitos, medir, telaX, telaY, zonaX, zonaY, lerArraste, zonaTocada, desenharTraves, goleiroNoQuadro,
     desenharGoleiroNoQuadro, escBatedor, desenharBatedorEm, desenharBola, desenharBolaEmVoo, desenharZonas, desenharRastro,
@@ -183,7 +184,9 @@ function montar(ctx: Parameters<Estacao>[0], tipo: 'penalti' | 'defesa'): () => 
     const gq = normalizarCobranca(gesto);
     if (fase.tipo === 'mirar') pertoNoChute = pertoDaBola(relogio() - fase.inicio);
     tiraMao?.();
-    const r = resolverCobrancaDaRegra(semente, 0, gq, DIFICULDADE_DO_AQUECIMENTO, regra, []);
+    const resolver = (s: number) => resolverCobrancaDaRegra(s, 0, gq, DIFICULDADE_DO_AQUECIMENTO, regra, []);
+    // Na abertura o goleiro nunca estraga a festa: só não entra o que vai pra fora ou na trave.
+    const r = resolver(abertura ? sementeQueServe(Math.random, (s) => resolver(s).desfecho === 'gol') : semente);
     fase = { tipo: 'chute', inicio: relogio(), r, gesto: gq, alvo: alvoDoGoleiro(r) };
     window.setTimeout(() => !acabou && somChute(), DUR_BATIDA);
   }
@@ -225,7 +228,10 @@ function montar(ctx: Parameters<Estacao>[0], tipo: 'penalti' | 'defesa'): () => 
         const dy = defendeu ? luva.luvaY : telaY(r.y);
         desenharBolaEmVoo((tt) => trajetoria(dx, dy, gesto.efeito, facil(tt), r.cavadinha), t);
         if (t >= 1) {
-          if (r.desfecho === 'gol') efeitos.rede = { inicio: agora, x: dx, y: dy };
+          if (r.desfecho === 'gol' && abertura) {
+            cena.comemorar(dx, dy, 0, true);
+            abertura.gol(canvas, { x: g.gx, y: g.gy, w: g.gw, h: g.gh }, { x: dx, y: dy });
+          } else if (r.desfecho === 'gol') efeitos.rede = { inicio: agora, x: dx, y: dy };
           desfecho = { meu: true, gol: r.desfecho === 'gol', pegou: defendeu, x: dx, y: dy, zonaGoleiro: zonaDoPulo, ponto };
           fase = { tipo: 'pausa', inicio: agora };
           ctx.concluir(r.desfecho === 'gol');

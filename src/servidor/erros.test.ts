@@ -118,4 +118,29 @@ describe('registro de erros do navegador', () => {
     });
     expect(() => r!.aoErro({ message: 'a' })).not.toThrow();
   });
+
+  it('conta não criada: manda o motivo e a tela, com o detalhe na mensagem', () => {
+    const { r, mandados } = montar({ tela: () => 'triagem' });
+    const causa = { codigo: 'captcha' };
+    r!.contaNaoCriada(causa, 'captcha_tempo');
+    expect(mandados).toEqual([{ tipo: 'promessa', mensagem: 'Conta não criada: captcha_tempo', erro: causa, tela: 'triagem' }]);
+  });
+
+  it('conta não criada: uma vez por aba, mesmo com outro motivo ou depois de recarregar', () => {
+    const { r, mandados, guardado } = montar();
+    r!.contaNaoCriada({ codigo: 'captcha' }, 'captcha_tempo');
+    r!.contaNaoCriada({ codigo: 'captcha' }, 'captcha_falhou');
+    r!.contaNaoCriada({ codigo: 'login_falhou' }, '');
+    expect(mandados).toHaveLength(1);
+    const depois = montar({ armazenamento: { getItem: (k) => guardado.get(k) ?? null, setItem: () => undefined } });
+    depois.r!.contaNaoCriada({ codigo: 'captcha' }, 'captcha_tempo');
+    expect(depois.mandados).toHaveLength(0);
+  });
+
+  it('conta não criada: sem armazenamento, uma vez por carga; sem detalhe, só a frase', () => {
+    const { r, mandados } = montar({ armazenamento: undefined });
+    r!.contaNaoCriada({ codigo: 'login_falhou' }, '');
+    r!.contaNaoCriada({ codigo: 'login_falhou' }, '');
+    expect(mandados.map((m) => m.mensagem)).toEqual(['Conta não criada']);
+  });
 });

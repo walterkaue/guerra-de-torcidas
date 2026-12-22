@@ -4,8 +4,9 @@
 
 import { TABELA_LANCES_UNIFICADA, type Lance } from './lances';
 import { type ItemDaLista } from './lancesTextos';
-import { itemPenaltis } from './regraLances';
+import { itemPenaltis, lanceDoDia } from './regraLances';
 import type { Disputa } from './disputas';
+import { notaNoConvite } from './suaNota';
 
 export type TipoDoItem = 'penaltis' | 'falta' | 'finalizacao';
 export type TipoDaTela = 'todos' | TipoDoItem;
@@ -69,6 +70,32 @@ export const idsDoLanceDoDia = (
   disputas: readonly Pick<Disputa, 'id'>[],
 ): string[] => [...disputas.map((d) => itemPenaltis(d.id)), ...lances.map((l) => l.id)];
 
+/**
+ * Nunca são o Lance do Dia: a campanha da Chapecoense na Sul-Americana de 2016. Seguem na lista, para quem quiser
+ * jogar, mas o jogo não os põe em destaque (docs/jogos/lances.md, "Catálogo").
+ */
+export const FORA_DO_LANCE_DO_DIA: ReadonlySet<string> = new Set([
+  itemPenaltis('chapecoense-2016-independiente'),
+  'chapecoense-2016-a-virada-no-confronto',
+  'chapecoense-2016-o-gol-em-buenos-aires',
+]);
+
+/**
+ * O item do Lance do Dia. Se o sorteio cair num dos que ficam fora, vale o próximo na ordem alfabética: assim, tirar
+ * um item não muda o sorteio dos outros dias.
+ */
+export function itemDoLanceDoDia(
+  dia: string,
+  lances: readonly Pick<Lance, 'id'>[],
+  disputas: readonly Pick<Disputa, 'id'>[],
+): string | null {
+  const ids = idsDoLanceDoDia(lances, disputas).sort();
+  const sorteado = lanceDoDia(dia, ids);
+  if (!sorteado) return null;
+  const i = ids.indexOf(sorteado);
+  return [...ids.slice(i), ...ids.slice(0, i)].find((id) => !FORA_DO_LANCE_DO_DIA.has(id)) ?? null;
+}
+
 /** Aviso do pênalti que o servidor recusou com 400 `disputa_obrigatoria` (o relógio do aparelho atrasou): vira treino. */
 export const AVISO_DISPUTA_OBRIGATORIA = 'Escolha uma disputa pra valer pontos. Esta é de treino.';
 
@@ -120,14 +147,16 @@ export function fraseNeutraDoX1(venceu: boolean): string {
 }
 
 /** Texto que acompanha o link no WhatsApp: com desafio chama alguém; sem, só convida. */
-export function conviteLances(pontos: number, paraTime: string | null, comX1: boolean): string {
+export function conviteLances(pontos: number, paraTime: string | null, comX1: boolean, nota?: number | null): string {
   const quanto = paraTime ? `${pontos} ${paraTime}` : `${pontos} ${pontos === 1 ? 'ponto' : 'pontos'}`;
-  return comX1 ? `Te desafio nos Lances do Jogo: fiz ${quanto}. Faz mais?` : `Fiz ${quanto} nos Lances do Jogo. Vem pro jogo:`;
+  return comX1
+    ? `Te desafio nos Lances do Jogo: fiz ${quanto}${notaNoConvite(nota)}. Faz mais?`
+    : `Fiz ${quanto} nos Lances do Jogo${notaNoConvite(nota)}. Vem pro jogo:`;
 }
 
-/** O texto completo do WhatsApp: convite, emojis (com a medalha na mesma linha, se houver) e o link na última linha. */
-export const textoShareLances = (convite: string, emojis: string, medalha: string | null, link: string): string =>
-  [convite, medalha ? `${emojis} ${medalha}` : emojis, link].join('\n');
+/** O texto completo do WhatsApp: convite, emojis (com a medalha nova ou, sem ela, a zoeira da nota) e o link na última linha. */
+export const textoShareLances = (convite: string, emojis: string, medalha: string | null, link: string, zoeira?: string | null): string =>
+  [convite, [emojis, medalha ?? zoeira].filter(Boolean).join(' '), link].join('\n');
 
 /** As 3 tentativas do resultado: o título da placa é o do lance, as linhas são "Tentativa N". */
 export function linhasDeTentativas(n: number): string[] {

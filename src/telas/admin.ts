@@ -20,10 +20,16 @@ import { montarSuspeitas } from './adminSuspeitas';
 import {
   corpoEspecial,
   DICA_ESPECIAL,
+  esperandoPlacar,
   formDoJogo,
   FORA,
+  linhaDaRodadaFechada,
   MAX_NOME,
   MAX_TITULO,
+  resumoDaRodada,
+  seloEmAberto,
+  sincronizacaoCalma,
+  TEXTO_SINC_CALMA,
   textoDoErro,
   tituloEspecial,
   validarForm,
@@ -101,6 +107,10 @@ export function telaAdmin(root: HTMLElement): () => void {
   let limparApelido: (() => void) | undefined;
   let limparErros: (() => void) | undefined;
   let rodada: number | null = null;
+  /** Ano de `config_crava.ano_brasileirao` (null no banco antigo), para a sincronização calma fora de temporada. */
+  let anoConfig: number | null = null;
+  /** Rodadas fechadas (tudo confirmado ou anulado) que o administrador abriu com "Ver os jogos". */
+  const abertas = new Set<number>();
   /** Formulário dos especiais: fechado (undefined), novo (null) ou editando o jogo de tal id. */
   let editando: string | null | undefined;
 
@@ -177,6 +187,7 @@ export function telaAdmin(root: HTMLElement): () => void {
       <p class="nota" data-ensaio></p>`,
         { titulo: 'Sincronização' },
       ) +
+        placa('<section class="lista-jogos" data-esperando></section>', { titulo: 'Esperando o placar' }) +
         placa(
           `<nav class="seletor-rodada" aria-label="Rodada">
         <button type="button" class="voltar" data-acao="ant" aria-label="Rodada anterior">‹</button>
@@ -207,6 +218,9 @@ export function telaAdmin(root: HTMLElement): () => void {
     root.querySelector('[data-acao="ant"]')!.addEventListener('click', () => mudarRodada(-1));
     root.querySelector('[data-acao="prox"]')!.addEventListener('click', () => mudarRodada(1));
     root.querySelector('[data-jogos]')!.addEventListener('click', acaoNoJogo);
+    root.querySelector('[data-jogos]')!.addEventListener('click', alternarRodada);
+    root.querySelector('[data-esperando]')!.addEventListener('click', acaoNoJogo);
+    root.querySelector('[data-esperando]')!.addEventListener('click', acaoNoEspecial);
     root.querySelector('[data-especiais]')!.addEventListener('click', acaoNoJogo);
     root.querySelector('[data-especiais]')!.addEventListener('click', acaoNoEspecial);
     limparRevisao?.();
@@ -238,14 +252,17 @@ export function telaAdmin(root: HTMLElement): () => void {
     const doBrasileirao = jogos.filter((x) => x.competicao === null);
     if (rodada === null || !doBrasileirao.some((x) => x.rodada === rodada)) rodada = rodadaEmFoco(doBrasileirao, new Date());
 
-    const anoConfig = a.data ? Number(a.data.valor) : null;
+    anoConfig = a.data ? Number(a.data.valor) : null;
     const aviso = anoConfig ? avisoDaPrimeiraRodada(doBrasileirao, anoConfig, new Date()) : null;
     const ultima = ((s.data ?? []) as Sincronizacao[])[0];
     const elSinc = root.querySelector<HTMLElement>('[data-sinc]')!;
+    const quando = (u: Sincronizacao) => `Última sincronização: ${new Date(u.quando).toLocaleString('pt-BR')} (${esc(u.origem)})`;
     elSinc.innerHTML = !ultima
       ? '<p class="admin-alerta">Ainda não houve sincronização. Toque em "Sincronizar agora".</p>'
-      : `<div class="numeros dois">${numero(ultima.ok ? String(ultima.jogos) : '—', 'jogos', ultima.ok ? 'destaque' : 'apagado')}${numero(String(ultima.sem_par.length), 'times sem par', ultima.sem_par.length ? undefined : 'apagado')}</div>
-        <p class="nota">Última sincronização: ${new Date(ultima.quando).toLocaleString('pt-BR')} (${esc(ultima.origem)}) ·
+      : anoConfig !== null && sincronizacaoCalma(ultima, anoConfig, doBrasileirao, new Date())
+        ? `<p class="admin-calmo">${esc(TEXTO_SINC_CALMA(anoConfig))}</p><p class="nota">${quando(ultima)}</p>`
+        : `<div class="numeros dois">${numero(ultima.ok ? String(ultima.jogos) : '—', 'jogos', ultima.ok ? 'destaque' : 'apagado')}${numero(String(ultima.sem_par.length), 'times sem par', ultima.sem_par.length ? undefined : 'apagado')}</div>
+        <p class="nota">${quando(ultima)} ·
           ${ultima.ok ? `${ultima.jogos} jogos${ultima.mensagem ? ` · ${esc(ultima.mensagem)}` : ''}` : `falhou${ultima.mensagem ? `: ${esc(ultima.mensagem)}` : ''}`}</p>
         ${ultima.sem_par.length ? `<p class="admin-alerta"><strong>Time sem par na API:</strong> ${ultima.sem_par.map(esc).join(', ')}. Os jogos desses times não entraram. Peça o ajuste em src/jogo/footballData.ts.</p>` : ''}`;
     if (aviso) elSinc.insertAdjacentHTML('beforeend', `<p class="admin-alerta">${esc(aviso)}</p>`);
@@ -353,7 +370,7 @@ export function telaAdmin(root: HTMLElement): () => void {
       ? selo('ANULADO', 'caiu')
       : j.confirmado_em
         ? selo(esc(`Confirmado ${j.gols_mandante} x ${j.gols_visitante}${j.corrigido_em ? ' (corrigido)' : ''}`), 'subiu')
-        : selo(especial ? (comecou ? 'Rolando' : 'Aberto') : 'Não confirmado');
+        : selo(seloEmAberto(j, new Date(agora)));
     const rotulo = especial
       ? `${esc(tituloEspecial(j))} · ${esc(horaDoJogo(j.inicio))}`
       : `${esc(horaDoJogo(j.inicio))} · API: ${esc(j.status_api)} · ${esc(api)}`;
@@ -386,12 +403,33 @@ export function telaAdmin(root: HTMLElement): () => void {
     if (!elRodada || !elJogos) return;
     elRodada.textContent = rodada === null ? 'Sem jogos' : `${ordinalRodada(rodada)} rodada de ${anoDaRodada(rodada)}`;
     const agora = Date.now();
+    const daRodada = jogos.filter((j) => j.competicao === null && j.rodada === rodada);
+    const resumo = resumoDaRodada(daRodada);
+    // Rodada toda confirmada (ou anulada) vira uma linha, com um toque para abrir os cartões.
     elJogos.innerHTML =
-      jogos
-        .filter((j) => j.competicao === null && j.rodada === rodada)
-        .map((j) => cartao(j, agora))
-        .join('') || estado('vazio', 'Nenhum jogo nesta rodada.');
+      rodada !== null && resumo.fechada
+        ? `<div class="admin-rodada-fechada">
+            <p>${esc(linhaDaRodadaFechada(rodada, resumo))}</p>
+            <button class="botao-linha" type="button" data-acao="ver-rodada" aria-expanded="${abertas.has(rodada)}">${abertas.has(rodada) ? 'Esconder os jogos' : 'Ver os jogos'}</button>
+          </div>${abertas.has(rodada) ? daRodada.map((j) => cartao(j, agora)).join('') : ''}`
+        : daRodada.map((j) => cartao(j, agora)).join('') || estado('vazio', 'Nenhum jogo nesta rodada.');
+    desenharEsperando(agora);
     desenharEspeciais(agora);
+  }
+
+  /** No topo das listas: todo jogo que já começou e não foi confirmado nem anulado. */
+  function desenharEsperando(agora: number): void {
+    const el = root.querySelector<HTMLElement>('[data-esperando]');
+    if (!el) return;
+    const lista = esperandoPlacar(jogos, new Date(agora));
+    el.innerHTML = lista.map((j) => cartao(j, agora)).join('') || estado('vazio', 'Nenhum placar esperando.');
+  }
+
+  function alternarRodada(ev: Event): void {
+    if (!(ev.target as HTMLElement).closest('[data-acao="ver-rodada"]') || rodada === null) return;
+    if (abertas.has(rodada)) abertas.delete(rodada);
+    else abertas.add(rodada);
+    desenhar();
   }
 
   function desenharEspeciais(agora = Date.now()): void {
@@ -556,11 +594,14 @@ export function telaAdmin(root: HTMLElement): () => void {
     const { data, error } = await sb.functions.invoke('sincronizar-jogos', { body: { origem: 'admin' } });
     if (saiu) return;
     botao.disabled = false;
-    const r = data as { ok?: boolean; motivo?: string } | null;
+    const r = data as { ok?: boolean; motivo?: string; mensagem?: string } | null;
     if (error) alert(`Não deu certo: ${error.message}`);
     else if (r?.motivo === 'cedo') alert('Teve sincronização há menos de 2 minutos. Espera um pouquinho.');
-    else if (!r?.ok) alert(`A sincronização falhou (${r?.motivo ?? 'erro'}).`);
     await carregar();
+    if (saiu || error || r?.motivo === 'cedo' || r?.ok) return;
+    // Fora de temporada (só o 404 do ano da configuração), a seção já mostra o estado calmo: nada de alerta.
+    const calma = r?.motivo === 'api' && sincronizacaoCalma({ ok: false, mensagem: r.mensagem ?? null }, anoConfig, jogos, new Date());
+    if (!calma) alert(`A sincronização falhou (${r?.motivo ?? 'erro'}).`);
   }
 
   async function sair(): Promise<void> {

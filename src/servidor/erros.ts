@@ -19,6 +19,7 @@ export function ignorar(mensagem: string, arquivo: string | undefined, origemDoS
 export const ERROS_LIGADO = true;
 
 const CHAVE = 'gdt:erros-enviados';
+const CHAVE_CONTA = 'gdt:conta-nao-criada';
 
 /** O erro como veio do navegador, antes de limpar (a limpeza fica no errosEnvio.ts). */
 export interface ErroCru {
@@ -51,6 +52,7 @@ export function criarRegistro(o: Opcoes) {
   if (!o.ligado || o.dev || !o.base) return null;
   const vistas = new Set<string>();
   let naMemoria = 0;
+  let contaVista = false;
 
   const enviados = (): number => {
     try {
@@ -84,7 +86,24 @@ export function criarRegistro(o: Opcoes) {
     }
   }
 
+  /** Uma vez por aba: o jogo tenta o login de novo a cada chamada, e a conta é de quantas pessoas, não de tentativas. */
+  function contaNaoCriada(erro: unknown, detalhe: string): void {
+    try {
+      if (contaVista || o.armazenamento?.getItem(CHAVE_CONTA)) return;
+    } catch {
+      // Sem armazenamento: vale só na memória.
+    }
+    contaVista = true;
+    try {
+      o.armazenamento?.setItem(CHAVE_CONTA, '1');
+    } catch {
+      // Idem.
+    }
+    tratar('promessa', detalhe ? `Conta não criada: ${detalhe}` : 'Conta não criada', undefined, erro);
+  }
+
   return {
+    contaNaoCriada,
     aoErro: (ev: { message?: string; filename?: string; error?: unknown }) =>
       tratar('erro', String(ev.message ?? '') || mensagemDe(ev.error), ev.filename, ev.error),
     aoRejeitar: (ev: { reason?: unknown }) => {
@@ -101,6 +120,17 @@ function mensagemDe(r: unknown): string {
   } catch {
     return '';
   }
+}
+
+let registro: ReturnType<typeof criarRegistro> = null;
+
+/**
+ * A conta do aparelho novo não nasceu (a Cloudflare barrou ou o login falhou): a pessoa joga sem valer pontos e não
+ * vira torcedor, então sem isto ela não aparece em lugar nenhum. Vai na mesma contagem dos erros: o código em
+ * `erro.codigo` vira o motivo, e `detalhe` (lista fechada de quem chama) diz onde o CAPTCHA parou.
+ */
+export function contaNaoCriada(erro: unknown, detalhe: string): void {
+  registro?.contaNaoCriada(erro, detalhe);
 }
 
 /**
@@ -140,6 +170,7 @@ export function ligarRegistroDeErros(tela: () => string | null): void {
       },
     });
     if (!r) return;
+    registro = r;
     window.addEventListener('error', (ev) => {
       // Recurso que não carregou (imagem, script): o alvo não é a janela; fora.
       if (ev.target && ev.target !== window) return;

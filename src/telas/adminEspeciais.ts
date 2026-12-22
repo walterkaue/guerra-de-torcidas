@@ -1,6 +1,8 @@
 // Jogos especiais no #admin: parte pura (corpo da chamada, horário de Brasília, texto dos erros). A tela mora em admin.ts.
 // Contrato da função jogos-especiais: supabase/functions/jogos-especiais/index.ts.
 
+import { anoDaRodada, numeroDaRodada, ordinalRodada, primeiraRodada } from '../jogo/crava';
+
 export type LadoEspecial = { id: string } | { fora: string };
 
 export interface FormEspecial {
@@ -124,4 +126,90 @@ export function formDoJogo(j: {
     visitanteFora: j.visitante_fora ?? '',
     ...diaEHoraDeBrasilia(j.inicio),
   };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Limpeza do #admin (docs/jogos/crava.md, "No #admin"): sincronização calma fora de temporada, bloco "Esperando o
+// placar", rodada toda fechada numa linha e o selo do especial. Puro: a tela (admin.ts) só desenha.
+
+/** O mínimo de um jogo que estas regras leem (o `Jogo` do servidor serve). */
+export interface JogoDoAdmin {
+  id: string;
+  rodada: number;
+  inicio: string;
+  confirmado_em: string | null;
+  anulado: boolean;
+  competicao?: string | null;
+}
+
+const HORA = 3600_000;
+/** O especial fica "Rolando" até 3 horas depois do início; depois, "Esperando o placar". */
+const ROLANDO_MS = 3 * HORA;
+/**
+ * Rodadas do Brasileirão de antes desta (as 32ª a 37ª de 2026) não entram em "Esperando o placar": mexer nelas devolve
+ * os pontos da rodada inteira (regra de operação "Palpite depois do zerar", docs/proximos-passos.md).
+ */
+export const RODADA_MINIMA_DO_ADMIN = 38;
+
+export const TEXTO_SINC_CALMA = (ano: number): string =>
+  `A API ainda não tem a temporada ${ano}. É o esperado até janeiro; os jogos especiais não dependem dela.`;
+
+const especial = (j: { competicao?: string | null }) => j.competicao != null;
+
+/**
+ * A última sincronização falhou só porque a API ainda não tem a temporada da configuração ("API 2027 respondeu 404",
+ * sem outra falha nem "Time sem par"), a 1ª rodada desse ano não começou e ainda não é 20/01 (dali em diante vale o
+ * aviso da 1ª rodada). Aí a tela fica calma, sem alerta; qualquer outra falha segue como falha.
+ */
+export function sincronizacaoCalma(
+  ultima: { ok: boolean; mensagem: string | null },
+  ano: number | null,
+  jogos: readonly JogoDoAdmin[],
+  agora: Date,
+): boolean {
+  if (ultima.ok || ano === null || ultima.mensagem !== `API ${ano} respondeu 404`) return false;
+  if (agora.getTime() >= Date.UTC(ano, 0, 20, 3)) return false;
+  const primeira = numeroDaRodada(ano, primeiraRodada(ano));
+  return !jogos.some((j) => !especial(j) && j.rodada === primeira && Date.parse(j.inicio) <= agora.getTime());
+}
+
+/** Jogos que já começaram e não foram confirmados nem anulados (especiais e de rodada), do mais antigo ao mais novo. */
+export function esperandoPlacar<J extends JogoDoAdmin>(jogos: readonly J[], agora: Date): J[] {
+  return jogos
+    .filter(
+      (j) =>
+        !j.confirmado_em &&
+        !j.anulado &&
+        Date.parse(j.inicio) <= agora.getTime() &&
+        (especial(j) || j.rodada >= RODADA_MINIMA_DO_ADMIN),
+    )
+    .sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio));
+}
+
+export interface ResumoDaRodada {
+  total: number;
+  confirmados: number;
+  anulados: number;
+  /** Todos confirmados ou anulados: a rodada vira uma linha só. */
+  fechada: boolean;
+}
+
+export function resumoDaRodada(jogos: readonly JogoDoAdmin[]): ResumoDaRodada {
+  const anulados = jogos.filter((j) => j.anulado).length;
+  const confirmados = jogos.filter((j) => !j.anulado && j.confirmado_em).length;
+  return { total: jogos.length, confirmados, anulados, fechada: jogos.length > 0 && confirmados + anulados === jogos.length };
+}
+
+/** "38ª rodada de 2026: 10 de 10 confirmados" (com anulado: "… e 1 anulado"). */
+export function linhaDaRodadaFechada(rodada: number, r: ResumoDaRodada): string {
+  const anulados = r.anulados ? ` e ${r.anulados} ${r.anulados === 1 ? 'anulado' : 'anulados'}` : '';
+  return `${ordinalRodada(rodada)} rodada de ${anoDaRodada(rodada) ?? ''}: ${r.confirmados} de ${r.total} confirmados${anulados}`;
+}
+
+/** Selo de um jogo sem placar confirmado nem anulação. */
+export function seloEmAberto(j: JogoDoAdmin, agora: Date): 'Aberto' | 'Rolando' | 'Esperando o placar' | 'Não confirmado' {
+  if (!especial(j)) return 'Não confirmado';
+  const desde = agora.getTime() - Date.parse(j.inicio);
+  if (desde < 0) return 'Aberto';
+  return desde < ROLANDO_MS ? 'Rolando' : 'Esperando o placar';
 }

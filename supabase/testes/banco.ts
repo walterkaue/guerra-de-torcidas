@@ -98,3 +98,12 @@ export async function cortarLancesEm(db: PGlite, instante: string, dia: string):
 
 /** Regra antiga dos Lances em qualquer dia em que o teste rodar (corte em 2099). */
 export const cortarLancesNoFuturo = (db: PGlite): Promise<void> => cortarLancesEm(db, '2099-01-05 00:00:00-03', '2099-01-05');
+
+/**
+ * Os limites do servidor contam por minuto do relógio: um teste que atravessa a virada do minuto vê a conta zerar no
+ * meio e falha sem ter defeito (aconteceu em 22/12/2026, às 16:19:00 UTC). Espera a virada se faltam menos de 5 s.
+ */
+export async function longeDaViradaDoMinuto(): Promise<void> {
+  const falta = 60_000 - (Date.now() % 60_000);
+  if (falta < 5_000) await new Promise((pronto) => setTimeout(pronto, falta + 50));
+}

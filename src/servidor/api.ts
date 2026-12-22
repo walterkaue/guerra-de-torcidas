@@ -4,6 +4,7 @@
 
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { opcoesComCaptcha, tokenCaptcha } from './captcha';
+import { contaNaoCriada } from './erros';
 import { codigoDaFuncao } from './motivo';
 import { esquecerTorcedor, prefs } from '../estado';
 import type { Aparelho } from '../jogo/aparelhos.ts';
@@ -57,6 +58,9 @@ export async function supabase(): Promise<SupabaseClient> {
 }
 
 let sessaoConferida: Promise<string> | null = null;
+let criadaAgora = false;
+/** A conta deste aparelho nasceu neste carregamento (login anônimo): não há nada dela no servidor para buscar. */
+export const contaCriadaAgora = (): boolean => criadaAgora;
 let saindoPorDentro = false;
 let aoSairDaConta: (() => void) | null = null;
 
@@ -89,6 +93,29 @@ function sairDaConta(): never {
   throw new ErroServidor('saiu_da_conta');
 }
 
+/** Login anônimo do aparelho novo. Se a conta não nasce, a falha entra na contagem de erros (docs/jogos/contas.md). */
+async function criarConta(sb: SupabaseClient): Promise<string> {
+  let detalhe = '';
+  try {
+    // CAPTCHA (desligado sem a chave do site): só aqui, no primeiro login do aparelho.
+    let token: string | undefined;
+    try {
+      token = await tokenCaptcha();
+    } catch (e) {
+      // Só os códigos do captcha.ts; texto do script da Cloudflare não vai junto.
+      const m = e instanceof Error ? e.message : '';
+      detalhe = /^(captcha|turnstile)_[a-z]+$/.test(m) ? m : 'captcha_outro';
+      throw new ErroServidor('captcha');
+    }
+    const { data: novo, error } = await comTempoLimite(sb.auth.signInAnonymously({ options: opcoesComCaptcha(token) }));
+    if (error || !novo.user) throw new ErroServidor(error?.code ?? 'login_falhou');
+    return novo.user.id;
+  } catch (e) {
+    if (!prefs.get().teste) contaNaoCriada(e, detalhe);
+    throw e;
+  }
+}
+
 /**
  * Garante uma sessão (login anônimo na primeira vez; depois a sessão fica salva no aparelho).
  * Uma vez por carregamento confere no servidor se a sessão ainda vale. Se a conta ou a sessão sumiu
@@ -97,6 +124,7 @@ function sairDaConta(): never {
  */
 export function garantirSessao(): Promise<string> {
   sessaoConferida ??= (async () => {
+    criadaAgora = false;
     const sb = await supabase();
     const { data, error: erroSessao } = await comTempoLimite(sb.auth.getSession());
     // Renovação que falhou por rede: a sessão continua guardada, então não é "saiu da conta".
@@ -118,16 +146,9 @@ export function garantirSessao(): Promise<string> {
       // O supabase-js já tirou a sessão (a renovação foi recusada), mas o aparelho tinha torcedor no servidor.
       sairDaConta();
     }
-    // CAPTCHA (desligado sem a chave do site): só aqui, no primeiro login do aparelho.
-    let token: string | undefined;
-    try {
-      token = await tokenCaptcha();
-    } catch {
-      throw new ErroServidor('captcha');
-    }
-    const { data: novo, error } = await comTempoLimite(sb.auth.signInAnonymously({ options: opcoesComCaptcha(token) }));
-    if (error || !novo.user) throw new ErroServidor(error?.code ?? 'login_falhou');
-    return novo.user.id;
+    const id = await criarConta(sb);
+    criadaAgora = true;
+    return id;
   })().catch((e) => {
     sessaoConferida = null; // tenta de novo na próxima chamada (ex.: voltou a internet)
     throw e;
