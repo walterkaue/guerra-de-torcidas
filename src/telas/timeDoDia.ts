@@ -37,7 +37,7 @@ import { oferecerApoio } from './apoio';
 import { convidarParaAvisos } from './convitePush';
 import { aoTocarNoEstado, cabecalhoTela, estado as blocoEstado, numero, placa } from './blocos';
 import { motivoDoConfete } from '../jogo/confete';
-import { contar, destaqueDaPeca, destaqueDoRecorde, htmlResultado, htmlSelosDaPosicao, ligarConfete, ligarResultado, promoverDestaque, umConvite } from './resultadoPadrao';
+import { avisarNovidade, contar, htmlResultado, htmlSelosDaPosicao, ligarConfete, ligarResultado, novidadeDoRecorde, umConvite } from './resultadoPadrao';
 import { vibrar } from './toque';
 import { dicasDoAparelho, mostrarDica, tirarDica, vezesVista } from './dicas';
 import { DICAS } from '../jogo/dicas';
@@ -419,13 +419,13 @@ export function telaTimeDoDia(root: HTMLElement, _rota: Rota): () => void {
         </div>`,
       frases: frasesFinais,
       // Desde 08/11 (jogo.md 14.7) o dia vale 3 partidas de Lances e 3 da Prova: o texto não fala mais em 5.
-      // Não é aviso de partida sem valer: é a linha de situação embaixo dos pontos (o destaque fica livre).
+      // Não é aviso de partida sem valer: é a linha de situação embaixo dos pontos (sem aviso na dobra).
       situacao: e.acertou
         ? `<p class="res-situacao-texto">+${e.pontos} na semana, por fora das ${MELHORES_DO_DIA} melhores de Lances e das ${MELHORES_DO_DIA} da Prova.</p>`
         : '',
-      destaques: [destaqueDoRecorde(e.desempenho, 'dia')],
+      novidades: [novidadeDoRecorde(e.desempenho, 'dia')],
       selos: novoRecorde ? '' : htmlSelosDaPosicao(e.desempenho, 'dia'),
-      // Time do Dia não tem desafio: o "Mandar no grupo" de hoje.
+      // Time do Dia não tem desafio: "Mandar no grupo".
       mensagem: textoShare,
       comDesafio: false,
       // Time do Dia é um por dia: o botão principal leva ao próximo jogo (Lances do Jogo).
@@ -457,7 +457,7 @@ export function telaTimeDoDia(root: HTMLElement, _rota: Rota): () => void {
     void import('./pecaNovaBloco').then((m) =>
       m.pecaNovaDoResultado({ alvo: root.querySelector<HTMLElement>('[data-peca-nova]'), contou: !!e.desempenho, carreira, comemorar }),
     )
-      .then((novas) => novas.length && promoverDestaque(root, destaqueDaPeca(novas.map((p) => p.nome))))
+      .then((novas) => novas.length && avisarNovidade(root))
       .catch(() => {});
 
     // Card personalizável (jogo.md 14.6): o Card abre a tela "Seu card" e o Stories manda o card com as escolhas guardadas.

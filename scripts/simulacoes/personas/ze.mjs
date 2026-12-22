@@ -70,9 +70,10 @@ export default {
 
     // 5. Resultado, Card, Compartilhar no WhatsApp.
     await s.passo('resultado do X1', async () => {
-      await p.locator('[data-acao="mais-uma"], [data-acao="card"]').first().waitFor({ state: 'visible', timeout: 30000 });
+      await p.locator('[data-acao="mais-uma"], [data-acao="mostrar"]').first().waitFor({ state: 'visible', timeout: 30000 });
     }, { paginaInteira: true });
     await s.passo('abre o Card', async () => {
+      await s.tocar(p.locator('[data-acao="mostrar"]')); // os formatos ficam na folha do "Mostrar o resultado"
       await s.tocar(p.locator('[data-acao="card"]'));
       await esperar(1500);
     });
@@ -82,7 +83,7 @@ export default {
       if (await p.locator('dialog[open]').count()) await s.tocar(p.getByRole('button', { name: /fechar/i }).first(), { semMudancaOk: true });
     });
     await s.passo('mandar no grupo (WhatsApp)', async () => {
-      const zap = p.locator('a.botao-desafiar:visible, a.botao-zap:visible').first();
+      const zap = p.locator('a.botao-mandar:visible, a.botao-zap:visible').first();
       await zap.scrollIntoViewIfNeeded();
       const href = await zap.getAttribute('href');
       s.medir(`endereço que o WhatsApp abriria: ${href}`, 0);
@@ -127,12 +128,13 @@ export default {
     }, { limiteMs: 175000 });
     if (jogo2 && !jogo2.terminou) s.achado({ regra: 'partida-nao-terminou', gravidade: 'bloqueia', tipo: 'erro', oQue: 'Com a rede caindo no meio, a partida não chegou ao resultado.', talvezSimulador: true });
     await s.passo('resultado depois da queda de rede', async () => {
-      await p.locator('[data-acao="card"]').waitFor({ state: 'visible', timeout: 30000 });
+      await p.locator('[data-acao="mostrar"]').waitFor({ state: 'visible', timeout: 30000 });
     }, { paginaInteira: true });
 
     // 7. O card sem rede: tem de abrir em até ~4 s.
     await s.passo('abre o Card sem rede', async () => {
       await s.offline(true);
+      await s.tocar(p.locator('[data-acao="mostrar"]'), { semMudancaOk: true });
       const t0 = Date.now();
       await s.tocar(p.locator('[data-acao="card"]'), { semMudancaOk: true });
       let abriu = true;

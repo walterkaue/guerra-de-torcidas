@@ -37,6 +37,7 @@ const TRACOS = {
   cabelo: '<path d="M5 20v-7a7 7 0 0114 0v7M5 13c4 0 6-2.5 7-5.5 1 3 3 5.5 7 5.5"/>',
   camisa: '<path d="M9 3 3 6l2.5 4.5L8 9.5V21h8V9.5l2.5 1L21 6l-6-3a3 3 0 01-6 0z"/>',
   apito: '<circle cx="9" cy="15" r="5"/><path d="M13 11.5 21 8v4.5l-4.5 1M9 15h.01"/>',
+  calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4m8-4v4"/>',
   campo: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/>',
 } as const;
 

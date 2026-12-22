@@ -44,6 +44,7 @@ import {
   tituloDaRodadaEspecial,
   torcidaQueMaisPontuou,
 } from '../jogo/cravaTela';
+import { esquecerDoPalpite } from '../jogo/palpiteAberto';
 import { brasileiraoEncerrado, linhaDoProximoEspecial } from '../jogo/statusJogos';
 import { linhaRecorde, recordeCrava } from '../jogo/posicao';
 import { ZONA_REBAIXAMENTO, classificacao, dicasDoJogo, type Letra, type LinhaTabela, type Resultado } from '../jogo/tabela';
@@ -637,6 +638,7 @@ export function telaPalpites(root: HTMLElement, _rota: Rota): () => void {
     try {
       await api.sincronizarTorcedor();
       await api.cravar(j.id, placar);
+      esquecerDoPalpite();
       meus.palpites.set(j.id, placar);
       rascunho.delete(j.id);
       const contra = palpiteContraNoJogo(placar, j, time.id);

@@ -91,7 +91,7 @@ export default {
     }, { limiteMs: 175000 });
     if (jogo && !jogo.terminou) s.achado({ regra: 'partida-nao-terminou', gravidade: 'bloqueia', tipo: 'erro', oQue: `A partida não chegou ao resultado (${jogo.cobrancas} cobranças).`, talvezSimulador: true });
     await s.passo('resultado da 1ª partida', async () => {
-      await p.locator('[data-acao="mais-uma"], [data-acao="card"]').first().waitFor({ state: 'visible', timeout: 30000 });
+      await p.locator('[data-acao="mais-uma"], [data-acao="mostrar"]').first().waitFor({ state: 'visible', timeout: 30000 });
       await p.locator('[data-acao="cidade-sim"]').waitFor({ state: 'visible', timeout: 8000 }).catch(() => {});
     }, { paginaInteira: true });
 
