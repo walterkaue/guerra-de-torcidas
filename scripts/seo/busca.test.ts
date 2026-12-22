@@ -81,7 +81,8 @@ describe('busca e prévia do site', () => {
     const sitemap = ler('public/sitemap.xml');
     expect(sitemap).toContain('<loc>https://torcida.kauewalter.com.br/</loc>');
     expect(sitemap).toContain('<loc>https://torcida.kauewalter.com.br/sobre/</loc>');
-    expect(sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(2);
+    // As páginas da Casa são conferidas uma a uma em scripts/casa/paginas.test.ts.
+    expect(sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(sitemap.match(/<loc>/g)!.length);
   });
 
   it('a /sobre/ é leve: sem o bundle do jogo e sem nada de outro domínio carregando', () => {

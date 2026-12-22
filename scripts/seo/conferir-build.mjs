@@ -1,7 +1,7 @@
 // Confere o site publicado (dist/, depois do `npm run build`): o cabeçalho da busca e da prévia, a
 // verificação do Google igual à do Search Console, a imagem de prévia, a /sobre/, o robots.txt e o sitemap.
 // Uso: npm run build && node scripts/seo/conferir-build.mjs   (roda no pr.yml)
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { conferirPaginas } from './conferir.mjs';
 
@@ -18,8 +18,15 @@ if (statSync(dist + 'previa.png').size >= 300 * 1024) problemas.push('dist/previ
 if (!ler('index.html').includes('/assets/index-')) problemas.push('dist/index.html sem o bundle do jogo');
 if (ler('sobre/index.html').includes('/assets/')) problemas.push('dist/sobre/index.html carrega o bundle do jogo');
 
+// Páginas da Casa (scripts/casa/paginas.ts): toda página do sitemap existe em dist/, e nenhuma carrega o jogo.
+const doSitemap = [...ler('sitemap.xml').matchAll(/<loc>https:\/\/torcida\.kauewalter\.com\.br\/([^<]*)<\/loc>/g)].map((m) => m[1]);
+for (const caminho of doSitemap) if (!existsSync(`${dist}${caminho}index.html`)) problemas.push(`sitemap.xml com ${caminho}, que não está em dist/`);
+const clubes = existsSync(dist + 'casa') ? readdirSync(dist + 'casa').filter((a) => !a.includes('.')) : [];
+if (!clubes.length) problemas.push('dist/casa/ sem páginas de clube');
+for (const id of clubes) if (ler(`casa/${id}/index.html`).includes('/assets/')) problemas.push(`dist/casa/${id}/ carrega o bundle do jogo`);
+
 if (problemas.length) {
   console.error(problemas.join('\n'));
   process.exit(1);
 }
-console.log('Busca e prévia: dist/ ok (index.html, sobre/, previa.png, robots.txt, sitemap.xml).');
+console.log('Busca e prévia: dist/ ok (index.html, sobre/, casa/, previa.png, robots.txt, sitemap.xml).');
