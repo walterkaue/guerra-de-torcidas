@@ -72,7 +72,7 @@
 - Login com Google ou e-mail fica para depois, só para 18+ e depois do advogado com OAB.
 
 ### Primeiro acesso
-- **A escolha do time é a primeira tela de quem é novo** (sem time no aparelho antes da visita). Mostra a marca sobre um pênalti desenhado e a dica "Toque no seu time e já bate o 1º pênalti. Sem cadastro, sem baixar.", não tem o voltar nem botão de confirmar: **um toque no time já entra** (os outros cartões apagam enquanto salva). Quem errou troca pelo "trocar" do Perfil ou da Home. O campo de apelido só aparece vindo do Perfil. "Já jogo em outro aparelho" continua ali.
+- **A escolha do time é a primeira tela de quem é novo** (sem time no aparelho antes da visita). Mostra a marca sobre um pênalti desenhado e a dica "Toque no seu time e já bate o 1º pênalti. Sem cadastro, sem baixar.", não tem o voltar nem botão de confirmar: **um toque no time já entra**, sem esperar o servidor: a tela troca na hora e a entrada anônima (com o CAPTCHA) corre por trás enquanto a pessoa responde a idade; a partida espera o que faltar. Vale para toda escolha de time que leva a um jogo; com o campo de apelido, ou voltando ao Perfil, aos Palpites ou ao Início, espera a resposta. Quem errou troca pelo "trocar" do Perfil ou da Home. O campo de apelido só aparece vindo do Perfil. "Já jogo em outro aparelho" continua ali.
 - Depois dela: a triagem de idade e direto a partida da 1ª disputa de pênaltis do time (`PRIMEIRA_DISPUTA`). O aquecimento não abre sozinho: vira o aviso "Conheça os outros jogos" na central de avisos, como para quem chega por link de desafio; "Rever aquecimento" no Perfil continua. O "Jogar agora" da Home, até a 1ª partida de Lances fechada, também entra direto na 1ª disputa do time.
 - **Link com `?time=`:** no lugar da grade, a faixa do time ("Entrar pelo Flamengo", com o artigo certo), o botão "Outro time" (abre a grade) e "Dá pra trocar depois no Perfil.". O time do link segue sendo só sugestão e o "entrou" conta igual. "Outro time" no link mostra a grade.
 - A escolha aberta de outro lugar (Perfil, Início de quem não tinha time, convite, aparelho que saiu da conta) continua com dois toques: marcar o time e "Bora pro jogo" (ou "Salvar"); vinda do "Jogar agora" do Início, o aquecimento ainda abre uma vez.
@@ -148,7 +148,7 @@
 - **QR:** biblioteca `uqr` 0.1.3, baixada só na tela do código. O link é `#entrar/CÓDIGO`: o que vem depois do `#` nunca chega ao servidor, e a tela troca o endereço por `#entrar` na hora.
 
 ### Primeiro acesso
-- Regras puras `comecaPelaEscolha`, `timeDaFaixa`, `entrarPelo` e `aquecimentoDepoisDoTime` em `src/jogo/primeiroAcesso.ts`, com teste; entrada em `src/main.ts`; rota `{ tela: 'times', depois: 'primeiraDisputa', primeira: true }` em `src/telas/times.ts` (a volta do "Já jogo em outro aparelho" mantém o modo para quem ainda não tem time, em `entrarComCodigo.ts`); faixa em `src/telas/inicio.ts` e `src/estilos/inicio.css`. O destino do lance depois do time é `destinoDepoisDoTime`.
+- Regras puras `comecaPelaEscolha`, `timeDaFaixa`, `entrarPelo`, `esperaOServidor` e `aquecimentoDepoisDoTime` em `src/jogo/primeiroAcesso.ts`, com teste; entrada em `src/main.ts`; rota `{ tela: 'times', depois: 'primeiraDisputa', primeira: true }` em `src/telas/times.ts` (a volta do "Já jogo em outro aparelho" mantém o modo para quem ainda não tem time, em `entrarComCodigo.ts`); faixa em `src/telas/inicio.ts` e `src/estilos/inicio.css`. O destino do lance depois do time é `destinoDepoisDoTime`.
 
 ## Em desenvolvimento
 - `?apoioFalso`: apoio com dados de mentira.
