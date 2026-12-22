@@ -51,18 +51,20 @@
   text-wrap: balance;
 }
 
-/* Depois do chute de abertura: o gol com a bola na rede (o mesmo desenho do index.html) e o adesivo por cima. */
+/* Depois do chute de abertura: a foto do gol que a pessoa fez e o adesivo por cima. */
 .times-cena.com-gol {
   position: relative;
-  height: calc(136px + env(safe-area-inset-top));
-  padding: 0;
+  height: calc(150px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 0 0;
   overflow: hidden;
   background: #07160d;
 }
 
-.times-cena.com-gol .chute-desenho {
-  inset: env(safe-area-inset-top) 0 0;
-  height: calc(100% - env(safe-area-inset-top));
+.chute-foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .times-cena .adesivo {
@@ -76,6 +78,12 @@
   font-weight: 400;
   line-height: 1.15;
   transform: rotate(-5deg);
+}
+
+.times-cena.na-esquerda .adesivo {
+  right: 12px;
+  left: auto;
+  transform: rotate(5deg);
 }
 
 .times-cena.com-gol .adesivo:not([hidden]) {

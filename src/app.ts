@@ -29,10 +29,11 @@ export interface DadosResultado {
   frasesFinais: string[];
 }
 
-/** Onde a bola do chute de abertura entrou, nas medidas do desenho (index.html, <script id="chute">). */
+/** O gol do chute de abertura: a foto do campo com a bola na rede (só na memória, telas/chuteCena.ts). */
 export interface GolDeAbertura {
-  x: number;
-  y: number;
+  foto: string;
+  /** A bola entrou na metade esquerda: o adesivo vai para a direita, sem cobrir. */
+  naEsquerda: boolean;
 }
 
 export type Rota =

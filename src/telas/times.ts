@@ -49,7 +49,7 @@ export function telaTimes(root: HTMLElement, rota: Rota): void {
 
   root.innerHTML = `
     <main class="tela times">
-      ${gol ? `<div class="times-cena com-gol">${cenaDoGol(gol)}<p class="adesivo">GOL!</p></div>` : primeira ? '<div class="times-cena"><p class="marca-pequena">Guerra <span>de Torcidas</span></p></div>' : ''}
+      ${gol ? `<div class="times-cena com-gol${gol.naEsquerda ? ' na-esquerda' : ''}">${cenaDoGol(gol)}<p class="adesivo">GOL!</p></div>` : primeira ? '<div class="times-cena"><p class="marca-pequena">Guerra <span>de Torcidas</span></p></div>' : ''}
       ${cabecalhoTela({ titulo: gol ? perguntaDoGol(faixa) : PERGUNTA_DO_TIME, voltar: !primeira, pre: false })}
       ${primeira ? `<p class="campo-dica">${gol ? DICA_DO_GOL : DICA_DO_PRIMEIRO_ACESSO}</p>` : ''}
       ${vagaDoLance(rota)}
