@@ -15,15 +15,17 @@ if (faltam.length) {
 const ler = (a) => readFileSync(dist + a, 'utf8');
 const problemas = conferirPaginas(ler('index.html'), ler('sobre/index.html'));
 if (statSync(dist + 'previa.png').size >= 300 * 1024) problemas.push('dist/previa.png com 300 KB ou mais');
-if (!ler('index.html').includes('/assets/index-')) problemas.push('dist/index.html sem o bundle do jogo');
-if (ler('sobre/index.html').includes('/assets/')) problemas.push('dist/sobre/index.html carrega o bundle do jogo');
+// O jogo mora em /assets/ do próprio site. Olha o começo do endereço, porque uma fonte da Casa pode ter "/assets/" no meio.
+const carregaOJogo = (html) => /\s(?:src|href)=["']?(?:https:\/\/torcida\.kauewalter\.com\.br)?\.{0,2}\/assets\//.test(html);
+if (!ler('index.html').includes('/assets/index-') || !carregaOJogo(ler('index.html'))) problemas.push('dist/index.html sem o bundle do jogo');
+if (carregaOJogo(ler('sobre/index.html'))) problemas.push('dist/sobre/index.html carrega o bundle do jogo');
 
 // Páginas da Casa (scripts/casa/paginas.ts): toda página do sitemap existe em dist/, e nenhuma carrega o jogo.
 const doSitemap = [...ler('sitemap.xml').matchAll(/<loc>https:\/\/torcida\.kauewalter\.com\.br\/([^<]*)<\/loc>/g)].map((m) => m[1]);
 for (const caminho of doSitemap) if (!existsSync(`${dist}${caminho}index.html`)) problemas.push(`sitemap.xml com ${caminho}, que não está em dist/`);
 const clubes = existsSync(dist + 'casa') ? readdirSync(dist + 'casa').filter((a) => !a.includes('.')) : [];
 if (!clubes.length) problemas.push('dist/casa/ sem páginas de clube');
-for (const id of clubes) if (ler(`casa/${id}/index.html`).includes('/assets/')) problemas.push(`dist/casa/${id}/ carrega o bundle do jogo`);
+for (const id of clubes) if (carregaOJogo(ler(`casa/${id}/index.html`))) problemas.push(`dist/casa/${id}/ carrega o bundle do jogo`);
 
 if (problemas.length) {
   console.error(problemas.join('\n'));
