@@ -38,7 +38,7 @@ import {
   clubesDoTipo,
   conviteLances,
   fraseNeutraDoX1,
-  idsDoLanceDoDia,
+  itemDoLanceDoDia,
   itensDaTelaUnica,
   itensDoFiltro,
   placarDoX1,
@@ -49,7 +49,7 @@ import {
   type ItemUnico,
   type TipoDaTela,
 } from '../jogo/lancesTelaUnica';
-import { itemPenaltis, lanceDoDia } from '../jogo/regraLances';
+import { itemPenaltis } from '../jogo/regraLances';
 import { diaBrasilia } from '../servidor/tempo';
 import { escolherFrase } from '../narrador/escolher';
 import { contextoDoTime } from '../narrador/sessao';
@@ -231,7 +231,7 @@ export function telaLances(root: HTMLElement, rota: Rota): () => void {
   // ---------- tela única (jogo.md 14.7) ----------
   const itensDaTela = (): ItemUnico[] => itensDaTelaUnica(LANCES, catalogoDisputas);
   /** O Lance do Dia sorteia entre todos os itens: disputas e lances (a mesma lista da Home). */
-  const idDoLanceDoDia = (): string | null => lanceDoDia(diaBrasilia(), idsDoLanceDoDia(LANCES, catalogoDisputas));
+  const idDoLanceDoDia = (): string | null => itemDoLanceDoDia(diaBrasilia(), LANCES, catalogoDisputas);
   const disputaDoItem = (id: string): Disputa | undefined => catalogoDisputas.find((d) => itemPenaltis(d.id) === id);
   const faixaDoCard = (l: Lance): string => {
     const f = faixaNaTela(l);

@@ -55,7 +55,7 @@ Cabeçalho na **faixa de placar** do time: "CASA DO FLAMENGO", fundação e cida
 - Ordem: mundiais, continentais, nacionais, regionais, estaduais.
 
 ### C. Livro de Recordes
-- Top 3 artilheiros (nome e gols) e top 3 em jogos (nome e jogos), com a data de referência ("até 30/11/2026").
+- Top 3 artilheiros (nome e gols) e top 3 em jogos (nome e jogos), com a data de referência ("até 30/11/2026"). Nome que não pode aparecer (`jogo.md`, "Nomes reais") sai da lista, e ela para na posição de antes: nunca pula nem renumera (hoje, só o Botafogo: 2 em gols e 1 em jogos).
 - Até 3 maiores goleadas **aplicadas** (placar, adversário, data, competição). Nunca goleada sofrida, rebaixamento ou vexame (mesma regra do quiz).
 - Tabela em Barlow Condensed, caixa alta, números em Anton.
 

@@ -4,7 +4,7 @@
 
 import { TABELA_LANCES_UNIFICADA, type Lance } from './lances';
 import { type ItemDaLista } from './lancesTextos';
-import { itemPenaltis } from './regraLances';
+import { itemPenaltis, lanceDoDia } from './regraLances';
 import type { Disputa } from './disputas';
 import { notaNoConvite } from './suaNota';
 
@@ -69,6 +69,32 @@ export const idsDoLanceDoDia = (
   lances: readonly Pick<Lance, 'id'>[],
   disputas: readonly Pick<Disputa, 'id'>[],
 ): string[] => [...disputas.map((d) => itemPenaltis(d.id)), ...lances.map((l) => l.id)];
+
+/**
+ * Nunca são o Lance do Dia: a campanha da Chapecoense na Sul-Americana de 2016. Seguem na lista, para quem quiser
+ * jogar, mas o jogo não os põe em destaque (docs/jogos/lances.md, "Catálogo").
+ */
+export const FORA_DO_LANCE_DO_DIA: ReadonlySet<string> = new Set([
+  itemPenaltis('chapecoense-2016-independiente'),
+  'chapecoense-2016-a-virada-no-confronto',
+  'chapecoense-2016-o-gol-em-buenos-aires',
+]);
+
+/**
+ * O item do Lance do Dia. Se o sorteio cair num dos que ficam fora, vale o próximo na ordem alfabética: assim, tirar
+ * um item não muda o sorteio dos outros dias.
+ */
+export function itemDoLanceDoDia(
+  dia: string,
+  lances: readonly Pick<Lance, 'id'>[],
+  disputas: readonly Pick<Disputa, 'id'>[],
+): string | null {
+  const ids = idsDoLanceDoDia(lances, disputas).sort();
+  const sorteado = lanceDoDia(dia, ids);
+  if (!sorteado) return null;
+  const i = ids.indexOf(sorteado);
+  return [...ids.slice(i), ...ids.slice(0, i)].find((id) => !FORA_DO_LANCE_DO_DIA.has(id)) ?? null;
+}
 
 /** Aviso do pênalti que o servidor recusou com 400 `disputa_obrigatoria` (o relógio do aparelho atrasou): vira treino. */
 export const AVISO_DISPUTA_OBRIGATORIA = 'Escolha uma disputa pra valer pontos. Esta é de treino.';

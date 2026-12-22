@@ -31,8 +31,8 @@ import {
 } from '../jogo/home';
 import { linhaPosicaoSemana, linhaRecorde, setaDaPosicao } from '../jogo/posicao';
 import { linhaMelhoresDoDia } from '../jogo/lancesTextos';
-import { LANCES_PARTIDAS_POR_DIA_UNIFICADO, MELHORES_DO_DIA, itemPenaltis, lanceDoDia } from '../jogo/regraLances';
-import { idsDoLanceDoDia } from '../jogo/lancesTelaUnica';
+import { LANCES_PARTIDAS_POR_DIA_UNIFICADO, MELHORES_DO_DIA, itemPenaltis } from '../jogo/regraLances';
+import { itemDoLanceDoDia } from '../jogo/lancesTelaUnica';
 import { faltamDosLances, linhaDoProximoEspecial, linhaLancesUnificados, statusCrava } from '../jogo/statusJogos';
 import { escolherFrase } from '../narrador/escolher';
 import { rivalDaSemana, situacaoDoDuelo } from '../narrador/rival';
@@ -562,7 +562,7 @@ export function telaInicio(root: HTMLElement, _rota: Rota): () => void {
     catalogoDosLances
       .then(([{ LANCES }, { SELECAO }, { DISPUTAS }]) => {
         // Todos os itens da tela única entram no sorteio (disputas e lances), a mesma lista da tela dos Lances.
-        const id = lanceDoDia(diaBrasilia(), idsDoLanceDoDia(LANCES, DISPUTAS));
+        const id = itemDoLanceDoDia(diaBrasilia(), LANCES, DISPUTAS);
         const lance = LANCES.find((l) => l.id === id) ?? DISPUTAS.find((d) => itemPenaltis(d.id) === id);
         if (saiu || !lance || !id) {
           botaoDoDia.hidden = true;

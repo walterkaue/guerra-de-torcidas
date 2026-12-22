@@ -1,7 +1,7 @@
 // O que os Lances (telas/lances.ts) e o telão do desafio (telas/telaoDoDesafio.ts) desenham do mesmo jeito: quem veste
 // o quê em cada lance, onde o goleiro começa e quanto dura o voo da bola. Só desenho: nada aqui decide o lance.
 
-import { coresDoAdversario, roupaDoBatedorGoleiro } from '../dados/coresDosLances';
+import { coresDoAdversario } from '../dados/coresDosLances';
 import { SELECAO } from '../dados/adversarios';
 import { timePorId } from '../dados/times';
 import type { Lance } from '../jogo/lances';
@@ -28,16 +28,15 @@ export interface OpcoesDoElenco {
 
 /**
  * Batedor nas cores do clube do lance, barreira e goleiro nas do adversário de verdade. Com "Meu boneco em campo"
- * ligado, o batedor é o boneco da pessoa (na roupa do lance: a do clube, ou a de goleiro no Gol 100); goleiro e barreira
- * continuam sorteados. Só visual.
+ * ligado, o batedor é o boneco da pessoa (na roupa do clube do lance); goleiro e barreira continuam sorteados. Nenhum
+ * lance tem roupa própria: ela apontaria para quem bateu de verdade (jogo.md, "Jogadores fictícios"). Só visual.
  */
 export function elencoDoLance(l: Lance, o: OpcoesDoElenco = {}): { batedor: Boneco; goleiro: Boneco; barreira: Boneco[] } {
   const sortear = o.sortear ?? Math.random;
   const u = uniformesDaPartida(clubeDoLance(l.clube).cores, coresDoAdversario(l.adversario), 0);
-  const roupaDoBatedor = roupaDoBatedorGoleiro(l.id) ?? u.jogador;
   const doBatedor = o.batedor ?? bonecoDaPessoaEmCampo;
   return {
-    batedor: doBatedor(roupaDoBatedor) ?? criarBoneco(sortearAparencia(sortear), roupaDoBatedor, false),
+    batedor: doBatedor(u.jogador) ?? criarBoneco(sortearAparencia(sortear), u.jogador, false),
     goleiro: criarBoneco(sortearAparencia(sortear), u.goleiroAdversario, true),
     barreira: Array.from({ length: 6 }, () => criarBoneco(sortearAparencia(sortear), u.adversario, true)),
   };

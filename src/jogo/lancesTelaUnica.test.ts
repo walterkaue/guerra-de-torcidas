@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { DISPUTAS } from '../dados/disputas';
+import { LANCES } from '../dados/lances';
+import { lanceDoDia } from './regraLances';
 import {
+  FORA_DO_LANCE_DO_DIA,
   LINHA_DO_HUB,
   alvoDoX1,
   fraseNeutraDoX1,
@@ -10,6 +14,7 @@ import {
   clubesDoTipo,
   conviteLances,
   idsDoLanceDoDia,
+  itemDoLanceDoDia,
   itensDaTelaUnica,
   itensDoFiltro,
   linhasDeTentativas,
@@ -50,6 +55,24 @@ describe('itens da tela única', () => {
     expect(idsDoLanceDoDia(lances, disputas)).toEqual(['penaltis:fla-2019-final', 'f1', 'c1', 'f2']);
     expect(idsDoLanceDoDia(lances, disputas)).toEqual(itens.map((i) => i.id));
     expect(idsDoLanceDoDia([], [])).toEqual([]);
+  });
+
+  it('a campanha de 2016 da Chapecoense nunca é o Lance do Dia, e os outros dias não mudam', () => {
+    const ids = idsDoLanceDoDia(LANCES, DISPUTAS);
+    for (const id of FORA_DO_LANCE_DO_DIA) expect(ids).toContain(id); // se um id mudar, a trava não some calada
+    const dias = Array.from({ length: 1000 }, (_, k) => new Date(Date.UTC(2026, 11, 22 + k)).toISOString().slice(0, 10));
+    let trocados = 0;
+    for (const dia of dias) {
+      const sorteado = lanceDoDia(dia, ids)!;
+      const mostrado = itemDoLanceDoDia(dia, LANCES, DISPUTAS)!;
+      expect(FORA_DO_LANCE_DO_DIA.has(mostrado)).toBe(false);
+      expect(ids).toContain(mostrado);
+      if (FORA_DO_LANCE_DO_DIA.has(sorteado)) trocados += 1;
+      else expect(mostrado).toBe(sorteado);
+    }
+    expect(trocados).toBeGreaterThan(0);
+    expect(itemDoLanceDoDia('2026-12-22', [], [])).toBeNull();
+    expect(itemDoLanceDoDia('2026-12-22', [{ id: 'chapecoense-2016-o-gol-em-buenos-aires' }], [])).toBeNull();
   });
 
   it('o clube escolhido volta a "todos" quando não tem item no tipo', () => {

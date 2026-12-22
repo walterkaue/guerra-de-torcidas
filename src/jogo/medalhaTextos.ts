@@ -75,7 +75,7 @@ const CONTRACOES: [RegExp, string][] = [
 
 /**
  * "O primeiro gol de Tóquio" → "no primeiro gol de Tóquio"; "A virada em Lima" → "na virada em Lima".
- * Título sem artigo no começo: "no lance Gol 100 do goleiro" / "na disputa Três defesas em Assunção".
+ * Título sem artigo no começo: "no lance Olé no Morumbi" / "na disputa Três defesas em Assunção".
  */
 export function noTitulo(titulo: string, tipo: ItemDaMedalha['tipo']): string {
   for (const [artigo, contracao] of CONTRACOES) if (artigo.test(titulo)) return titulo.replace(artigo, contracao);
