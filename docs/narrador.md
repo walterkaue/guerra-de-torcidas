@@ -506,7 +506,10 @@ A tela que o link abre antes do primeiro chute. Mesmo tom de resenha, neutra de 
 - **Quem já joga:** "Você joga pelo {time}" / "pela {time}" e o botão "Encarar o desafio".
 - **Avisos no lugar da placa:** "Apitou o fim: esse desafio valia 7 dias. Bora outro!", "Esse desafio não existe mais. Bora outro!" e "Sem rede: o desafio não carregou." (com "Tentar de novo").
 - **Triagem vinda do convite:** "Desafio de {apelido} nos pênaltis / nos Lances / na Prova" e "Você entra pelo {time}. {pontos} pontos pra bater."
-- **Escolha do time sem convite:** "Toque no seu time e já bate o 1º pênalti. Sem cadastro, sem baixar." (o apelido é só do Perfil). Com o time no link: a faixa "Entrar pelo {time}" / "pela {time}", o botão "Outro time" e "Dá pra trocar depois no Perfil.".
+- **Chute de abertura:** selo "Chute de abertura", faixa "Toque no canto do gol", "Um toque e a bola sai. Sem cadastro, sem baixar.", adesivo "GOL!" e, se o jogo ainda baixa, "Chamando as torcidas…".
+- **Escolha do time depois do chute:** "Esse gol vai pra qual torcida?" e "Esse foi o chute de abertura. Os próximos já valem ponto pro seu time.". Com o time no link: "Esse gol vai pro {time}?" / "pra {time}?", a faixa "Vai pro {time}", o botão "Outro time" e "O link veio com o {time}. Dá pra trocar depois no Perfil.".
+- **Triagem do primeiro acesso:** "Você entra pelo {time}" / "pela {time}" e "O próximo pênalti já vale ponto.".
+- **Escolha do time sem convite e sem chute** (saiu da conta, voltou do convite vencido): "Toque no seu time e já bate o 1º pênalti. Sem cadastro, sem baixar."; com o time guardado, a faixa "Entrar pelo {time}" / "pela {time}".
 
 ### `desafio_vitoria` — você venceu quem te desafiou
 - Venceu o desafio! Agora o placar fala por você.

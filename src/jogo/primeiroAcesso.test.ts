@@ -2,13 +2,17 @@
 
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { timePorId } from '../dados/times';
 import {
   aquecimentoDepoisDoTime,
   comecaPelaEscolha,
   contaComoEntrada,
   destinoDepoisDoTime,
+  dicaDoLink,
   entrarPelo,
   esperaOServidor,
+  perguntaDoGol,
+  placaDaEntrada,
   PRIMEIRA_DISPUTA,
   timeDaFaixa,
 } from './primeiroAcesso';
@@ -139,5 +143,26 @@ describe('o toque no time não espera o servidor (C15, 21/12)', () => {
     for (const depois of ['perfil', 'palpites', 'inicio'] as const) {
       expect(esperaOServidor({ depois, comApelido: false })).toBe(true);
     }
+  });
+});
+
+describe('do chute de abertura para o time e a idade', () => {
+  const flamengo = timePorId('flamengo')!;
+  const chape = timePorId('chapecoense')!;
+
+  it('a pergunta é sobre o gol; com o time no link, já com o nome dele', () => {
+    expect(perguntaDoGol()).toBe('Esse gol vai pra qual torcida?');
+    expect(perguntaDoGol(flamengo)).toBe('Esse gol vai pro Flamengo?');
+    expect(perguntaDoGol(chape)).toBe('Esse gol vai pra Chapecoense?');
+    expect(perguntaDoGol(timePorId('outro'))).toBe('Esse gol vai pra qual torcida?');
+    expect(dicaDoLink(chape)).toBe('O link veio com a Chapecoense. Dá pra trocar depois no Perfil.');
+  });
+
+  it('a triagem mostra o time que a pessoa tocou, só a caminho da 1ª disputa', () => {
+    expect(placaDaEntrada(PRIMEIRA_DISPUTA, flamengo)).toEqual({ titulo: 'Você entra pelo Flamengo', linha: 'O próximo pênalti já vale ponto.' });
+    expect(placaDaEntrada(PRIMEIRA_DISPUTA, chape)?.titulo).toBe('Você entra pela Chapecoense');
+    expect(placaDaEntrada(PRIMEIRA_DISPUTA, timePorId('outro'))).toBeNull();
+    expect(placaDaEntrada(PRIMEIRA_DISPUTA, undefined)).toBeNull();
+    expect(placaDaEntrada({ tela: 'prova' }, flamengo)).toBeNull();
   });
 });

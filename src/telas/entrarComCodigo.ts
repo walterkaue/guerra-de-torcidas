@@ -46,7 +46,9 @@ export function telaEntrarComCodigo(root: HTMLElement, rota: Rota): () => void {
           ? temTime
             ? { tela: 'times' }
             : { tela: 'times', depois: 'inicio', primeira: true }
-          : { tela: de === 'perfil' || temTime ? 'perfil' : 'inicio' },
+          : de === 'chute' && !temTime
+            ? { tela: 'chute' }
+            : { tela: de === 'perfil' || temTime ? 'perfil' : 'inicio' },
     );
 
   root.innerHTML = `
