@@ -1,138 +1,16 @@
-/* Chute de abertura (index.html, <script id="chute">; telas/chuteDeAbertura.ts): a 1ª tela de quem é novo cabe inteira
-   sem rolar. Amarelo só na mira e na faixa do toque, que também chuta. */
-.chute {
-  gap: 0;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-}
-
-.chute-cena {
-  position: relative;
-  flex: 1;
-  min-height: 180px;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.chute-desenho {
-  display: block;
-  position: absolute;
-  inset: calc(58px + env(safe-area-inset-top)) 0 auto;
-  width: 100%;
-  /* O pé sobe 24 px por cima da cena com a faixa do toque: a bola fica acima dela. */
-  height: calc(100% - 88px - env(safe-area-inset-top));
-  overflow: visible;
-  pointer-events: none;
-}
-
-.chute-canto {
-  position: absolute;
-  inset: 0 50% 0 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.chute-canto + .chute-canto {
-  inset: 0 0 0 50%;
-}
-
-.chute-canto:focus-visible {
-  outline: 3px solid var(--cal);
-  outline-offset: -8px;
-}
-
-.chute-topo {
-  position: absolute;
-  inset: 0 0 auto;
-  display: flex;
-  align-items: flex-start;
+/* Chute de abertura (index.html, <script id="chute">; telas/chuteDeAbertura.ts e chuteCena.ts): a tela da partida, com a
+   marca no lugar do placar e os links no pé. O campo ocupa o que sobra, sem rolar. */
+.chute .hud {
   justify-content: space-between;
-  gap: 12px;
-  padding: calc(12px + env(safe-area-inset-top)) 16px 28px;
-  background: linear-gradient(rgba(6, 23, 13, 0.95) 45%, rgba(6, 23, 13, 0));
-  pointer-events: none;
+  min-height: calc(60px + env(safe-area-inset-top));
+  padding-inline: 16px 8px;
 }
 
-.chute-topo .marca-pequena {
+.chute .marca-pequena {
   margin: 0;
 }
 
-.chute-topo .marca-pequena span {
-  display: block;
-  white-space: nowrap;
-}
-
-.chute-selo {
-  margin: 2px 0 0;
-  padding: 3px 8px;
-  border: 1px solid rgba(245, 245, 240, 0.4);
-  border-radius: 4px;
-  font-family: var(--fonte-rotulo);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.chute-pe {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 0 16px calc(8px + env(safe-area-inset-bottom));
-  background: var(--placa);
-  text-align: center;
-}
-
-.chute-toque {
-  position: relative;
-  isolation: isolate;
-  min-height: 48px;
-  margin-top: -24px;
-  padding: 6px 22px;
-  border: 0;
-  background: none;
-  color: var(--tinta);
-  font-family: var(--fonte-rotulo);
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.chute-toque::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 4px;
-  background: var(--amarelo);
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
-  transform: skewX(var(--inclinacao));
-}
-
-.chute-dica {
-  margin: 0;
-  font-weight: 600;
-  text-wrap: balance;
-}
-
-.chute-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 20px;
-  margin: 0;
-}
-
+.chute-pular,
 .chute-links a {
   display: inline-flex;
   align-items: center;
@@ -142,73 +20,40 @@
   text-underline-offset: 3px;
 }
 
-/* O movimento: a bola e o goleiro andam por transform; o script só troca o destino. */
-.chute-bola {
-  transition: transform 560ms cubic-bezier(0.2, 0.62, 0.35, 1);
+.chute-pular {
+  padding-inline: 8px;
 }
 
-.chute-goleiro {
-  transition: transform 480ms cubic-bezier(0.25, 0.7, 0.3, 1) 60ms;
+.chute-palco {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  /* O mesmo verde do gramado, para o campo entrar sem piscar. */
+  background: linear-gradient(#04130a 0 24%, #14532d 24%);
 }
 
-.chute-sombra,
-.chute-mira {
-  transition: opacity 160ms;
+.chute .aq-canvas {
+  border-radius: 0;
 }
 
-.saiu .chute-sombra,
-.saiu .chute-mira {
-  opacity: 0;
-}
-
-.chute-alvo {
-  transform-origin: 106px 70px;
-  animation: chute-alvo 1.4s ease-in-out infinite;
-}
-
-@keyframes chute-alvo {
-  50% {
-    transform: scale(1.28);
-    opacity: 0.55;
-  }
-}
-
-.chute-gol {
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  margin: 0;
-  padding: 6px 22px 6px 20px;
+.chute .grito-frase {
   font-family: var(--fonte-placar);
-  font-size: 54px;
+  font-size: 46px;
   font-weight: 400;
   line-height: 1.1;
-  opacity: 0;
-  transform: translate(-50%, 0) rotate(-6deg) scale(0.4);
-  pointer-events: none;
 }
 
-/* O adesivo do jogo entra com animação própria; aqui quem manda é o .entrou. */
-.chute .chute-gol:not([hidden]) {
-  animation: none;
+.chute .grito-frase:empty {
+  display: none;
 }
 
-.entrou .chute-gol {
-  opacity: 1;
-  transform: translate(-50%, 0) rotate(-6deg);
-  transition: transform var(--medio) var(--mola), opacity 80ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chute-bola,
-  .chute-goleiro,
-  .chute-sombra,
-  .chute-mira,
-  .entrou .chute-gol {
-    transition: none;
-  }
-
-  .chute-alvo {
-    animation: none;
-  }
+.chute-links {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0 16px env(safe-area-inset-bottom);
+  background: var(--placa);
 }

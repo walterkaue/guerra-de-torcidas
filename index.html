@@ -89,106 +89,19 @@
   <body>
     <div id="app"></div>
     <script id="chute">
-      // Chute de abertura (docs/jogos/contas.md, "Primeiro acesso"): a 1ª tela de quem é novo é um pênalti de um toque,
-      // antes do time e da idade. Mora aqui, e não no JS do jogo, para a bola sair mesmo com o jogo ainda baixando;
-      // src/telas/chuteDeAbertura.ts usa este mesmo desenho. Sempre entra, não vale ponto e não deixa rastro: nada de
-      // guardar no aparelho, contar ou chamar o servidor (src/telas/casca.test.ts confere).
-      window.__chute = (function () {
-        var MEIO = 195, LINHA = 180, BOLA = 408;
-        var calmo = function () { return !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
-        var ate = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
-        /** O goleiro pula para o lado contrário da bola. */
-        var goleiro = function (gol) {
-          var lado = gol ? (gol.x < MEIO ? 1 : -1) : 0;
-          return 'translate(' + (MEIO + lado * 62) + 'px,' + (lado ? 152 : 140) + 'px) rotate(' + lado * 64 + 'deg)';
-        };
-        var bola = function (gol) {
-          return gol ? 'translate(' + gol.x + 'px,' + gol.y + 'px) rotate(500deg) scale(.42)' : 'translate(' + MEIO + 'px,' + BOLA + 'px) rotate(0deg) scale(1)';
-        };
-        /** O desenho inteiro; com `gol`, já com a bola na rede (o alto da escolha do time, que mostra só o gol). */
-        function cena(gol) {
-          return '<svg class="chute-desenho" aria-hidden="true" viewBox="' + (gol ? '-40 8 470 186' : '0 0 390 450') + '" preserveAspectRatio="xMidYMid ' + (gol ? 'slice' : 'meet') + '">' +
-            '<defs><pattern id="ch-torcida" width="120" height="44" patternUnits="userSpaceOnUse"><g stroke-width="8" stroke-linecap="round"><path stroke="#1f3a2b" d="M3 5h0M15 5h0M39 5h0M63 5h0M75 5h0M99 5h0M111 5h0M9 16h0M21 16h0M33 16h0M57 16h0M69 16h0M117 16h0M15 27h0M39 27h0M51 27h0M63 27h0M75 27h0M99 27h0M21 38h0M45 38h0M57 38h0M69 38h0M93 38h0M105 38h0"/><path stroke="#4a6453" d="M27 5h0M51 5h0M87 5h0M81 16h0M105 16h0M111 27h0M9 38h0M33 38h0M81 38h0M117 38h0"/><path stroke="#8a9b8d" d="M45 16h0M93 16h0M3 27h0M27 27h0M87 27h0"/></g></pattern>' +
-            '<pattern id="ch-rede" width="13" height="13" patternUnits="userSpaceOnUse"><path fill="none" stroke="#fff" stroke-opacity=".28" d="M0 0h13M0 0v13"/></pattern></defs>' +
-            '<path fill="#07160d" d="M-900-900h2200V' + LINHA + 'H-900z"/><path fill="url(#ch-torcida)" d="M-900-900h2200V20H-900z"/><path fill="#0a1f13" d="M-900 20h2200V' + LINHA + 'H-900z"/>' +
-            '<path fill="none" stroke="#f5f5f0" stroke-opacity=".6" stroke-width="3" d="M-900 ' + LINHA + 'h2200M28 ' + LINHA + 'L-8 322h406L362 ' + LINHA + '"/>' +
-            '<path fill="#06170d" fill-opacity=".7" d="M70 34h250v146H70z"/><path fill="url(#ch-rede)" d="M70 34h250v146H70z"/>' +
-            '<g class="chute-goleiro" style="transform:' + goleiro(gol) + '"><path fill="none" stroke="#c68e62" stroke-width="11" stroke-linecap="round" d="M-8 8v28M8 8v28"/><path fill="#101512" d="M-16-8h32v20h-32z"/>' +
-            '<path fill="none" stroke="#19c0dc" stroke-width="12" stroke-linecap="round" d="M-12-34l-25-20M12-34l25-20"/><rect x="-17" y="-42" width="34" height="38" rx="6" fill="#19c0dc"/>' +
-            '<circle cy="-56" r="13" fill="#c68e62"/><circle cx="-41" cy="-57" r="8" fill="#f5f5f0"/><circle cx="41" cy="-57" r="8" fill="#f5f5f0"/></g>' +
-            '<path fill="none" stroke="#f5f5f0" stroke-width="7" stroke-linejoin="round" d="M70 ' + LINHA + 'V34h250v146"/>' +
-            (gol ? '' : '<g class="chute-mira" fill="none" stroke="#e9c75a"><path stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11" d="M186 372Q142 240 112 92"/><circle class="chute-alvo" cx="106" cy="70" r="19" stroke-width="3.5"/><circle cx="106" cy="70" r="5" fill="#e9c75a" stroke="none"/><circle cx="284" cy="70" r="19" stroke-width="3" stroke-dasharray="6 6" opacity=".6"/></g>') +
-            '<ellipse class="chute-sombra" cx="' + MEIO + '" cy="433" rx="30" ry="6" fill="#000" fill-opacity=".4"/>' +
-            '<g class="chute-bola" style="transform:' + bola(gol) + '"><circle r="27" fill="#f5f5f0"/><path fill="#111" d="M0-11.5l11 8-4.2 12.9H-6.8L-11-3.5zM0-27l7.7 2.9L0-18.7l-7.7-5.4zM26.2-5.8l.6 8.7-5.8-5zM-26.2-5.8l-.6 8.7 5.8-5zM15.5 22.1l-6.7.8 5.8-5.8zM-15.5 22.1l6.7.8-5.8-5.8z"/></g></svg>';
-        }
-        var eu = {
-          /** A bola já saiu? E, quando ela entra, onde entrou. */
-          voando: false,
-          gol: null,
-          /** Quem segue depois do gol (o jogo, quando chega). */
-          depois: null,
-          cena: cena,
-          montar: function (el, depois) {
-            eu.voando = false;
-            eu.gol = null;
-            eu.depois = depois || null;
-            el.innerHTML = '<main class="tela chute"><div class="chute-cena">' + cena(null) +
-              '<button type="button" class="chute-canto" data-x="106" aria-label="Chutar no canto esquerdo"></button><button type="button" class="chute-canto" data-x="284" aria-label="Chutar no canto direito"></button>' +
-              '<div class="chute-topo"><h1 class="marca-pequena">Guerra <span>de Torcidas</span></h1><p class="chute-selo">Chute de abertura</p></div>' +
-              '<p class="adesivo chute-gol" role="status"></p></div>' +
-              '<div class="chute-pe"><button type="button" class="chute-toque" data-x="106"><span>Toque no canto do gol</span></button>' +
-              '<p class="chute-dica">Um toque e a bola sai. Sem cadastro, sem baixar.</p>' +
-              '<p class="chute-links"><a href="#termos" data-acao="termos">Termos e privacidade</a><a href="#entrar" data-acao="outro-aparelho">Já jogo em outro aparelho</a></p></div></main>';
-            var area = el.querySelector('.chute-cena');
-            var svg = el.querySelector('.chute-desenho');
-            var inicio = null;
-            function ponto(e) {
-              var p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-              return { x: p.x, y: p.y };
-            }
-            function chutar(x, y) {
-              if (eu.voando) return;
-              eu.voando = true;
-              var gol = { x: Math.round(ate(x, 90, 300)), y: Math.round(ate(y, 54, 160)) };
-              var voo = calmo() ? 0 : 560;
-              area.classList.add('saiu');
-              svg.querySelector('.chute-bola').style.transform = bola(gol);
-              svg.querySelector('.chute-goleiro').style.transform = goleiro(gol);
-              setTimeout(function () {
-                area.classList.add('entrou');
-                el.querySelector('.chute-gol').textContent = 'GOL!';
-                try { if (navigator.vibrate) navigator.vibrate([60, 40, 90]); } catch (e) {}
-              }, voo);
-              setTimeout(function () {
-                eu.gol = gol;
-                var toque = el.querySelector('.chute-toque span');
-                if (toque) toque.textContent = 'Chamando as torcidas…';
-                if (eu.depois) eu.depois(gol);
-              }, voo + 700);
-            }
-            area.addEventListener('pointerdown', function (e) { inicio = ponto(e); });
-            area.addEventListener('pointercancel', function () { inicio = null; });
-            area.addEventListener('pointerup', function (e) {
-              if (!inicio) return;
-              var p = ponto(e), dx = p.x - inicio.x, dy = p.y - inicio.y;
-              inicio = null;
-              // Quem arrasta, como no jogo: a bola segue a direção do dedo. Toque fora do gol: o canto daquele lado.
-              if (dy < -24 && p.y > LINHA) chutar(MEIO + (dx / -dy) * 320, 90);
-              else if (p.y > LINHA) chutar(p.x < MEIO ? 106 : 284, 70);
-              else chutar(p.x, p.y);
-            });
-            // Teclado e leitor de tela chegam por aqui; o toque já saiu no pointerup.
-            el.querySelectorAll('[data-x]').forEach(function (b) {
-              b.addEventListener('click', function () { chutar(+b.getAttribute('data-x'), 70); });
-            });
-          },
-        };
-        return eu;
-      })();
+      // Moldura do chute de abertura (docs/jogos/contas.md, "Primeiro acesso"): a 1ª tela de quem é novo aparece antes de o
+      // JS chegar; o campo de verdade entra no .chute-palco (src/telas/chuteCena.ts). Não deixa rastro: nada de guardar no
+      // aparelho, contar ou chamar o servidor (src/telas/casca.test.ts confere).
+      window.__chute =
+        '<main class="partida chute"><header class="hud"><h1 class="marca-pequena">Guerra <span>de Torcidas</span></h1>' +
+        '<a class="chute-pular" href="#" data-acao="pular">Pular ›</a></header>' +
+        '<div class="chute-palco"></div><p class="instrucao" aria-live="polite">Entrando em campo…</p>' +
+        '<div class="grito" role="status"><p class="grito-frase"></p></div>' +
+        '<p class="chute-links"><a href="#termos" data-acao="termos">Termos e privacidade</a><a href="#entrar" data-acao="outro-aparelho">Já jogo em outro aparelho</a></p></main>';
     </script>
     <script id="casca">
-      // Casca da 1ª tela: quem é novo já vê o chute de abertura, e pode chutar, antes de o JS chegar. Quem já tem time,
-      // saiu da conta ou veio por um link que abre outra tela não vê.
+      // Casca da 1ª tela: quem é novo já vê a moldura do chute de abertura antes de o JS chegar. Quem já tem time, saiu da
+      // conta ou veio por um link que abre outra tela não vê.
       (function () {
         var q = new URLSearchParams(location.search);
         if (location.hash || q.has('d') || q.has('l') || q.has('p') || q.has('dia')) return;
@@ -196,7 +109,7 @@
           var p = JSON.parse(localStorage.getItem('gdt:prefs') || '{}');
           if (p.time || p.saiuDaConta) return;
         } catch (e) {}
-        window.__chute.montar(document.getElementById('app'));
+        document.getElementById('app').innerHTML = window.__chute;
       })();
     </script>
     <noscript>

@@ -1,20 +1,14 @@
-// A casca da 1ª tela (index.html) é o chute de abertura: pinta e funciona antes do JS, só para quem é novo, e não deixa
-// rastro (condição para ele vir antes da pergunta de idade: docs/jogos/contas.md, "Primeiro acesso").
+// A casca da 1ª tela (index.html) é a moldura do chute de abertura: pinta antes do JS, só para quem é novo, e o chute não
+// deixa rastro (condição para ele vir antes da pergunta de idade: docs/jogos/contas.md, "Primeiro acesso").
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 const script = (id: string): string => new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`).exec(html)?.[1] ?? '';
 
-interface Chute {
-  cena(gol: { x: number; y: number } | null): string;
-  montar(el: { innerHTML: string }): void;
-}
-
 /** Roda os dois scripts com um endereço e um gdt:prefs de mentira; devolve o que a casca pôs no #app. */
 function abrir(endereco: string, prefs: string | null | 'bloqueado'): string {
-  const app = { innerHTML: '', querySelector: () => no, querySelectorAll: () => [] };
-  const no = { addEventListener: () => {} };
+  const app = { innerHTML: '' };
   const u = new URL(endereco, 'https://torcida.kauewalter.com.br');
   const guarda = {
     getItem: (k: string) => {
@@ -22,18 +16,19 @@ function abrir(endereco: string, prefs: string | null | 'bloqueado'): string {
       return k === 'gdt:prefs' ? prefs : null;
     },
   };
-  const janela: { __chute?: Chute } = {};
+  const janela: { __chute?: string } = {};
   new Function('window', script('chute'))(janela);
   new Function('window', 'location', 'localStorage', 'document', script('casca'))(janela, { search: u.search, hash: u.hash }, guarda, { getElementById: () => app });
   return app.innerHTML;
 }
 
 describe('casca da 1ª tela: o chute de abertura', () => {
-  it('quem é novo já vê a marca, o que fazer e o link dos Termos', () => {
+  it('quem é novo já vê a marca, o lugar do campo, a saída e o link dos Termos', () => {
     const tela = abrir('/?de=ig', null);
     expect(tela).toContain('Guerra <span>de Torcidas</span>');
-    expect(tela).toContain('Toque no canto do gol');
-    expect(tela).toContain('Sem cadastro, sem baixar.');
+    expect(tela).toContain('class="chute-palco"');
+    expect(tela).toContain('Entrando em campo…');
+    expect(tela).toContain('data-acao="pular"');
     expect(tela).toContain('href="#termos"');
     expect(tela).toContain('Termos e privacidade');
   });
@@ -56,13 +51,16 @@ describe('casca da 1ª tela: o chute de abertura', () => {
 describe('o chute vem antes da idade: não deixa rastro e não mostra nada de 18+', () => {
   const comentarios = /\/\/.*$|\/\*[\s\S]*?\*\//gm;
   const casca = script('chute').replace(comentarios, '');
-  const tela = readFileSync(new URL('./chuteDeAbertura.ts', import.meta.url), 'utf8').replace(comentarios, '');
+  const ler = (arquivo: string) => readFileSync(new URL(arquivo, import.meta.url), 'utf8').replace(comentarios, '');
+  const tela = ler('./chuteDeAbertura.ts');
+  const campo = ler('./chuteCena.ts') + ler('./aquecimento/penalti.ts') + ler('./cena.ts');
 
   it.each(['localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'fetch', 'XMLHttpRequest', 'sendBeacon', 'history.', 'prefs', 'contar', 'etapa', 'origem', 'servidor/'])(
-    'nem a casca nem a tela usam %s',
+    'nem a casca, nem a tela, nem o campo usam %s',
     (proibido) => {
       expect(casca).not.toContain(proibido);
       expect(tela).not.toContain(proibido);
+      expect(campo).not.toContain(proibido);
     },
   );
 

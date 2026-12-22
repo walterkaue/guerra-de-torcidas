@@ -84,7 +84,7 @@
 | C13 | ~~Busca e prévia do site~~ **feito em 29/11/2026** | C | Título e descrição com as palavras da busca ("quiz" só neles), imagem de prévia 1200×630 (`public/previa.png`, refeita por `npm run previa`), `canonical`, `twitter:card`, `<noscript>`, JSON-LD `WebSite` e `VideoGame`, verificação do Google, `robots.txt`, `sitemap.xml` e a página estática `/sobre/`. `docs/visual.md`, 4.8. Search Console e Bing ligados pelo Kauê em 29 e 30/11. | — | — | — |
 | C14 | ~~Páginas estáticas da Casa~~ **feito em 22/12/2026** | C | `/casa/` e uma página por clube, geradas no build dos fatos da Casa (`docs/casa.md`, 9.1). Ler no Search Console 30 dias depois. | P3 | M | Chat |
 | C15 | ~~Toque no time sem esperar o servidor~~ **feito em 21/12/2026** | C | A tela troca na hora e a entrada anônima corre por trás (`jogos/contas.md`, "Primeiro acesso"). | P2 | P | Code |
-| C16 | ~~Chute de abertura antes do time e da idade~~ **feito em 22/12/2026** | C | Um pênalti de um toque, que não vale ponto e não deixa rastro (`jogos/contas.md`, "Primeiro acesso"). | P1 | M | Chat |
+| C16 | ~~Chute de abertura antes do time e da idade~~ **feito em 22/12/2026** | C | Um pênalti com o motor do jogo, que não vale ponto e não deixa rastro (`jogos/contas.md`, "Primeiro acesso"). | P1 | M | Chat |
 | C17 | ~~O link de um lance mostra o lance na 1ª tela~~ **feito em 22/12/2026** | C | Placa com título, clube e ano antes da idade (`jogos/lances.md`). | P1 | P | Chat |
 
 ### D. Jogo e conteúdo

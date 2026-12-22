@@ -25,7 +25,7 @@ import { telaInicio } from './telas/inicio';
 import { ligarAvisoDeSaida } from './telas/saida';
 import { telaTriagem } from './telas/triagem';
 import { telaTimes } from './telas/times';
-import { abrirPeloChute, telaChute } from './telas/chuteDeAbertura';
+import { telaChute } from './telas/chuteDeAbertura';
 import { telaRanking } from './telas/ranking';
 import { telaFeedback } from './telas/feedback';
 import { telaCarregando, telaSemRede, telaVersaoNova } from './telas/esqueleto';
@@ -251,7 +251,7 @@ if (import.meta.env.DEV && app && new URLSearchParams(location.search).has('vitr
   // Só em desenvolvimento: ?resultadoFalso=<cenário> abre o resultado com dados de mentira (src/dev/resultadoFalso.ts).
   else if (import.meta.env.DEV && new URLSearchParams(location.search).has('resultadoFalso'))
     void import('./dev/resultadoFalso').then((m) => m.abrirResultadoFalso(new URLSearchParams(location.search).get('resultadoFalso')));
-  else if (comecaPelaEscolha({ jaTinhaTime: jaJoga, tela: entrada.tela, comDesafio })) prefs.get().saiuDaConta ? irPara({ tela: 'times', depois: 'primeiraDisputa', primeira: true }) : abrirPeloChute();
+  else if (comecaPelaEscolha({ jaTinhaTime: jaJoga, tela: entrada.tela, comDesafio })) prefs.get().saiuDaConta ? irPara({ tela: 'times', depois: 'primeiraDisputa', primeira: true }) : irPara({ tela: 'chute' });
   else if (entrada.tela === 'convite') irPara(entradaDoConvite(convite!, jaJoga, !!faixaDoAparelho()));
   else irPara(jaJoga && !faixaDoAparelho() && !semTriagem ? { tela: 'triagem', depois: entrada } : entrada);
   // Só em desenvolvimento: ?cardFalso abre a tela "Seu card" com dados de mentira (src/dev/cardFalso.ts).

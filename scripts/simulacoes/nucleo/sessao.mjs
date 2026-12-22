@@ -171,10 +171,13 @@ export class Sessao {
     this.ultimoEndereco = url;
     const t0 = Date.now();
     await this.pagina.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    // Quem é novo cai no chute de abertura: um toque e segue, a não ser que a jornada espere por ele.
-    if (esperarPor !== '.chute-toque') {
-      const chute = this.pagina.locator('.chute-toque');
-      if (await chute.isVisible().catch(() => false)) await chute.click().catch(() => {});
+    // Quem é novo cai no chute de abertura: pula e segue, a não ser que a jornada espere por ele.
+    if (!String(esperarPor).startsWith('.chute')) {
+      const pular = this.pagina.locator('.chute-pular');
+      if (await pular.isVisible().catch(() => false)) {
+        await this.pagina.locator('.chute .aq-canvas').waitFor({ timeout: limiteMs }).catch(() => {});
+        await pular.click().catch(() => {});
+      }
     }
     if (esperarPor) {
       const alvo = typeof esperarPor === 'string' ? this.pagina.locator(esperarPor).first() : esperarPor;

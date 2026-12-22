@@ -1,42 +1,25 @@
-// Chute de abertura (docs/jogos/contas.md, "Primeiro acesso"): a 1ª tela de quem é novo é um pênalti de um toque, antes
-// do time e da idade. O desenho e o gesto moram no index.html (<script id="chute">), para a bola sair antes de o JS
-// chegar; aqui só entram os links do pé e o caminho para a escolha do time. Não vale ponto e não deixa rastro: nada é
-// guardado no aparelho, contado nem mandado ao servidor por causa dele. A contagem de uso começa na escolha do time.
+// Chute de abertura (docs/jogos/contas.md, "Primeiro acesso"): a 1ª tela de quem é novo é um pênalti de verdade, no campo
+// do jogo, antes do time e da idade. A moldura (marca, faixa e links) está no index.html e já aparece enquanto o jogo
+// baixa; o campo entra nela quando chega (telas/chuteCena.ts). Não vale ponto e não deixa rastro: nada é guardado no
+// aparelho, contado nem mandado ao servidor por causa dele. A contagem de uso começa na escolha do time.
 
 import '../estilos/chute.css';
 import { irPara, type GolDeAbertura, type Rota } from '../app';
 
-interface ChuteDaCasca {
-  voando: boolean;
-  gol: GolDeAbertura | null;
-  depois: ((gol: GolDeAbertura) => void) | null;
-  cena(gol: GolDeAbertura | null): string;
-  montar(el: HTMLElement, depois?: (gol: GolDeAbertura) => void): void;
-}
-
-const daCasca = (): ChuteDaCasca | undefined => (window as { __chute?: ChuteDaCasca }).__chute;
+/** A moldura do index.html (<script id="chute">): a mesma antes e depois de o JS chegar, para a tela não pular. */
+const moldura = (): string => (window as { __chute?: string }).__chute ?? '';
 
 const escolhaDoTime = (gol?: GolDeAbertura): Rota => ({ tela: 'times', depois: 'primeiraDisputa', primeira: true, gol });
 
-/** O gol com a bola na rede, para o alto da escolha do time. */
-export const cenaDoGol = (gol: GolDeAbertura): string => daCasca()?.cena(gol) ?? '';
-
-/** A abertura de quem é novo: se a pessoa já chutou enquanto o jogo baixava, segue dali; senão, a tela do chute. */
-export function abrirPeloChute(): void {
-  const c = daCasca();
-  if (!c) return irPara(escolhaDoTime());
-  if (c.gol) return irPara(escolhaDoTime(c.gol));
-  if (c.voando) c.depois = (gol) => irPara(escolhaDoTime(gol));
-  else irPara({ tela: 'chute' });
-}
+/** O gol que a pessoa acabou de fazer, para o alto da escolha do time. */
+export const cenaDoGol = (gol: GolDeAbertura): string => `<img class="chute-foto" src="${gol.foto}" alt="">`;
 
 export function telaChute(root: HTMLElement): (() => void) | void {
-  const c = daCasca();
-  if (!c) return irPara(escolhaDoTime());
+  root.innerHTML = moldura();
+  const palco = root.querySelector<HTMLElement>('.chute-palco');
+  if (!palco) return irPara(escolhaDoTime());
   let saiu = false;
-  c.montar(root, (gol) => {
-    if (!saiu) irPara(escolhaDoTime(gol));
-  });
+  let limpar: (() => void) | undefined;
   const link = (acao: string, rota: Rota) =>
     root.querySelector(`[data-acao="${acao}"]`)!.addEventListener('click', (e) => {
       e.preventDefault();
@@ -44,7 +27,18 @@ export function telaChute(root: HTMLElement): (() => void) | void {
     });
   link('termos', { tela: 'termos', de: { tela: 'chute' } });
   link('outro-aparelho', { tela: 'entrar', de: 'chute' });
+  link('pular', escolhaDoTime());
+  import('./chuteCena').then(
+    (m) => {
+      if (!saiu) limpar = m.montarChute(root, (gol) => irPara(escolhaDoTime(gol)));
+    },
+    // Sem o campo (rede caiu no meio): a pessoa segue para o time em vez de ficar olhando.
+    () => {
+      if (!saiu) irPara(escolhaDoTime());
+    },
+  );
   return () => {
     saiu = true;
+    limpar?.();
   };
 }
