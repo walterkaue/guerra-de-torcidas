@@ -971,10 +971,11 @@ body {
   }
 }
 
-/* Celular estreito (S12, S13): siglas com 12 px no mínimo e o nome longo do adversário em até 2 linhas, sem reticências,
-   mesmo com a fonte do sistema em 130%. Lado a lado, o "BARRANQUILLA" não cabe: os nomes ficam numa linha de cima,
-   cada um com metade da largura do placar, e embaixo ficam as bolinhas e o marcador. */
-@media (max-width: 380px) {
+/* Celular em pé (S12, S13): siglas com 12 px no mínimo e o nome longo do adversário em até 2 linhas, sem reticências,
+   mesmo com a fonte do sistema em 130%. Lado a lado, o "BARRANQUILLA" não cabe até 360 px, nem o "INDEPENDIENTE" até
+   411 px (430 px com a fonte em 130%): os nomes ficam numa linha de cima, cada um com metade da largura do placar, e
+   embaixo ficam as bolinhas e o marcador. */
+@media (max-width: 440px) {
   .placar-jogo {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     gap: 2px 8px;
