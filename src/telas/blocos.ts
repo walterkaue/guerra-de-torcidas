@@ -2,6 +2,7 @@
 // Estilo em estilos/blocos.css. Os textos que chegam aqui já vêm escapados quando são do usuário:
 // as funções só escapam o que montam sozinhas.
 
+import { porQueFaltou } from './pedacoQueFaltou';
 import { esc } from '../app';
 import { NOME_DA_MEDALHA, type Trilha } from '../jogo/lancesTextos';
 import { AVISO_PRE_TEMPORADA } from '../jogo/posicao';
@@ -118,12 +119,21 @@ export function aoTocarNoEstado(el: ParentNode, fazer: () => void): void {
   el.querySelector('[data-estado-acao]')?.addEventListener('click', fazer);
 }
 
-/** Baixa um pedaço de tela por import(); sem rede, pinta o erro com "Tentar de novo". `vivo()` falso: saiu, não desenha. */
+/**
+ * Baixa um pedaço de tela por import(); sem rede, pinta o erro com "Tentar de novo"; se saiu versão nova com a aba
+ * aberta, o botão recarrega. `vivo()` falso: saiu, não desenha.
+ */
 export function baixarPedaco<M>(el: HTMLElement, carregar: () => Promise<M>, usar: (m: M) => void, vivo: () => boolean): void {
   carregar().then(
     (m) => vivo() && usar(m),
-    () => {
+    async () => {
+      const motivo = await porQueFaltou({ tela: 'inicio' }, false);
       if (!vivo()) return;
+      if (motivo === 'avisar') {
+        el.innerHTML = estado('vazio', 'Entrou versão nova do jogo.', { detalhe: 'Recarrega que essa parte abre.', acao: 'Recarregar' });
+        aoTocarNoEstado(el, () => location.reload());
+        return;
+      }
       el.innerHTML = estado('erro', 'Sem conexão agora.', { detalhe: 'Essa parte abre assim que a internet voltar.' });
       aoTocarNoEstado(el, () => {
         el.innerHTML = '';

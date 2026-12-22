@@ -205,7 +205,7 @@ Decidido em 31/10/2026. A aba "Carreira" da barra (que era "em breve") vira **Pe
 
 - **Ícones em SVG de traço** (`telas/icones.ts`), na cor do texto e do tamanho da letra. Emoji muda de desenho em cada marca e os mais novos (🟢, 🧤, 🧱) viram quadradinho em Android antigo. Emoji só no texto que vai para o WhatsApp, que desenha os próprios.
 - As pistas do Time do Dia usam bolinhas desenhadas em CSS, com as mesmas cores das células.
-- **Carregando:** as telas de jogo, a Casa e o painel baixam só quando abrem. Enquanto isso aparece o esqueleto da tela (blocos com brilho passando e a bola girando), nunca um texto solto em tela vazia. Sem rede: "Tentar de novo" e "Voltar pro início". Depois que a Home abre, as telas de jogo baixam por trás (menos com economia de dados ligada).
+- **Carregando:** as telas de jogo, a Casa e o painel baixam só quando abrem. Enquanto isso aparece o esqueleto da tela (blocos com brilho passando e a bola girando), nunca um texto solto em tela vazia. Sem rede: "Tentar de novo" e "Voltar pro início". Se o pedaço sumiu porque saiu versão nova com a aba aberta, a página recarrega sozinha uma vez e abre onde a pessoa ia (`telas/pedacoQueFaltou.ts`); no resultado, ou se a recarga não resolver, a tela diz "Entrou versão nova do jogo." com o botão "Recarregar". Depois que a Home abre, as telas de jogo baixam por trás (menos com economia de dados ligada).
 
 ## 4.2 Replay de TV do gol
 
