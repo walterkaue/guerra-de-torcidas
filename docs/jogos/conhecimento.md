@@ -87,6 +87,9 @@ Inspirada no formato de escada e "parar ou seguir" dos programas de perguntas da
 - Mediana esperada entre a 3ª e a 4ª (~60); teto 100. **Fora do teto diário:** é uma por dia, igual para todos, e soma por cima no ranking da semana.
 - **Card:** "Time do Dia #34 · 4/6" + a grade de emoji (uma linha por tentativa), **sem nome de clube** (nada de spoiler) e com o link para jogar.
 
+### Link do Time do Dia
+- **`?dia` abre direto no jogo.** Quem é novo passa antes pela escolha do time e pela idade, e as duas telas mostram no alto a placa "Time do Dia": "Um clube secreto, 6 chutes. Seus pontos vão pra torcida que você escolher." e, na idade, "Um clube secreto, 6 chutes. Já vai começar." (`src/jogo/placaDoDia.ts`). Texto fixo, que nunca fala da idade; nenhuma outra entrada mostra a placa.
+
 ### Página para a busca
 - **`/time-do-dia/`:** página estática, fora do pacote do jogo, com título e prévia próprios, para o Google e os catálogos de jogos diários acharem o Time do Dia pelo nome. Diz a regra, traz um clube de treino e abre `/?dia`. Sai no build (`scripts/seo/paginaDoDia.ts`), com os números de `src/jogo/timeDoDia.ts`; o estilo é o da `/sobre/` (`docs/visual.md`, 4.8). Sem "quiz" e sem palavra de aposta: `scripts/seo/paginaDoDia.test.ts` confere.
 

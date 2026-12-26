@@ -87,6 +87,7 @@
 | C16 | ~~Chute de abertura antes do time e da idade~~ **feito em 22/12/2026** | C | Um pênalti com o motor do jogo, que não vale ponto e não deixa rastro (`jogos/contas.md`, "Primeiro acesso"). | P1 | M | Chat |
 | C17 | ~~O link de um lance mostra o lance na 1ª tela~~ **feito em 22/12/2026** | C | Placa com título, clube e ano antes da idade (`jogos/lances.md`). | P1 | P | Chat |
 | C18 | ~~Página do Time do Dia para a busca~~ **feito em 26/12/2026** | C | `/time-do-dia/`, com título e prévia próprios (`jogos/conhecimento.md`). Ler no Search Console 30 dias depois. | P2 | P | Chat |
+| C19 | ~~O link do Time do Dia diz o que é na 1ª tela~~ **feito em 26/12/2026** | C | Placa curta antes da idade (`jogos/conhecimento.md`). Ler com o `pt` do funil em 04 e 11/01. | P1 | P | Chat |
 
 ### D. Jogo e conteúdo
 

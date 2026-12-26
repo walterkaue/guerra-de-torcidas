@@ -13,11 +13,11 @@ import { sincronizarFaixa } from '../servidor/torcedor';
 import { desligarAvisos } from './convitePush';
 import { bustoDoConvite } from './bustoDoConvite';
 import { desafioDaTriagem } from './desafioAberto';
-import { preencherVagaDoLance, vagaDoLance } from './placaDoLance';
+import { preencherVagaDoLance, vagaDoLink } from './placaDoLance';
 
 /**
  * No topo, uma placa curta de onde a pessoa está: vindo do convite do desafio (telas/convite.ts), quem chamou e os
- * pontos a bater; no primeiro acesso, o time que ela acabou de tocar. (O link de um lance usa a vaga de placaDoLance.ts.) Nada nela fala da idade.
+ * pontos a bater; no primeiro acesso, o time que ela acabou de tocar. (O link de um lance e o do Time do Dia usam a vaga de placaDoLance.ts.) Nada nela fala da idade.
  */
 function placaDoTopo(rota: Rota): string {
   if (rota.tela !== 'triagem') return '';
@@ -37,7 +37,7 @@ export function telaTriagem(root: HTMLElement, rota: Rota): void {
   root.innerHTML = `
     <main class="tela triagem">
       <h1 class="marca-pequena">Guerra <span>de Torcidas</span></h1>
-      ${vagaDoLance(rota) || placaDoTopo(rota)}
+      ${vagaDoLink(rota) || placaDoTopo(rota)}
       <div class="triagem-pergunta" role="group" aria-labelledby="triagem-titulo">
         <h2 id="triagem-titulo">Quantos anos você tem?</h2>
         <p class="campo-dica">Só pra deixar o jogo certo pra sua idade.</p>

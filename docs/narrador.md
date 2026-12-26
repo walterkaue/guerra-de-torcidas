@@ -509,6 +509,7 @@ A tela que o link abre antes do primeiro chute. Mesmo tom de resenha, neutra de 
 - **Chute de abertura:** faixa "Entrando em campo…" enquanto o jogo baixa, "Chute de abertura: arraste da bola pro gol.", "Arraste pra cima, na direção do gol." (arraste que não vira chute) e "Não entrou. Bola na marca: bate de novo!"; adesivo "GOL!"; "Pular ›" no alto.
 - **Escolha do time depois do chute:** "Esse gol vai pra qual torcida?" e "Esse foi o chute de abertura. Os próximos já valem ponto pro seu time.". Com o time no link: "Esse gol vai pro {time}?" / "pra {time}?", a faixa "Vai pro {time}", o botão "Outro time" e "O link veio com o {time}. Dá pra trocar depois no Perfil.".
 - **Placa do lance que veio no link** (escolha do time e triagem): o título do lance e "{clube}, {ano}. Agora quem bate é você.".
+- **Placa do Time do Dia, no link dele** (as mesmas duas telas): "Time do Dia" e "Um clube secreto, 6 chutes. Seus pontos vão pra torcida que você escolher."; na triagem, "Um clube secreto, 6 chutes. Já vai começar.".
 - **Triagem do primeiro acesso:** "Você entra pelo {time}" / "pela {time}" e "O próximo pênalti já vale ponto.".
 - **Escolha do time sem convite e sem chute** (saiu da conta, voltou do convite vencido): "Toque no seu time e já bate o 1º pênalti. Sem cadastro, sem baixar."; com o time guardado, a faixa "Entrar pelo {time}" / "pela {time}".
 
