@@ -25,7 +25,7 @@ import { sincronizarTorcedor } from '../servidor/torcedor';
 import { cabecalhoTela } from './blocos';
 import { cenaDoGol } from './chuteDeAbertura';
 import { ajustarNomesDeTime } from './nomesDeTime';
-import { preencherVagaDoLance, vagaDoLance } from './placaDoLance';
+import { preencherVagaDoLance, vagaDoLink } from './placaDoLance';
 
 export function telaTimes(root: HTMLElement, rota: Rota): void {
   const depois = rota.tela === 'times' ? (rota.depois ?? 'partida') : 'partida';
@@ -52,7 +52,7 @@ export function telaTimes(root: HTMLElement, rota: Rota): void {
       ${gol ? `<div class="times-cena com-gol${gol.naEsquerda ? ' na-esquerda' : ''}">${cenaDoGol(gol)}<p class="adesivo">GOL!</p></div>` : primeira ? '<div class="times-cena"><p class="marca-pequena">Guerra <span>de Torcidas</span></p></div>' : ''}
       ${cabecalhoTela({ titulo: gol ? perguntaDoGol(faixa) : PERGUNTA_DO_TIME, voltar: !primeira, pre: false })}
       ${primeira ? `<p class="campo-dica">${gol ? DICA_DO_GOL : DICA_DO_PRIMEIRO_ACESSO}</p>` : ''}
-      ${vagaDoLance(rota)}
+      ${vagaDoLink(rota)}
       ${saiuDaConta ? '<p class="aviso-caixa" role="note">Este aparelho saiu da conta: foi desconectado em outro aparelho ou a conta foi apagada. Escolha seu time pra começar de novo, ou entre com um código.</p>' : ''}
       ${rota.tela === 'times' && rota.desafio ? '<p class="campo-dica">É só escolher o time: o desafio que te mandaram começa em seguida.</p>' : ''}
 
