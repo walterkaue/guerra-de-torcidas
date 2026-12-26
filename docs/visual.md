@@ -319,7 +319,8 @@ Backlog C13. Prints em `docs/auditoria/2026-11-29-busca/`. A regra das palavras:
 - **Página `/sobre/` (`public/sobre/index.html`):** HTML próprio, sem o bundle do jogo (~13 KB mais as fontes, que o jogo já guarda). Gramado listrado de fundo, coluna de até 640 px com 16 px de margem; a marca "Guerra de Torcidas" em faixa de papel inclinada (leva ao jogo), título em Anton caixa alta, a abertura e o "Jogar agora" amarelo (o único botão principal). Depois, três placas com rótulo em faixa de papel inclinada e borda verde: Os jogos, Perguntas de sempre e Links (Termos e as 3 contas do jogo); no pé, "Ir pro jogo". Alvos de toque de 44 px.
 - **Aviso de saída na `/sobre/`:** o mesmo texto do jogo ("Você vai sair do Guerra de Torcidas e abrir …", "Ir para o site"), num `<dialog>` com script de 20 linhas na própria página; o botão de ficar diz "Ficar aqui", porque ali não se está no jogo. Sem JavaScript, o link abre direto.
 - **Páginas dos clubes (`/casa/` e `/casa/<id>/`, `docs/casa.md`, 9.1):** o estilo da `/sobre/` mais a faixa de placar do clube no alto (cor 1 cheia, faixa da cor 2 embaixo, filete da 3ª cor), o "Jogar pelo {time}" amarelo e placas para Estádio, Sala de troféus, Livro de recordes, Fontes e Outros clubes, com os números em Anton amarelo. A lista é uma grade de 2 colunas com os mesmos cartões de cor.
-- **Cache:** o service worker guarda a `/sobre/` e cada página da Casa no lugar dela; sem rede, a página do jogo nunca vira a `/sobre/`.
+- **Página do Time do Dia (`/time-do-dia/`, `docs/jogos/conhecimento.md`, "Página para a busca"):** o mesmo estilo, com o "Jogar o de hoje" amarelo e placas para Como joga, Aquece com esse, Quanto vale, Perguntas de sempre e Tem mais jogo. Quem recebe o link lê o título dela, com a imagem de sempre.
+- **Cache:** o service worker guarda a `/sobre/`, a `/time-do-dia/` e cada página da Casa no lugar dela; sem rede, a página do jogo nunca vira a `/sobre/`.
 
 ## 5. Ajustes encontrados no código
 

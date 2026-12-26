@@ -25,10 +25,11 @@ const doSitemap = [...ler('sitemap.xml').matchAll(/<loc>https:\/\/torcida\.kauew
 for (const caminho of doSitemap) if (!existsSync(`${dist}${caminho}index.html`)) problemas.push(`sitemap.xml com ${caminho}, que não está em dist/`);
 const clubes = existsSync(dist + 'casa') ? readdirSync(dist + 'casa').filter((a) => !a.includes('.')) : [];
 if (!clubes.length) problemas.push('dist/casa/ sem páginas de clube');
+if (existsSync(dist + 'time-do-dia/index.html') && carregaOJogo(ler('time-do-dia/index.html'))) problemas.push('dist/time-do-dia/ carrega o bundle do jogo');
 for (const id of clubes) if (carregaOJogo(ler(`casa/${id}/index.html`))) problemas.push(`dist/casa/${id}/ carrega o bundle do jogo`);
 
 if (problemas.length) {
   console.error(problemas.join('\n'));
   process.exit(1);
 }
-console.log('Busca e prévia: dist/ ok (index.html, sobre/, casa/, previa.png, robots.txt, sitemap.xml).');
+console.log('Busca e prévia: dist/ ok (index.html, sobre/, time-do-dia/, casa/, previa.png, robots.txt, sitemap.xml).');
