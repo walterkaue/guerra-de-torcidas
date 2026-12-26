@@ -87,6 +87,9 @@ Inspirada no formato de escada e "parar ou seguir" dos programas de perguntas da
 - Mediana esperada entre a 3ª e a 4ª (~60); teto 100. **Fora do teto diário:** é uma por dia, igual para todos, e soma por cima no ranking da semana.
 - **Card:** "Time do Dia #34 · 4/6" + a grade de emoji (uma linha por tentativa), **sem nome de clube** (nada de spoiler) e com o link para jogar.
 
+### Página para a busca
+- **`/time-do-dia/`:** página estática, fora do pacote do jogo, com título e prévia próprios, para o Google e os catálogos de jogos diários acharem o Time do Dia pelo nome. Diz a regra, traz um clube de treino e abre `/?dia`. Sai no build (`scripts/seo/paginaDoDia.ts`), com os números de `src/jogo/timeDoDia.ts`; o estilo é o da `/sobre/` (`docs/visual.md`, 4.8). Sem "quiz" e sem palavra de aposta: `scripts/seo/paginaDoDia.test.ts` confere.
+
 ### Anti-trapaça
 - O clube do dia fica só no servidor. O celular manda a tentativa e recebe a linha de pistas; a resposta só aparece quando a partida termina.
 - As tentativas ficam gravadas no servidor (apagar o app não recomeça o dia).

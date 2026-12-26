@@ -91,7 +91,19 @@ function molde(sobre: string): { estilo: string; saida: string } {
   return { estilo, saida };
 }
 
-function pagina(o: { sobre: string; caminho: string; titulo: string; descricao: string; trilha: [string, string][]; corpo: string }): string {
+/** O molde de toda página estática gerada: as dos clubes e a do Time do Dia (scripts/seo/paginaDoDia.ts). */
+export function pagina(o: {
+  sobre: string;
+  caminho: string;
+  titulo: string;
+  descricao: string;
+  /** Título e frase de quem recebe o link; sem isto, os do jogo. A imagem é sempre a mesma. */
+  previa?: { titulo: string; descricao: string };
+  /** De onde a página sai, para o aviso de "não edite aqui". */
+  origem?: string;
+  trilha: [string, string][];
+  corpo: string;
+}): string {
   const url = SITE + o.caminho;
   const { estilo, saida } = molde(o.sobre);
   const dados = [
@@ -113,8 +125,8 @@ function pagina(o: { sobre: string; caminho: string; titulo: string; descricao: 
     <link rel="canonical" href="${url}" />
     <meta property="og:site_name" content="Guerra de Torcidas" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:title" content="Guerra de Torcidas: torcida contra torcida" />
-    <meta property="og:description" content="Joga 30 segundos e bota sua torcida na frente do rival." />
+    <meta property="og:title" content="${esc(o.previa?.titulo ?? 'Guerra de Torcidas: torcida contra torcida')}" />
+    <meta property="og:description" content="${esc(o.previa?.descricao ?? 'Joga 30 segundos e bota sua torcida na frente do rival.')}" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${url}" />
     <meta property="og:image" content="${SITE}previa.png" />
@@ -128,7 +140,7 @@ function pagina(o: { sobre: string; caminho: string; titulo: string; descricao: 
     <link rel="apple-touch-icon" href="/icones/apple-touch-icon.png" />
     <link rel="preload" href="/fontes/anton.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fontes/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Gerada no build por scripts/casa/paginas.ts, dos fatos revisados dos clubes. Não edite aqui. -->
+    <!-- Gerada no build por ${o.origem ?? 'scripts/casa/paginas.ts, dos fatos revisados dos clubes'}. Não edite aqui. -->
     <style>${estilo}${ESTILO}</style>
   </head>
   <body>
