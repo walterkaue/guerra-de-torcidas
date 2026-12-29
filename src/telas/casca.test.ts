@@ -68,3 +68,16 @@ describe('o chute vem antes da idade: não deixa rastro e não mostra nada de 18
     expect(abrir('/', null).replace(/<[^>]+>/g, ' ')).not.toMatch(/apoi|pix|s[óo]cio|aviso|18/i);
   });
 });
+
+// Com a letra grande do aparelho (130% em 360 px) a marca quebra em duas linhas: a faixa não pode ter altura fixa.
+describe('chute de abertura com a letra grande do aparelho', () => {
+  const css = readFileSync(new URL('../estilos/chute.css', import.meta.url), 'utf8');
+  const regra = (seletor: string): string => css.split(`\n${seletor} {`)[1]?.split('}')[0] ?? '';
+
+  it('a faixa mora na linha do campo, embaixo do cabeçalho, e não numa altura fixa da tela', () => {
+    expect(regra('.partida.chute')).toContain('display: grid');
+    expect(regra('.chute .instrucao')).toContain('position: relative');
+    expect(regra('.chute .instrucao')).toMatch(/grid-area: (.+);/);
+    expect(/grid-area: (.+);/.exec(regra('.chute .instrucao'))![1]).toBe(/grid-area: (.+);/.exec(regra('.chute-palco'))![1]);
+  });
+});
