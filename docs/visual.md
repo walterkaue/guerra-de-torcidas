@@ -49,6 +49,7 @@ As fontes entram auto-hospedadas e só com os caracteres do português (~60 KB n
 
 ### Chute de abertura (22/12/2026)
 - **1ª tela de quem é novo**, inteira sem rolar (de 320×568 a 1280×800): é a tela da partida, com o mesmo canvas (campo, arquibancada, goleiro, batedor, bola e arraste). A marca fica no lugar do placar, com "Pular ›" à direita; no pé quase preto, os links "Termos e privacidade" e "Já jogo em outro aparelho" (44 px). A mão animada mostra o arraste uma vez; com movimento reduzido, a seta parada.
+- **Letra grande do aparelho** (130% em 360 px; conferido até 150%, de 320 a 412 px): sem espaço numa linha, a marca vira duas, "Guerra" e "de Torcidas", o "Pular ›" fica inteiro e a faixa desce com o cabeçalho, sempre 10 px abaixo dele.
 - **Cores:** ninguém escolheu time, então a arquibancada mistura as cores de todas as torcidas e o batedor vai de branco e amarelo. Com `?time=`, campo e camisa já vêm nas cores do time do link.
 - **Antes de o JS chegar,** a moldura (`index.html`, `<script id="chute">`) já mostra a marca, os links e "Entrando em campo…"; o campo entra nela sem a tela pular.
 - **Depois do gol:** papel picado, adesivo "GOL!" e, em 1,5 s, a escolha do time com a **foto do gol que a pessoa fez** no alto (150 px; 104 px em janela baixa) e o adesivo no lado oposto ao da bola.

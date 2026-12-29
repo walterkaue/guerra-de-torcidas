@@ -1,5 +1,12 @@
 /* Chute de abertura (index.html, <script id="chute">; telas/chuteDeAbertura.ts e chuteCena.ts): a tela da partida, com a
-   marca no lugar do placar e os links no pé. O campo ocupa o que sobra, sem rolar. */
+   marca no lugar do placar e os links no pé. O campo ocupa o que sobra, sem rolar. Em grade, e não na coluna da
+   partida, porque com a letra grande do aparelho a marca quebra em duas linhas: a faixa mora na linha do campo e desce
+   com o cabeçalho, em vez de cobrir a marca. */
+.partida.chute {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+
 .chute .hud {
   justify-content: space-between;
   min-height: calc(60px + env(safe-area-inset-top));
@@ -8,6 +15,12 @@
 
 .chute .marca-pequena {
   margin: 0;
+}
+
+/* Sem espaço numa linha: "Guerra" em cima, "de Torcidas" embaixo, e o "Pular ›" inteiro. */
+.chute .marca-pequena span,
+.chute-pular {
+  white-space: nowrap;
 }
 
 .chute-pular,
@@ -25,11 +38,25 @@
 }
 
 .chute-palco {
+  grid-area: 2 / 1;
   position: relative;
-  flex: 1;
-  min-height: 0;
   /* O mesmo verde do gramado, para o campo entrar sem piscar. */
   background: linear-gradient(#04130a 0 24%, #14532d 24%);
+}
+
+.chute .instrucao {
+  grid-area: 2 / 1;
+  align-self: start;
+  position: relative;
+  inset: auto;
+  margin-top: 10px;
+}
+
+/* Tela grande: o cabeçalho fica por cima do campo (style.css, .partida > .hud), então a faixa desce a altura dele. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .chute .instrucao {
+    margin-top: calc(70px + env(safe-area-inset-top));
+  }
 }
 
 .chute .aq-canvas {
@@ -48,7 +75,7 @@
 }
 
 .chute-links {
-  flex: none;
+  grid-row: 3;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
